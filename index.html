@@ -1,293 +1,3734 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pomodoro Timer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>靜謐時光 · 個人化番茄鐘</title>
   <style>
-    /* === 1. CSS: Style & Colors === */
+    /* =========================================================
+       1. 核心變數與四款唯美主題配色
+       ========================================================= */
     :root {
-      --bg-color: #fff5f5;
-      --card-bg: #ffffff;
-      --accent-color: #d9534f;
-      --accent-hover: #c9302c;
-      --text-color: #333333;
-      --muted-text: #666666;
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --theme-transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease, stroke 0.5s ease;
+
+      /* 預設：晨霧毛玻璃 (Glassmorphism) */
+      --text-primary: #253042;
+      --text-secondary: #53627a;
+      --text-muted: #7b8aa1;
+      --accent: #5b7fa6;
+      --accent-strong: #46688d;
+      --accent-soft: rgba(91, 127, 166, 0.14);
+      --accent-text: #ffffff;
+      --break-accent: #5e8f80;
+      --break-soft: rgba(94, 143, 128, 0.15);
+      --flow-accent: #8b6fa8;
+      --flow-soft: rgba(139, 111, 168, 0.16);
+      --danger: #c45c5c;
+      --danger-soft: rgba(196, 92, 92, 0.14);
+
+      --card-bg: rgba(255, 255, 255, 0.72);
+      --card-bg-fallback: rgba(255, 255, 255, 0.92);
+      --card-border: rgba(255, 255, 255, 0.72);
+      --card-shadow: 0 18px 48px rgba(45, 68, 99, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+
+      --drawer-bg: rgba(248, 251, 255, 0.84);
+      --drawer-bg-fallback: rgba(248, 251, 255, 0.96);
+      --surface-subtle: rgba(255, 255, 255, 0.58);
+      --surface-border: rgba(91, 127, 166, 0.18);
+      --input-bg: rgba(255, 255, 255, 0.78);
+      --pill-bg: rgba(255, 255, 255, 0.62);
+      --ring-track: rgba(91, 127, 166, 0.16);
+      --backdrop-blur: blur(18px);
+      --footer-color: #36455d;
+      --footer-bg: rgba(255, 255, 255, 0.55);
     }
 
-    * {
+    /* 主題二：日系手帳紙 (Japanese Planner) */
+    [data-theme="paper"] {
+      --text-primary: #3b332b;
+      --text-secondary: #6c6156;
+      --text-muted: #93877a;
+      --accent: #b36a52;
+      --accent-strong: #99553f;
+      --accent-soft: rgba(179, 106, 82, 0.13);
+      --accent-text: #fffcf7;
+      --break-accent: #6c8568;
+      --break-soft: rgba(108, 133, 104, 0.14);
+      --flow-accent: #8c6d8e;
+      --flow-soft: rgba(140, 109, 142, 0.15);
+      --danger: #b84a45;
+      --danger-soft: rgba(184, 74, 69, 0.13);
+
+      --card-bg: rgba(255, 252, 246, 0.92);
+      --card-bg-fallback: #fffcf6;
+      --card-border: rgba(182, 164, 142, 0.42);
+      --card-shadow: 0 14px 36px rgba(96, 77, 56, 0.09), 0 2px 6px rgba(96, 77, 56, 0.05);
+
+      --drawer-bg: rgba(252, 248, 240, 0.95);
+      --drawer-bg-fallback: #fcf8f0;
+      --surface-subtle: rgba(244, 237, 225, 0.78);
+      --surface-border: rgba(176, 157, 134, 0.32);
+      --input-bg: #fffdf9;
+      --pill-bg: rgba(255, 251, 243, 0.85);
+      --ring-track: rgba(179, 106, 82, 0.15);
+      --backdrop-blur: blur(8px);
+      --footer-color: #4f4439;
+      --footer-bg: rgba(255, 251, 243, 0.8);
+    }
+
+    /* 主題三：月夜星砂 (Midnight Sanctuary) */
+    [data-theme="midnight"] {
+      --text-primary: #e8edf7;
+      --text-secondary: #a8b5cc;
+      --text-muted: #7e8da8;
+      --accent: #8ca9df;
+      --accent-strong: #a3bcf0;
+      --accent-soft: rgba(140, 169, 223, 0.16);
+      --accent-text: #0e1525;
+      --break-accent: #7ec2ae;
+      --break-soft: rgba(126, 194, 174, 0.16);
+      --flow-accent: #b79ce0;
+      --flow-soft: rgba(183, 156, 224, 0.18);
+      --danger: #e27d7d;
+      --danger-soft: rgba(226, 125, 125, 0.16);
+
+      --card-bg: rgba(20, 29, 48, 0.78);
+      --card-bg-fallback: rgba(20, 29, 48, 0.95);
+      --card-border: rgba(160, 186, 232, 0.18);
+      --card-shadow: 0 20px 54px rgba(3, 7, 18, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+      --drawer-bg: rgba(17, 25, 42, 0.9);
+      --drawer-bg-fallback: rgba(17, 25, 42, 0.98);
+      --surface-subtle: rgba(31, 44, 71, 0.65);
+      --surface-border: rgba(154, 179, 224, 0.18);
+      --input-bg: rgba(14, 21, 36, 0.82);
+      --pill-bg: rgba(27, 39, 64, 0.75);
+      --ring-track: rgba(140, 169, 223, 0.18);
+      --backdrop-blur: blur(18px);
+      --footer-color: #d4dff2;
+      --footer-bg: rgba(22, 33, 56, 0.72);
+    }
+
+    /* 主題四：京都薄霧綠 (Kyoto Matcha) */
+    [data-theme="matcha"] {
+      --text-primary: #2b3830;
+      --text-secondary: #53665a;
+      --text-muted: #798c80;
+      --accent: #5d7c68;
+      --accent-strong: #4a6654;
+      --accent-soft: rgba(93, 124, 104, 0.14);
+      --accent-text: #f9faf6;
+      --break-accent: #7a8d5f;
+      --break-soft: rgba(122, 141, 95, 0.15);
+      --flow-accent: #6c7a96;
+      --flow-soft: rgba(108, 122, 150, 0.15);
+      --danger: #b85d54;
+      --danger-soft: rgba(184, 93, 84, 0.14);
+
+      --card-bg: rgba(248, 248, 242, 0.84);
+      --card-bg-fallback: rgba(248, 248, 242, 0.96);
+      --card-border: rgba(139, 163, 146, 0.34);
+      --card-shadow: 0 16px 42px rgba(55, 76, 62, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+
+      --drawer-bg: rgba(245, 246, 239, 0.92);
+      --drawer-bg-fallback: #f5f6ef;
+      --surface-subtle: rgba(232, 237, 228, 0.76);
+      --surface-border: rgba(125, 150, 132, 0.28);
+      --input-bg: rgba(255, 255, 252, 0.88);
+      --pill-bg: rgba(247, 248, 242, 0.78);
+      --ring-track: rgba(93, 124, 104, 0.16);
+      --backdrop-blur: blur(14px);
+      --footer-color: #35473c;
+      --footer-bg: rgba(245, 246, 239, 0.78);
+    }
+
+    /* =========================================================
+       2. 全域基礎與跨系統防呆
+       ========================================================= */
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg-color);
-      color: var(--text-color);
-      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", Roboto, sans-serif;
+      color: var(--text-primary);
+      min-height: 100dvh;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+      transition: color 0.5s ease;
+      touch-action: manipulation;
     }
 
-    .card {
-      background-color: var(--card-bg);
-      width: 100%;
-      max-width: 420px;
-      border-radius: 20px;
-      padding: 32px 24px;
-      box-shadow: 0 10px 30px rgba(217, 83, 79, 0.12);
-      text-align: center;
+    body.drawer-open {
+      overflow: hidden;
+      overscroll-behavior: contain;
     }
 
-    h1 {
-      font-size: 1.6rem;
-      color: var(--accent-color);
-      margin-bottom: 20px;
+    /* 雙層 GPU 漸進交叉淡入淡出背景 */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0;
+      will-change: opacity;
+      transition: opacity 0.55s ease;
     }
 
-    .mode-tabs {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-      margin-bottom: 24px;
+    .bg-layer.is-visible {
+      opacity: 1;
     }
 
-    .mode-btn {
-      flex: 1;
-      padding: 10px 12px;
-      border: 2px solid var(--accent-color);
-      background-color: transparent;
-      color: var(--accent-color);
-      border-radius: 10px;
-      font-size: 0.95rem;
-      font-weight: 600;
+    .bg-glass {
+      background:
+        radial-gradient(circle at 15% 18%, rgba(212, 229, 250, 0.92) 0%, transparent 52%),
+        radial-gradient(circle at 85% 22%, rgba(243, 222, 230, 0.85) 0%, transparent 48%),
+        radial-gradient(circle at 52% 88%, rgba(213, 237, 234, 0.88) 0%, transparent 55%),
+        linear-gradient(145deg, #edf3fa 0%, #f5eff6 52%, #eaf3f2 100%);
+    }
+
+    .bg-paper {
+      background-color: #f6f1e7;
+      background-image:
+        radial-gradient(rgba(138, 122, 103, 0.22) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(255, 252, 245, 0.5) 0%, rgba(238, 229, 214, 0.45) 100%);
+      background-size: 22px 22px, 100% 100%;
+    }
+
+    .bg-midnight {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(49, 71, 118, 0.42) 0%, transparent 48%),
+        radial-gradient(circle at 82% 76%, rgba(69, 55, 105, 0.35) 0%, transparent 52%),
+        radial-gradient(1.5px 1.5px at 14% 28%, rgba(232, 240, 255, 0.55), transparent),
+        radial-gradient(1.2px 1.2px at 76% 18%, rgba(232, 240, 255, 0.45), transparent),
+        radial-gradient(1.4px 1.4px at 64% 62%, rgba(232, 240, 255, 0.35), transparent),
+        radial-gradient(1px 1px at 32% 78%, rgba(232, 240, 255, 0.4), transparent),
+        linear-gradient(160deg, #0b1120 0%, #111a2e 55%, #0f1628 100%);
+    }
+
+    .bg-matcha {
+      background:
+        radial-gradient(circle at 18% 15%, rgba(212, 224, 211, 0.82) 0%, transparent 54%),
+        radial-gradient(circle at 86% 82%, rgba(203, 217, 200, 0.72) 0%, transparent 55%),
+        linear-gradient(150deg, #f2f1e8 0%, #e7ece3 54%, #eef0e6 100%);
+    }
+
+    /* =========================================================
+       3. 物理彈性按鍵系統與跨裝置無卡死 Hover
+       ========================================================= */
+    button, .spring-btn {
+      font-family: inherit;
       cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .mode-btn.active {
-      background-color: var(--accent-color);
-      color: #ffffff;
-    }
-
-    .mode-btn:hover:not(.active) {
-      background-color: rgba(217, 83, 79, 0.08);
-    }
-
-    .timer-display {
-      font-size: 4.5rem;
-      font-weight: 700;
-      letter-spacing: 2px;
-      color: var(--text-color);
-      margin: 8px 0;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .status-text {
-      font-size: 1rem;
-      color: var(--muted-text);
-      margin-bottom: 28px;
-      min-height: 1.5em;
-    }
-
-    .controls {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-    }
-
-    .ctrl-btn {
-      flex: 1;
-      padding: 12px 16px;
       border: none;
-      border-radius: 10px;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color 0.2s ease, transform 0.1s ease;
+      background: none;
+      color: inherit;
+      touch-action: manipulation;
+      position: relative;
+      overflow: hidden;
+      transition:
+        transform 0.34s var(--ease-spring),
+        background-color 0.45s ease,
+        color 0.45s ease,
+        border-color 0.45s ease,
+        box-shadow 0.34s var(--ease-smooth),
+        opacity 0.25s ease;
     }
 
-    .ctrl-btn:active {
-      transform: scale(0.97);
+    button:active:not(:disabled),
+    .spring-btn:active:not(:disabled) {
+      transform: scale(0.95);
+      transition: transform 0.1s var(--ease-smooth), box-shadow 0.1s ease;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.16);
     }
 
-    .btn-primary {
-      background-color: var(--accent-color);
-      color: #ffffff;
-    }
-
-    .btn-primary:hover {
-      background-color: var(--accent-hover);
-    }
-
-    .btn-secondary {
-      background-color: #f1f1f1;
-      color: var(--text-color);
-    }
-
-    .btn-secondary:hover {
-      background-color: #e2e2e2;
-    }
-
-    .ctrl-btn:disabled {
-      opacity: 0.5;
+    button:disabled {
+      opacity: 0.48;
       cursor: not-allowed;
     }
 
-    @media (max-width: 400px) {
-      .timer-display {
-        font-size: 3.6rem;
+    .btn-glow-wave {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.36);
+      transform: scale(0);
+      pointer-events: none;
+      animation: glowRipple 0.52s var(--ease-smooth) forwards;
+    }
+
+    @keyframes glowRipple {
+      to {
+        transform: scale(2.8);
+        opacity: 0;
       }
-      .card {
-        padding: 24px 16px;
+    }
+
+    input, textarea {
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--text-primary);
+      background-color: var(--input-bg);
+      border: 1px solid var(--surface-border);
+      border-radius: 12px;
+      outline: none;
+      min-width: 0;
+      transition: var(--theme-transition);
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    input::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* =========================================================
+       4. 頂部導覽列
+       ========================================================= */
+    .app-shell {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 16px calc(18px + env(safe-area-inset-bottom, 0px));
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .date-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background-color: var(--pill-bg);
+      border: 1px solid var(--surface-border);
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+      transition: var(--theme-transition);
+      white-space: nowrap;
+    }
+
+    .date-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      flex-shrink: 0;
+      transition: background-color 0.5s ease;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
+      min-width: 0;
+    }
+
+    .theme-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background-color: var(--pill-bg);
+      border: 1px solid var(--surface-border);
+      transition: var(--theme-transition);
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .theme-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .theme-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .theme-pill.active {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      box-shadow: 0 4px 12px var(--accent-soft);
+    }
+
+    .hamburger-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--pill-bg);
+      border: 1px solid var(--surface-border);
+      color: var(--text-primary);
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+
+    /* =========================================================
+       5. 層級 A：主畫面即時專注卡片
+       ========================================================= */
+    .stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .main-card {
+      width: 100%;
+      max-width: 500px;
+      border-radius: 30px;
+      padding: 28px 24px 24px;
+      background-color: var(--card-bg-fallback);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      transition: var(--theme-transition);
+      min-width: 0;
+    }
+
+    @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .main-card {
+        background-color: var(--card-bg);
+        -webkit-backdrop-filter: var(--backdrop-blur);
+        backdrop-filter: var(--backdrop-blur);
+      }
+    }
+
+    .main-card.gentle-nudge {
+      animation: gentleNudge 1.6s ease-in-out 2;
+    }
+
+    @keyframes gentleNudge {
+      0%, 100% { box-shadow: var(--card-shadow); }
+      50% { box-shadow: 0 0 0 6px var(--accent-soft), var(--card-shadow); }
+    }
+
+    /* 當前焦點手札條 */
+    .current-focus-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--surface-border);
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      min-width: 0;
+      text-align: center;
+      transition: var(--theme-transition);
+    }
+
+    .current-focus-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .current-focus-text {
+      overflow-wrap: anywhere;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    /* 情境模式膠囊 */
+    .mode-switcher {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      padding: 5px;
+      border-radius: 16px;
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--surface-border);
+      transition: var(--theme-transition);
+    }
+
+    .mode-tab {
+      padding: 9px 6px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      color: var(--text-secondary);
+      min-width: 0;
+    }
+
+    .mode-tab-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .mode-tab-sub {
+      font-size: 0.72rem;
+      opacity: 0.84;
+      white-space: nowrap;
+    }
+
+    .mode-tab.active {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      box-shadow: 0 4px 14px var(--accent-soft);
+    }
+
+    /* 自訂時長微調區 */
+    .custom-panel {
+      width: 100%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--surface-border);
+    }
+
+    .custom-panel.is-open {
+      display: flex;
+    }
+
+    .custom-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .custom-field input {
+      width: 72px;
+      padding: 6px 8px;
+      text-align: center;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .custom-apply-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      background-color: var(--accent);
+      color: var(--accent-text);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    /* 專注 / 小憩 階段切換 */
+    .phase-pills {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .phase-pill {
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border: 1px solid var(--surface-border);
+      background-color: var(--surface-subtle);
+    }
+
+    .phase-pill.active-focus {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .phase-pill.active-break {
+      background-color: var(--break-soft);
+      color: var(--break-accent);
+      border-color: var(--break-accent);
+    }
+
+    /* 內嵌切換確認條（避免 window.confirm 被攔截） */
+    .inline-confirm {
+      width: 100%;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background-color: var(--danger-soft);
+      border: 1px solid var(--danger);
+      font-size: 0.85rem;
+      color: var(--text-primary);
+      flex-wrap: wrap;
+    }
+
+    .inline-confirm.is-open {
+      display: flex;
+    }
+
+    .inline-confirm-actions {
+      display: inline-flex;
+      gap: 6px;
+      margin-left: auto;
+    }
+
+    .btn-mini {
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .btn-mini-cancel {
+      background-color: var(--surface-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--surface-border);
+    }
+
+    .btn-mini-danger {
+      background-color: var(--danger);
+      color: #ffffff;
+    }
+
+    /* SVG 圓環與計時核心 */
+    .timer-ring-wrap {
+      position: relative;
+      width: min(270px, 72vw);
+      height: min(270px, 72vw);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 2px 0;
+    }
+
+    .timer-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .ring-track {
+      fill: none;
+      stroke: var(--ring-track);
+      stroke-width: 7;
+      transition: stroke 0.5s ease;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 7.5;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.35s var(--ease-smooth), stroke 0.5s ease;
+    }
+
+    .ring-progress.is-break {
+      stroke: var(--break-accent);
+    }
+
+    .ring-progress.is-flow {
+      stroke: var(--flow-accent);
+      animation: flowPulse 2.6s ease-in-out infinite;
+    }
+
+    @keyframes flowPulse {
+      0%, 100% { opacity: 0.92; }
+      50% { opacity: 0.45; }
+    }
+
+    .timer-center {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 14px;
+      min-width: 0;
+    }
+
+    .timer-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 4px;
+      transition: color 0.5s ease;
+    }
+
+    .timer-badge.is-break {
+      color: var(--break-accent);
+    }
+
+    .timer-badge.is-flow {
+      color: var(--flow-accent);
+    }
+
+    .timer-display {
+      font-size: clamp(2.8rem, 11vw, 4.15rem);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      line-height: 1.08;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    .status-text {
+      margin-top: 8px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      max-width: 210px;
+      overflow-wrap: anywhere;
+    }
+
+    /* 科學休息引導卡片 */
+    .break-guide-box {
+      width: 100%;
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background-color: var(--break-soft);
+      border: 1px solid rgba(94, 143, 128, 0.25);
+      color: var(--text-primary);
+      font-size: 0.86rem;
+      line-height: 1.55;
+      transition: var(--theme-transition);
+    }
+
+    .break-guide-box.is-open {
+      display: flex;
+    }
+
+    .break-guide-icon {
+      flex-shrink: 0;
+      color: var(--break-accent);
+      margin-top: 2px;
+    }
+
+    /* 專注完成：心流延展 / 進入小憩 選擇區 */
+    .flow-choice-box {
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      border-radius: 18px;
+      background-color: var(--flow-soft);
+      border: 1px solid rgba(139, 111, 168, 0.3);
+      text-align: center;
+    }
+
+    .flow-choice-box.is-open {
+      display: flex;
+    }
+
+    .flow-choice-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .flow-choice-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    /* 暫停防失聯：小憩回神輕喚 */
+    .pause-panel {
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--surface-border);
+    }
+
+    .pause-panel.is-open {
+      display: flex;
+    }
+
+    .pause-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+
+    .pause-elapsed {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+
+    .pause-reasons {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .reason-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background-color: var(--pill-bg);
+      border: 1px solid var(--surface-border);
+      color: var(--text-secondary);
+    }
+
+    .reason-chip.active {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    /* 主控制按鍵列 */
+    .controls {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    .ctrl-btn {
+      padding: 13px 14px;
+      border-radius: 16px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      box-shadow: 0 8px 20px var(--accent-soft);
+    }
+
+    .btn-primary.is-flow-btn {
+      background-color: var(--flow-accent);
+      color: #ffffff;
+    }
+
+    .btn-primary.is-break-btn {
+      background-color: var(--break-accent);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background-color: var(--surface-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--surface-border);
+    }
+
+    /* 思緒寄存處 */
+    .thought-box {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--surface-border);
+      min-width: 0;
+    }
+
+    .thought-form {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .thought-form input {
+      flex: 1;
+      padding: 10px 13px;
+    }
+
+    .thought-submit {
+      padding: 0 14px;
+      border-radius: 12px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.88rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .thought-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .thought-toggle-btn {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      padding: 3px 8px;
+      border-radius: 8px;
+    }
+
+    .thought-list {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 150px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .thought-list.is-open {
+      display: flex;
+    }
+
+    .thought-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--surface-border);
+      font-size: 0.84rem;
+      min-width: 0;
+    }
+
+    .thought-item-text {
+      overflow-wrap: anywhere;
+      color: var(--text-primary);
+    }
+
+    .icon-del-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* =========================================================
+       6. 強制常駐頁尾身分標記
+       ========================================================= */
+    .app-footer {
+      margin-top: auto;
+      padding-top: 8px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+    }
+
+    .identity-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background-color: var(--footer-bg);
+      border: 1px solid var(--surface-border);
+      color: var(--footer-color);
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      transition: var(--theme-transition);
+      white-space: nowrap;
+    }
+
+    /* =========================================================
+       7. 層級 B：側滑漢堡抽屜層
+       ========================================================= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 38, 0.42);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+      z-index: 90;
+    }
+
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .drawer-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(440px, 92vw);
+      background-color: var(--drawer-bg-fallback);
+      border-left: 1px solid var(--card-border);
+      box-shadow: -14px 0 42px rgba(0, 0, 0, 0.18);
+      transform: translateX(100%);
+      transition: transform 0.42s var(--ease-smooth), background-color 0.5s ease, border-color 0.5s ease;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .drawer-panel.is-open {
+      transform: translateX(0);
+    }
+
+    @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .drawer-panel.is-open {
+        background-color: var(--drawer-bg);
+        -webkit-backdrop-filter: var(--backdrop-blur);
+        backdrop-filter: var(--backdrop-blur);
+      }
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(18px + env(safe-area-inset-top, 0px)) 20px 14px;
+      border-bottom: 1px solid var(--surface-border);
+      flex-shrink: 0;
+    }
+
+    .drawer-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .drawer-close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--surface-border);
+      color: var(--text-primary);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding: 18px 18px calc(28px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .drawer-section {
+      padding: 16px;
+      border-radius: 20px;
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--surface-border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+      transition: var(--theme-transition);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .section-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .field-row {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .field-row input {
+      flex: 1;
+      padding: 9px 12px;
+    }
+
+    .btn-drawer {
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-drawer-primary {
+      background-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .btn-drawer-soft {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .btn-drawer-outline {
+      background-color: var(--pill-bg);
+      color: var(--text-primary);
+      border: 1px solid var(--surface-border);
+    }
+
+    .btn-drawer-danger {
+      background-color: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid rgba(196, 92, 92, 0.35);
+      width: 100%;
+      padding: 12px 14px;
+    }
+
+    .btn-drawer-danger.is-confirming {
+      background-color: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
+    /* 模組 1：靜室共讀 */
+    .peer-status-banner {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background-color: var(--pill-bg);
+      border: 1px solid var(--surface-border);
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .peer-room-code {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.08em;
+    }
+
+    .peer-partner-card {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 12px;
+      border-radius: 14px;
+      background-color: var(--pill-bg);
+      border: 1px solid var(--accent);
+    }
+
+    .peer-partner-card.is-open {
+      display: flex;
+    }
+
+    .partner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .partner-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 模組 2：同行時光錄與時光印記 */
+    .leaderboard-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .lb-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .lb-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+
+    .lb-name {
+      font-weight: 700;
+      color: var(--text-primary);
+      overflow-wrap: anywhere;
+    }
+
+    .lb-stat {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lb-bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background-color: var(--ring-track);
+      overflow: hidden;
+    }
+
+    .lb-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background-color: var(--accent);
+      transition: width 0.5s var(--ease-smooth);
+    }
+
+    .lb-bar-fill.is-partner {
+      background-color: var(--break-accent);
+    }
+
+    .feedback-msg {
+      font-size: 0.8rem;
+      min-height: 1.2em;
+      color: var(--accent);
+      line-height: 1.4;
+    }
+
+    .feedback-msg.is-error {
+      color: var(--danger);
+    }
+
+    /* 模組 3：光陰足跡階層帳本 */
+    .ledger-tree {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tree-node {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tree-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      background-color: var(--pill-bg);
+      border: 1px solid var(--surface-border);
+      text-align: left;
+      font-size: 0.85rem;
+    }
+
+    .tree-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .tree-caret {
+      display: inline-flex;
+      transition: transform 0.25s ease;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .tree-toggle.is-expanded .tree-caret {
+      transform: rotate(90deg);
+    }
+
+    .tree-right {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tree-children {
+      padding-left: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border-left: 1px dashed var(--surface-border);
+      margin-left: 10px;
+    }
+
+    .tree-day-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      background-color: rgba(128, 128, 128, 0.05);
+    }
+
+    /* 模組 4：環境聲景 */
+    .sound-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .sound-btn {
+      padding: 10px 6px;
+      border-radius: 12px;
+      background-color: var(--pill-bg);
+      border: 1px solid var(--surface-border);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .sound-btn.active {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .volume-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .volume-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      height: 24px;
+    }
+
+    /* 模組 5：心緒手札清單 */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      background-color: var(--pill-bg);
+      border: 1px solid var(--surface-border);
+      min-width: 0;
+    }
+
+    .task-item.is-selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .task-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 2px solid var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--accent-text);
+    }
+
+    .task-check.is-done {
+      background-color: var(--accent);
+    }
+
+    .task-text-btn {
+      flex: 1;
+      text-align: left;
+      font-size: 0.86rem;
+      color: var(--text-primary);
+      overflow-wrap: anywhere;
+      min-width: 0;
+    }
+
+    .task-text-btn.is-done {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    /* 僅在支援精準游標裝置上啟用 Hover，杜絕觸控卡死 */
+    @media (hover: hover) and (pointer: fine) {
+      .theme-pill:hover:not(.active),
+      .mode-tab:hover:not(.active),
+      .phase-pill:hover,
+      .reason-chip:hover:not(.active),
+      .sound-btn:hover:not(.active),
+      .tree-toggle:hover,
+      .hamburger-btn:hover,
+      .drawer-close-btn:hover,
+      .btn-secondary:hover:not(:disabled),
+      .btn-drawer-outline:hover:not(:disabled) {
+        background-color: var(--accent-soft);
+        color: var(--text-primary);
+      }
+
+      .btn-primary:hover:not(:disabled),
+      .btn-drawer-primary:hover:not(:disabled),
+      .custom-apply-btn:hover:not(:disabled) {
+        background-color: var(--accent-strong);
+      }
+
+      .btn-drawer-soft:hover:not(:disabled),
+      .thought-submit:hover:not(:disabled) {
+        background-color: var(--accent);
+        color: var(--accent-text);
+      }
+
+      .icon-del-btn:hover {
+        background-color: var(--danger-soft);
+        color: var(--danger);
+      }
+    }
+
+    /* 行動裝置微調 */
+    @media (max-width: 560px) {
+      .app-shell {
+        padding: calc(10px + env(safe-area-inset-top, 0px)) 12px calc(14px + env(safe-area-inset-bottom, 0px));
+        gap: 12px;
+      }
+
+      .top-bar {
+        gap: 8px;
+      }
+
+      .date-badge {
+        font-size: 0.82rem;
+        padding: 7px 11px;
+      }
+
+      .top-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .theme-pill {
+        padding: 6px 9px;
+        font-size: 0.78rem;
+      }
+
+      .main-card {
+        padding: 20px 16px 18px;
+        border-radius: 24px;
+        gap: 14px;
+      }
+
+      .controls {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      #startBtn {
+        grid-column: 1 / -1;
       }
     }
   </style>
 </head>
-<body>
-  <!-- === 2. HTML: Structure & Buttons === -->
-  <main class="card">
-    <h1>Pomodoro Timer</h1>
+<body data-theme="glass">
+  <!-- 雙層固定背景容器：GPU 合成層漸進淡入淡出 -->
+  <div id="bgLayerA" class="bg-layer bg-glass is-visible" aria-hidden="true"></div>
+  <div id="bgLayerB" class="bg-layer" aria-hidden="true"></div>
 
-    <div class="mode-tabs">
-      <button id="focusBtn" class="mode-btn active" type="button">Focus (25 min)</button>
-      <button id="breakBtn" class="mode-btn" type="button">Short Break (5 min)</button>
+  <div class="app-shell">
+    <!-- 頂部導覽列 -->
+    <header class="top-bar">
+      <div class="date-badge" aria-live="polite">
+        <span class="date-dot" aria-hidden="true"></span>
+        <span id="dateDisplay">----/--/--（星期-）</span>
+      </div>
+
+      <div class="top-actions">
+        <nav class="theme-pills" aria-label="風格主題切換">
+          <button type="button" class="theme-pill active" data-theme-btn="glass">晨霧</button>
+          <button type="button" class="theme-pill" data-theme-btn="paper">手帳紙</button>
+          <button type="button" class="theme-pill" data-theme-btn="midnight">月夜</button>
+          <button type="button" class="theme-pill" data-theme-btn="matcha">薄霧綠</button>
+        </nav>
+
+        <button type="button" id="openDrawerBtn" class="hamburger-btn" aria-label="開啟側邊選單" aria-expanded="false" aria-controls="sideDrawer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 層級 A：主畫面即時專注層 -->
+    <main class="stage">
+      <section class="main-card" id="mainCard" aria-label="番茄鐘專注主畫面">
+        <!-- 當前投入的心緒手札 -->
+        <button type="button" class="current-focus-bar" id="currentFocusBar" title="點擊開啟今日心緒手札管理">
+          <span class="current-focus-label">此刻專注</span>
+          <span class="current-focus-text" id="currentFocusText">安放思緒，靜享眼前這一刻</span>
+        </button>
+
+        <!-- 科學情境模式切換 -->
+        <div class="mode-switcher" role="tablist" aria-label="專注情境模式">
+          <button type="button" class="mode-tab active" data-mode="light" role="tab" aria-selected="true">
+            <span class="mode-tab-title">微光初啟</span>
+            <span class="mode-tab-sub">25分 · 5分</span>
+          </button>
+          <button type="button" class="mode-tab" data-mode="deep" role="tab" aria-selected="false">
+            <span class="mode-tab-title">深潛沉思</span>
+            <span class="mode-tab-sub">50分 · 12分</span>
+          </button>
+          <button type="button" class="mode-tab" data-mode="custom" role="tab" aria-selected="false">
+            <span class="mode-tab-title">自訂時長</span>
+            <span class="mode-tab-sub" id="customSubLabel">25分 · 5分</span>
+          </button>
+        </div>
+
+        <!-- 自訂時長輸入面板 -->
+        <div class="custom-panel" id="customPanel">
+          <label class="custom-field">
+            <span>專注</span>
+            <input type="number" id="customFocusInput" min="1" max="180" step="1" inputmode="numeric" value="25" aria-label="自訂專注分鐘數" />
+            <span>分</span>
+          </label>
+          <label class="custom-field">
+            <span>小憩</span>
+            <input type="number" id="customBreakInput" min="1" max="180" step="1" inputmode="numeric" value="5" aria-label="自訂休息分鐘數" />
+            <span>分</span>
+          </label>
+          <button type="button" id="applyCustomBtn" class="custom-apply-btn">套用</button>
+        </div>
+
+        <!-- 階段切換（專注 / 小憩） -->
+        <div class="phase-pills">
+          <button type="button" id="phaseFocusBtn" class="phase-pill active-focus">專注時光</button>
+          <button type="button" id="phaseBreakBtn" class="phase-pill">小憩片刻</button>
+        </div>
+
+        <!-- 進行中切換防誤觸確認條 -->
+        <div class="inline-confirm" id="modeConfirmBar" role="alert">
+          <span id="modeConfirmText">計時仍在進行中，確定切換並重新計算嗎？</span>
+          <div class="inline-confirm-actions">
+            <button type="button" id="cancelSwitchBtn" class="btn-mini btn-mini-cancel">繼續目前</button>
+            <button type="button" id="confirmSwitchBtn" class="btn-mini btn-mini-danger">確認切換</button>
+          </div>
+        </div>
+
+        <!-- SVG 圓環與精準倒數顯示 -->
+        <div class="timer-ring-wrap">
+          <svg class="timer-svg" viewBox="0 0 240 240" aria-hidden="true">
+            <circle class="ring-track" cx="120" cy="120" r="106"></circle>
+            <circle id="ringProgress" class="ring-progress" cx="120" cy="120" r="106" stroke-dasharray="666.02" stroke-dashoffset="0"></circle>
+          </svg>
+          <div class="timer-center">
+            <span id="timerBadge" class="timer-badge">微光初啟 · 專注</span>
+            <div id="timerDisplay" class="timer-display">25:00</div>
+            <p id="statusText" class="status-text">靜心準備，隨時啟程</p>
+          </div>
+        </div>
+
+        <!-- 科學休息引導 -->
+        <div class="break-guide-box" id="breakGuideBox" aria-live="polite">
+          <span class="break-guide-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22c4-4 8-7.5 8-12a8 8 0 1 0-16 0c0 4.5 4 8 8 12z"></path>
+              <circle cx="12" cy="10" r="2.5"></circle>
+            </svg>
+          </span>
+          <span id="breakGuideText"></span>
+        </div>
+
+        <!-- 倒數歸零後：心流延展 / 進入小憩 選擇 -->
+        <div class="flow-choice-box" id="flowChoiceBox">
+          <div class="flow-choice-title">這段專注已圓滿落地，想延續餘韻或歇息片刻？</div>
+          <div class="flow-choice-actions">
+            <button type="button" id="enterBreakBtn" class="ctrl-btn btn-primary is-break-btn">進入小憩</button>
+            <button type="button" id="enterFlowBtn" class="ctrl-btn btn-primary is-flow-btn">開啟心流延展</button>
+          </div>
+        </div>
+
+        <!-- 暫停防失聯：小憩回神輕喚 -->
+        <div class="pause-panel" id="pausePanel">
+          <div class="pause-header">
+            <span>已離席暫停</span>
+            <span class="pause-elapsed" id="pauseElapsedDisplay">00:00</span>
+          </div>
+          <div class="pause-reasons" role="group" aria-label="暫停原因標籤">
+            <button type="button" class="reason-chip active" data-reason="喝水小憩">喝水小憩</button>
+            <button type="button" class="reason-chip" data-reason="臨時插曲">臨時插曲</button>
+            <button type="button" class="reason-chip" data-reason="整理思緒">整理思緒</button>
+          </div>
+        </div>
+
+        <!-- 主控制按鈕 -->
+        <div class="controls">
+          <button type="button" id="startBtn" class="ctrl-btn btn-primary">開始專注</button>
+          <button type="button" id="pauseBtn" class="ctrl-btn btn-secondary" disabled>暫停</button>
+          <button type="button" id="resetBtn" class="ctrl-btn btn-secondary">重置</button>
+        </div>
+
+        <!-- 思緒寄存處 -->
+        <div class="thought-box">
+          <form class="thought-form" id="thoughtForm">
+            <input type="text" id="thoughtInput" maxlength="60" placeholder="思緒寄存處：記下忽然飄過的雜事（上限 60 字）" autocomplete="off" aria-label="思緒寄存處輸入框" />
+            <button type="submit" class="thought-submit">寄存</button>
+          </form>
+          <div class="thought-toggle-row">
+            <span id="thoughtCountText">目前無寄存思緒</span>
+            <button type="button" id="toggleThoughtListBtn" class="thought-toggle-btn">展開檢視</button>
+          </div>
+          <div class="thought-list" id="thoughtList" aria-label="已寄存的思緒清單"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 作業強制驗收常駐身分標記 -->
+    <footer class="app-footer">
+      <span class="identity-tag">蔡 · 077</span>
+    </footer>
+  </div>
+
+  <!-- 層級 B：側滑漢堡抽屜層 -->
+  <div id="drawerBackdrop" class="drawer-backdrop" aria-hidden="true"></div>
+  <aside id="sideDrawer" class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawerHeading" aria-hidden="true">
+    <div class="drawer-header">
+      <h2 id="drawerHeading" class="drawer-title">靜室行囊與時光紀錄</h2>
+      <button type="button" id="closeDrawerBtn" class="drawer-close-btn" aria-label="關閉側邊選單">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+        </svg>
+      </button>
     </div>
 
-    <div id="timerDisplay" class="timer-display">25:00</div>
-    <p id="statusText" class="status-text">Time to focus!</p>
+    <div class="drawer-body">
+      <!-- 模組 1：靜室共讀 (PeerJS) -->
+      <section class="drawer-section" aria-labelledby="secPeerTitle">
+        <div class="section-head">
+          <h3 id="secPeerTitle" class="section-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            靜室共讀
+          </h3>
+        </div>
+        <p class="section-sub">以點對點密語開啟靜謐共讀空間，同步彼此的專注節奏。</p>
 
-    <div class="controls">
-      <button id="startBtn" class="ctrl-btn btn-primary" type="button">Start</button>
-      <button id="pauseBtn" class="ctrl-btn btn-secondary" type="button" disabled>Pause</button>
-      <button id="resetBtn" class="ctrl-btn btn-secondary" type="button">Reset</button>
+        <div class="field-row">
+          <input type="text" id="nicknameInput" maxlength="16" placeholder="你的靜室暱稱" aria-label="你的靜室暱稱" />
+          <button type="button" id="saveNicknameBtn" class="btn-drawer btn-drawer-soft">儲存暱稱</button>
+        </div>
+
+        <div id="peerControls">
+          <div class="field-row" style="margin-bottom: 8px;">
+            <button type="button" id="createRoomBtn" class="btn-drawer btn-drawer-primary" style="flex: 1;">建立靜室</button>
+            <button type="button" id="leaveRoomBtn" class="btn-drawer btn-drawer-outline" style="display: none;">離開靜室</button>
+          </div>
+          <div class="field-row">
+            <input type="text" id="joinCodeInput" maxlength="12" placeholder="輸入夥伴靜室密語" autocomplete="off" aria-label="輸入夥伴靜室密語" />
+            <button type="button" id="joinRoomBtn" class="btn-drawer btn-drawer-outline">加入</button>
+          </div>
+        </div>
+
+        <div class="peer-status-banner" id="peerStatusBanner">尚未連線，隨時可建立或加入靜室。</div>
+
+        <div class="peer-partner-card" id="peerPartnerCard">
+          <div class="partner-top">
+            <span id="partnerNameText">同行夥伴</span>
+            <span id="partnerStateText" style="font-size: 0.8rem; color: var(--accent);">連線中</span>
+          </div>
+          <div class="partner-meta">
+            <span id="partnerTimerText">剩餘 00:00</span>
+            <span id="partnerTotalText">累積 0 分鐘</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 模組 2：同行時光錄 & 時光印記 -->
+      <section class="drawer-section" aria-labelledby="secBoardTitle">
+        <div class="section-head">
+          <h3 id="secBoardTitle" class="section-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+            同行時光錄與時光印記
+          </h3>
+        </div>
+        <div class="leaderboard-list" id="leaderboardList"></div>
+
+        <div class="field-row">
+          <button type="button" id="copyMarkBtn" class="btn-drawer btn-drawer-soft" style="flex: 1;">複製我的時光印記</button>
+        </div>
+        <div class="field-row">
+          <input type="text" id="importMarkInput" placeholder="貼上夥伴的時光印記（TMK1:...）" autocomplete="off" aria-label="貼上夥伴的時光印記" />
+          <button type="button" id="importMarkBtn" class="btn-drawer btn-drawer-primary">匯入</button>
+        </div>
+        <div class="feedback-msg" id="markFeedback" aria-live="polite"></div>
+      </section>
+
+      <!-- 模組 3：光陰足跡（階層式折疊帳本） -->
+      <section class="drawer-section" aria-labelledby="secLedgerTitle">
+        <div class="section-head">
+          <h3 id="secLedgerTitle" class="section-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            光陰足跡
+          </h3>
+          <span id="ledgerSummaryBadge" class="section-sub" style="font-weight: 700;">總計 0 分鐘</span>
+        </div>
+        <div class="ledger-tree" id="ledgerTree"></div>
+      </section>
+
+      <!-- 模組 4：環境聲景設定 -->
+      <section class="drawer-section" aria-labelledby="secSoundTitle">
+        <div class="section-head">
+          <h3 id="secSoundTitle" class="section-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            環境聲景
+          </h3>
+          <button type="button" id="testChimeBtn" class="thought-toggle-btn">試聽結束鈴</button>
+        </div>
+        <div class="sound-grid" role="group" aria-label="環境聲景選擇">
+          <button type="button" class="sound-btn active" data-sound="silent">
+            <span>靜謐無聲</span>
+          </button>
+          <button type="button" class="sound-btn" data-sound="hearth">
+            <span>暖爐低語</span>
+          </button>
+          <button type="button" class="sound-btn" data-sound="rain">
+            <span>檐下細雨</span>
+          </button>
+        </div>
+        <div class="volume-row">
+          <span>音量</span>
+          <input type="range" id="volumeSlider" min="0" max="100" value="45" aria-label="環境聲景音量" />
+          <span id="volumeValue" style="min-width: 36px; text-align: right; font-variant-numeric: tabular-nums;">45%</span>
+        </div>
+      </section>
+
+      <!-- 模組 5：今日心緒手札管理 & 全站快速重製 -->
+      <section class="drawer-section" aria-labelledby="secTasksTitle">
+        <div class="section-head">
+          <h3 id="secTasksTitle" class="section-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+            </svg>
+            今日心緒手札
+          </h3>
+        </div>
+        <p class="section-sub">點選任一項目即可設為主畫面當前的專注主題。</p>
+        <form class="field-row" id="taskForm">
+          <input type="text" id="taskInput" maxlength="50" placeholder="寫下今日想靜心完成的事" autocomplete="off" aria-label="新增今日心緒手札" />
+          <button type="submit" class="btn-drawer btn-drawer-primary">新增</button>
+        </form>
+        <div class="task-list" id="taskList"></div>
+
+        <div style="padding-top: 10px; border-top: 1px solid var(--surface-border); margin-top: 6px;">
+          <button type="button" id="fullResetBtn" class="btn-drawer btn-drawer-danger">重製所有紀錄</button>
+        </div>
+      </section>
     </div>
-  </main>
+  </aside>
 
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script>
-    // === 3. JS: Timer Settings & Logic ===
-    const FOCUS_MINUTES = 25;
-    const BREAK_MINUTES = 5;
+    (function () {
+      "use strict";
 
-    let currentMode = "focus";
-    let remainingSeconds = FOCUS_MINUTES * 60;
-    let timerInterval = null;
+      /* =========================================================
+         1. 常數與安全儲存封裝（無痕模式自動降級）
+         ========================================================= */
+      const STORAGE_KEY = "quiet_pomodoro_v2_state";
+      const RING_CIRCUMFERENCE = 2 * Math.PI * 106; // ~666.02
+      const WEEKDAYS_ZH = ["日", "一", "二", "三", "四", "五", "六"];
 
-    const focusBtn = document.getElementById("focusBtn");
-    const breakBtn = document.getElementById("breakBtn");
-    const timerDisplay = document.getElementById("timerDisplay");
-    const statusText = document.getElementById("statusText");
-    const startBtn = document.getElementById("startBtn");
-    const pauseBtn = document.getElementById("pauseBtn");
-    const resetBtn = document.getElementById("resetBtn");
+      const MODE_CONFIGS = {
+        light: { label: "微光初啟", focus: 25, break: 5 },
+        deep: { label: "深潛沉思", focus: 50, break: 12 },
+        custom: { label: "自訂時長", focus: 25, break: 5 }
+      };
 
-    function formatTime(totalSeconds) {
-      const minutes = Math.floor(totalSeconds / 60);
-      const seconds = totalSeconds % 60;
-      return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-    }
+      const BREAK_GUIDES = [
+        "20-20-20 護眼遠眺：將視線輕輕移向六公尺外的遠方二十秒，舒展睫狀肌。",
+        "起身舒展片刻：緩慢畫圓轉動雙肩與頸部，釋放久坐累積的細微張力。",
+        "補充一杯溫水：小口啜飲，讓身體與思緒重新找回清澈與輕盈。",
+        "一分鐘腹式呼吸：輕閉雙眼，吸氣四秒、微停兩秒、緩緩吐氣六秒。"
+      ];
 
-    function updateDisplay() {
-      const formatted = formatTime(remainingSeconds);
-      timerDisplay.textContent = formatted;
-      document.title = `${formatted} - Pomodoro Timer`;
-    }
-
-    function playBeep() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AudioCtx();
-        const now = ctx.currentTime;
-
-        [0, 0.25].forEach((delay) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(880, now + delay);
-          gain.gain.setValueAtTime(0.18, now + delay);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.2);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + delay);
-          osc.stop(now + delay + 0.2);
-        });
-      } catch (e) {
-        // Ignore audio errors if browser blocks autoplay
-      }
-    }
-
-    function stopTimer() {
-      if (timerInterval !== null) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-      }
-      startBtn.disabled = false;
-      pauseBtn.disabled = true;
-    }
-
-    function switchMode(mode) {
-      stopTimer();
-      currentMode = mode;
-      if (mode === "focus") {
-        remainingSeconds = FOCUS_MINUTES * 60;
-        focusBtn.classList.add("active");
-        breakBtn.classList.remove("active");
-        statusText.textContent = "Time to focus!";
-      } else {
-        remainingSeconds = BREAK_MINUTES * 60;
-        breakBtn.classList.add("active");
-        focusBtn.classList.remove("active");
-        statusText.textContent = "Take a short break!";
-      }
-      updateDisplay();
-    }
-
-    function startTimer() {
-      if (timerInterval !== null) {
-        return; // Prevent duplicate intervals
-      }
-      if (remainingSeconds <= 0) {
-        remainingSeconds = (currentMode === "focus" ? FOCUS_MINUTES : BREAK_MINUTES) * 60;
-      }
-
-      startBtn.disabled = true;
-      pauseBtn.disabled = false;
-      statusText.textContent = currentMode === "focus" ? "Focusing..." : "Resting...";
-
-      timerInterval = setInterval(() => {
-        remainingSeconds -= 1;
-        updateDisplay();
-
-        if (remainingSeconds <= 0) {
-          stopTimer();
-          playBeep();
-          statusText.textContent =
-            currentMode === "focus"
-              ? "Focus session complete! Time for a break."
-              : "Break is over! Ready to focus?";
+      const SafeStorage = (() => {
+        let memoryFallback = {};
+        let canUseLocal = false;
+        try {
+          const testKey = "__qp_test__";
+          window.localStorage.setItem(testKey, "1");
+          window.localStorage.removeItem(testKey);
+          canUseLocal = true;
+        } catch (e) {
+          canUseLocal = false;
         }
-      }, 1000);
-    }
+        return {
+          get(key) {
+            try {
+              return canUseLocal ? window.localStorage.getItem(key) : (memoryFallback[key] || null);
+            } catch (e) {
+              return memoryFallback[key] || null;
+            }
+          },
+          set(key, val) {
+            memoryFallback[key] = val;
+            if (canUseLocal) {
+              try {
+                window.localStorage.setItem(key, val);
+              } catch (e) {
+                // Quota or privacy fallback silently handled
+              }
+            }
+          },
+          clear(key) {
+            delete memoryFallback[key];
+            if (canUseLocal) {
+              try {
+                window.localStorage.removeItem(key);
+              } catch (e) {
+                // Ignore
+              }
+            }
+          }
+        };
+      })();
 
-    function pauseTimer() {
-      stopTimer();
-      statusText.textContent = "Paused";
-    }
+      /* =========================================================
+         2. 日期與時間格式化工具
+         ========================================================= */
+      function pad2(num) {
+        return String(num).padStart(2, "0");
+      }
 
-    function resetTimer() {
-      switchMode(currentMode);
-    }
+      function getDateStr(dateObj) {
+        const d = dateObj || new Date();
+        return `${d.getFullYear()}/${pad2(d.getMonth() + 1)}/${pad2(d.getDate())}`;
+      }
 
-    focusBtn.addEventListener("click", () => switchMode("focus"));
-    breakBtn.addEventListener("click", () => switchMode("break"));
-    startBtn.addEventListener("click", startTimer);
-    pauseBtn.addEventListener("click", pauseTimer);
-    resetBtn.addEventListener("click", resetTimer);
+      function formatFullDateWithWeekday(dateStr) {
+        const parts = dateStr.split("/").map(Number);
+        const d = new Date(parts[0], parts[1] - 1, parts[2]);
+        return `${dateStr}（星期${WEEKDAYS_ZH[d.getDay()]}）`;
+      }
 
-    updateDisplay();
+      function formatClock(totalSeconds) {
+        const safe = Math.max(0, Math.floor(totalSeconds));
+        const hours = Math.floor(safe / 3600);
+        const mins = Math.floor((safe % 3600) / 60);
+        const secs = safe % 60;
+        if (hours > 0) {
+          return `${pad2(hours)}:${pad2(mins)}:${pad2(secs)}`;
+        }
+        return `${pad2(mins)}:${pad2(secs)}`;
+      }
+
+      function formatDurationZh(totalMinutes) {
+        const m = Math.max(0, Math.floor(totalMinutes));
+        const h = Math.floor(m / 60);
+        const rem = m % 60;
+        if (h > 0 && rem > 0) return `${h} 小時 ${rem} 分`;
+        if (h > 0) return `${h} 小時`;
+        return `${rem} 分鐘`;
+      }
+
+      function generateUserId() {
+        const chars = "abcdefghjkmnpqrstuvwxyz23456789";
+        let id = "u_";
+        for (let i = 0; i < 10; i++) {
+          id += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return id;
+      }
+
+      function generateRoomCode() {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let code = "";
+        for (let i = 0; i < 6; i++) {
+          code += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return code;
+      }
+
+      function getMonthWeekRange(dateStr) {
+        const [y, m, day] = dateStr.split("/").map(Number);
+        const d = new Date(y, m - 1, day);
+        const dow = (d.getDay() + 6) % 7; // Monday = 0, Sunday = 6
+        const daysInMonth = new Date(y, m, 0).getDate();
+        const startDay = Math.max(1, day - dow);
+        const endDay = Math.min(daysInMonth, day + (6 - dow));
+        const key = `${pad2(m)}/${pad2(startDay)} – ${pad2(m)}/${pad2(endDay)}`;
+        return { key, startDay, endDay };
+      }
+
+      /* =========================================================
+         3. 應用程式狀態建立與載入
+         ========================================================= */
+      function createDefaultState() {
+        const today = getDateStr(new Date());
+        return {
+          userId: generateUserId(),
+          nickname: "靜室旅人",
+          theme: "glass",
+          mode: "light", // light | deep | custom
+          customFocus: 25,
+          customBreak: 5,
+          phase: "focus", // focus | break
+          status: "idle", // idle | running | paused | awaitingChoice | flow
+          totalDurationSec: 25 * 60,
+          remainingSec: 25 * 60,
+          endTimestamp: null,
+          flowStartTimestamp: null,
+          pauseStartTimestamp: null,
+          pauseReason: "喝水小憩",
+          pauseNudgeTriggered: false,
+          soundMode: "silent", // silent | hearth | rain
+          volume: 45,
+          lastActiveDate: today,
+          tasks: [],
+          activeTaskId: null,
+          thoughts: [],
+          ledger: {}, // { "YYYY/MM/DD": { seconds: number, sessions: number } }
+          companions: {} // { [userId]: { id, name, mins, ts } }
+        };
+      }
+
+      function loadState() {
+        const fallback = createDefaultState();
+        const raw = SafeStorage.get(STORAGE_KEY);
+        if (!raw) return fallback;
+        try {
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") return fallback;
+          const merged = Object.assign(fallback, parsed);
+          if (!merged.userId || typeof merged.userId !== "string") merged.userId = generateUserId();
+          if (!["glass", "paper", "midnight", "matcha"].includes(merged.theme)) merged.theme = "glass";
+          if (!["light", "deep", "custom"].includes(merged.mode)) merged.mode = "light";
+          if (!["focus", "break"].includes(merged.phase)) merged.phase = "focus";
+          if (!["idle", "running", "paused", "awaitingChoice", "flow"].includes(merged.status)) merged.status = "idle";
+          if (!["silent", "hearth", "rain"].includes(merged.soundMode)) merged.soundMode = "silent";
+          merged.customFocus = sanitizeMinutes(merged.customFocus, 25);
+          merged.customBreak = sanitizeMinutes(merged.customBreak, 5);
+          merged.volume = Math.max(0, Math.min(100, Number(merged.volume) || 45));
+          if (!Array.isArray(merged.tasks)) merged.tasks = [];
+          if (!Array.isArray(merged.thoughts)) merged.thoughts = [];
+          if (!merged.ledger || typeof merged.ledger !== "object") merged.ledger = {};
+          if (!merged.companions || typeof merged.companions !== "object") merged.companions = {};
+          return merged;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function sanitizeMinutes(val, fallback) {
+        const parsed = parseInt(String(val).trim(), 10);
+        if (Number.isNaN(parsed) || parsed < 1) return fallback;
+        if (parsed > 180) return 180;
+        return parsed;
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          SafeStorage.set(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore serialization edge cases
+        }
+      }
+
+      function getModeMinutes(mode, phase) {
+        if (mode === "custom") {
+          return phase === "focus" ? state.customFocus : state.customBreak;
+        }
+        const cfg = MODE_CONFIGS[mode] || MODE_CONFIGS.light;
+        return phase === "focus" ? cfg.focus : cfg.break;
+      }
+
+      function getTotalSelfMinutes() {
+        let totalSec = 0;
+        Object.keys(state.ledger).forEach((k) => {
+          const entry = state.ledger[k];
+          if (entry && typeof entry.seconds === "number") {
+            totalSec += entry.seconds;
+          }
+        });
+        return Math.floor(totalSec / 60);
+      }
+
+      function addFocusRecord(seconds, incrementSession) {
+        if (seconds <= 0 && !incrementSession) return;
+        const today = getDateStr(new Date());
+        if (!state.ledger[today]) {
+          state.ledger[today] = { seconds: 0, sessions: 0 };
+        }
+        state.ledger[today].seconds += Math.max(0, Math.floor(seconds));
+        if (incrementSession) {
+          state.ledger[today].sessions += 1;
+        }
+        saveState();
+        renderLeaderboard();
+        renderLedgerTree();
+        sendPeerSync();
+      }
+
+      /* =========================================================
+         4. DOM 參照集中綁定
+         ========================================================= */
+      const els = {
+        bgLayerA: document.getElementById("bgLayerA"),
+        bgLayerB: document.getElementById("bgLayerB"),
+        dateDisplay: document.getElementById("dateDisplay"),
+        themeBtns: document.querySelectorAll("[data-theme-btn]"),
+        openDrawerBtn: document.getElementById("openDrawerBtn"),
+        closeDrawerBtn: document.getElementById("closeDrawerBtn"),
+        drawerBackdrop: document.getElementById("drawerBackdrop"),
+        sideDrawer: document.getElementById("sideDrawer"),
+        mainCard: document.getElementById("mainCard"),
+        currentFocusBar: document.getElementById("currentFocusBar"),
+        currentFocusText: document.getElementById("currentFocusText"),
+        modeTabs: document.querySelectorAll("[data-mode]"),
+        customPanel: document.getElementById("customPanel"),
+        customSubLabel: document.getElementById("customSubLabel"),
+        customFocusInput: document.getElementById("customFocusInput"),
+        customBreakInput: document.getElementById("customBreakInput"),
+        applyCustomBtn: document.getElementById("applyCustomBtn"),
+        phaseFocusBtn: document.getElementById("phaseFocusBtn"),
+        phaseBreakBtn: document.getElementById("phaseBreakBtn"),
+        modeConfirmBar: document.getElementById("modeConfirmBar"),
+        modeConfirmText: document.getElementById("modeConfirmText"),
+        cancelSwitchBtn: document.getElementById("cancelSwitchBtn"),
+        confirmSwitchBtn: document.getElementById("confirmSwitchBtn"),
+        ringProgress: document.getElementById("ringProgress"),
+        timerBadge: document.getElementById("timerBadge"),
+        timerDisplay: document.getElementById("timerDisplay"),
+        statusText: document.getElementById("statusText"),
+        breakGuideBox: document.getElementById("breakGuideBox"),
+        breakGuideText: document.getElementById("breakGuideText"),
+        flowChoiceBox: document.getElementById("flowChoiceBox"),
+        enterBreakBtn: document.getElementById("enterBreakBtn"),
+        enterFlowBtn: document.getElementById("enterFlowBtn"),
+        pausePanel: document.getElementById("pausePanel"),
+        pauseElapsedDisplay: document.getElementById("pauseElapsedDisplay"),
+        reasonChips: document.querySelectorAll("[data-reason]"),
+        startBtn: document.getElementById("startBtn"),
+        pauseBtn: document.getElementById("pauseBtn"),
+        resetBtn: document.getElementById("resetBtn"),
+        thoughtForm: document.getElementById("thoughtForm"),
+        thoughtInput: document.getElementById("thoughtInput"),
+        thoughtCountText: document.getElementById("thoughtCountText"),
+        toggleThoughtListBtn: document.getElementById("toggleThoughtListBtn"),
+        thoughtList: document.getElementById("thoughtList"),
+        nicknameInput: document.getElementById("nicknameInput"),
+        saveNicknameBtn: document.getElementById("saveNicknameBtn"),
+        peerControls: document.getElementById("peerControls"),
+        createRoomBtn: document.getElementById("createRoomBtn"),
+        leaveRoomBtn: document.getElementById("leaveRoomBtn"),
+        joinCodeInput: document.getElementById("joinCodeInput"),
+        joinRoomBtn: document.getElementById("joinRoomBtn"),
+        peerStatusBanner: document.getElementById("peerStatusBanner"),
+        peerPartnerCard: document.getElementById("peerPartnerCard"),
+        partnerNameText: document.getElementById("partnerNameText"),
+        partnerStateText: document.getElementById("partnerStateText"),
+        partnerTimerText: document.getElementById("partnerTimerText"),
+        partnerTotalText: document.getElementById("partnerTotalText"),
+        leaderboardList: document.getElementById("leaderboardList"),
+        copyMarkBtn: document.getElementById("copyMarkBtn"),
+        importMarkInput: document.getElementById("importMarkInput"),
+        importMarkBtn: document.getElementById("importMarkBtn"),
+        markFeedback: document.getElementById("markFeedback"),
+        ledgerSummaryBadge: document.getElementById("ledgerSummaryBadge"),
+        ledgerTree: document.getElementById("ledgerTree"),
+        soundBtns: document.querySelectorAll("[data-sound]"),
+        volumeSlider: document.getElementById("volumeSlider"),
+        volumeValue: document.getElementById("volumeValue"),
+        testChimeBtn: document.getElementById("testChimeBtn"),
+        taskForm: document.getElementById("taskForm"),
+        taskInput: document.getElementById("taskInput"),
+        taskList: document.getElementById("taskList"),
+        fullResetBtn: document.getElementById("fullResetBtn")
+      };
+
+      /* =========================================================
+         5. 點擊微光擴散回饋
+         ========================================================= */
+      document.addEventListener("pointerdown", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn || btn.disabled) return;
+        const rect = btn.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const wave = document.createElement("span");
+        wave.className = "btn-glow-wave";
+        wave.style.width = `${size}px`;
+        wave.style.height = `${size}px`;
+        wave.style.left = `${e.clientX - rect.left - size / 2}px`;
+        wave.style.top = `${e.clientY - rect.top - size / 2}px`;
+        btn.appendChild(wave);
+        setTimeout(() => {
+          if (wave.parentNode) wave.parentNode.removeChild(wave);
+        }, 540);
+      }, { passive: true });
+
+      /* =========================================================
+         6. 四款主題雙層背景漸進轉場與 450ms 節流鎖
+         ========================================================= */
+      let activeBgSlot = "A";
+      let isThemeLocked = false;
+      let themeLockTimer = null;
+
+      function applyThemeImmediate(themeName) {
+        document.body.setAttribute("data-theme", themeName);
+        els.bgLayerA.className = `bg-layer bg-${themeName} is-visible`;
+        els.bgLayerB.className = "bg-layer";
+        activeBgSlot = "A";
+        els.themeBtns.forEach((b) => {
+          b.classList.toggle("active", b.dataset.themeBtn === themeName);
+        });
+      }
+
+      function switchTheme(themeName) {
+        if (themeName === state.theme || isThemeLocked) return;
+        isThemeLocked = true;
+        clearTimeout(themeLockTimer);
+
+        const nextLayer = activeBgSlot === "A" ? els.bgLayerB : els.bgLayerA;
+        const prevLayer = activeBgSlot === "A" ? els.bgLayerA : els.bgLayerB;
+
+        nextLayer.className = `bg-layer bg-${themeName}`;
+        // Force reflow so opacity crossfade starts cleanly
+        void nextLayer.offsetWidth;
+        nextLayer.classList.add("is-visible");
+        prevLayer.classList.remove("is-visible");
+        activeBgSlot = activeBgSlot === "A" ? "B" : "A";
+
+        state.theme = themeName;
+        document.body.setAttribute("data-theme", themeName);
+        els.themeBtns.forEach((b) => {
+          b.classList.toggle("active", b.dataset.themeBtn === themeName);
+        });
+        saveState();
+
+        themeLockTimer = setTimeout(() => {
+          isThemeLocked = false;
+        }, 450);
+      }
+
+      els.themeBtns.forEach((btn) => {
+        btn.addEventListener("click", () => switchTheme(btn.dataset.themeBtn));
+      });
+
+      /* =========================================================
+         7. Web Audio API 聲景合成引擎（頌缽提示音 + 暖爐 + 細雨）
+         ========================================================= */
+      const AudioEngine = (() => {
+        let ctx = null;
+        let currentNodes = null;
+        let soundGenId = 0;
+
+        function ensureContext() {
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            ctx = new AudioCtx();
+          }
+          if (ctx.state === "suspended") {
+            ctx.resume().catch(() => {});
+          }
+          return ctx;
+        }
+
+        function unlockOnFirstGesture() {
+          const handler = () => {
+            ensureContext();
+            if (state.soundMode !== "silent" && !currentNodes) {
+              setSoundscape(state.soundMode, state.volume);
+            }
+            window.removeEventListener("pointerdown", handler);
+            window.removeEventListener("keydown", handler);
+          };
+          window.addEventListener("pointerdown", handler, { passive: true });
+          window.addEventListener("keydown", handler, { passive: true });
+        }
+
+        function createNoiseBuffer(audioCtx, type) {
+          const sampleRate = audioCtx.sampleRate;
+          const length = sampleRate * 4;
+          const buffer = audioCtx.createBuffer(1, length, sampleRate);
+          const data = buffer.getChannelData(0);
+
+          if (type === "brown") {
+            let lastOut = 0;
+            for (let i = 0; i < length; i++) {
+              const white = Math.random() * 2 - 1;
+              data[i] = (lastOut + 0.02 * white) / 1.02;
+              lastOut = data[i];
+              data[i] *= 3.2;
+            }
+          } else {
+            // Soft pink noise (Paul Kellet)
+            let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+            for (let i = 0; i < length; i++) {
+              const white = Math.random() * 2 - 1;
+              b0 = 0.99886 * b0 + white * 0.0555179;
+              b1 = 0.99332 * b1 + white * 0.0750759;
+              b2 = 0.96900 * b2 + white * 0.1538520;
+              b3 = 0.86650 * b3 + white * 0.3104856;
+              b4 = 0.55000 * b4 + white * 0.5329522;
+              b5 = -0.7616 * b5 - white * 0.0168980;
+              data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.045;
+              b6 = white * 0.115926;
+            }
+          }
+          return buffer;
+        }
+
+        function stopCurrent(fadeSec) {
+          if (!currentNodes || !ctx) {
+            currentNodes = null;
+            return;
+          }
+          const dying = currentNodes;
+          currentNodes = null;
+          const now = ctx.currentTime;
+          const fade = fadeSec != null ? fadeSec : 0.2;
+          try {
+            dying.masterGain.gain.cancelScheduledValues(now);
+            dying.masterGain.gain.setValueAtTime(dying.masterGain.gain.value, now);
+            dying.masterGain.gain.linearRampToValueAtTime(0.0001, now + fade);
+          } catch (e) {
+            // Ignore
+          }
+          setTimeout(() => {
+            dying.sources.forEach((s) => {
+              try { s.stop(); } catch (e) {}
+              try { s.disconnect(); } catch (e) {}
+            });
+            try { dying.masterGain.disconnect(); } catch (e) {}
+          }, Math.ceil(fade * 1000) + 40);
+        }
+
+        function setSoundscape(mode, volPercent) {
+          soundGenId += 1;
+          const myGen = soundGenId;
+
+          if (mode === "silent") {
+            stopCurrent(0.2);
+            return;
+          }
+
+          const audioCtx = ensureContext();
+          if (!audioCtx) return;
+
+          stopCurrent(0.2);
+          if (myGen !== soundGenId) return;
+
+          const masterGain = audioCtx.createGain();
+          const targetVol = Math.max(0.001, (volPercent / 100) * (mode === "hearth" ? 0.36 : 0.32));
+          const now = audioCtx.currentTime;
+          masterGain.gain.setValueAtTime(0.0001, now);
+          masterGain.gain.linearRampToValueAtTime(targetVol, now + 0.22);
+          masterGain.connect(audioCtx.destination);
+
+          const sources = [];
+
+          if (mode === "hearth") {
+            const src = audioCtx.createBufferSource();
+            src.buffer = createNoiseBuffer(audioCtx, "brown");
+            src.loop = true;
+
+            const lowpass = audioCtx.createBiquadFilter();
+            lowpass.type = "lowpass";
+            lowpass.frequency.setValueAtTime(240, now);
+            lowpass.Q.setValueAtTime(0.7, now);
+
+            const warmth = audioCtx.createBiquadFilter();
+            warmth.type = "peaking";
+            warmth.frequency.setValueAtTime(110, now);
+            warmth.gain.setValueAtTime(3.5, now);
+
+            src.connect(lowpass);
+            lowpass.connect(warmth);
+            warmth.connect(masterGain);
+            src.start(now);
+            sources.push(src);
+          } else if (mode === "rain") {
+            const src = audioCtx.createBufferSource();
+            src.buffer = createNoiseBuffer(audioCtx, "pink");
+            src.loop = true;
+
+            const hp = audioCtx.createBiquadFilter();
+            hp.type = "highpass";
+            hp.frequency.setValueAtTime(260, now);
+
+            const lp = audioCtx.createBiquadFilter();
+            lp.type = "lowpass";
+            lp.frequency.setValueAtTime(1850, now);
+            lp.Q.setValueAtTime(0.5, now);
+
+            const body = audioCtx.createBiquadFilter();
+            body.type = "bandpass";
+            body.frequency.setValueAtTime(860, now);
+            body.Q.setValueAtTime(0.45, now);
+
+            src.connect(hp);
+            hp.connect(lp);
+            lp.connect(masterGain);
+
+            hp.connect(body);
+            body.connect(masterGain);
+
+            src.start(now);
+            sources.push(src);
+          }
+
+          currentNodes = { mode, masterGain, sources };
+        }
+
+        function updateVolume(volPercent) {
+          if (!currentNodes || !ctx) return;
+          const now = ctx.currentTime;
+          const scale = currentNodes.mode === "hearth" ? 0.36 : 0.32;
+          const targetVol = Math.max(0.0001, (volPercent / 100) * scale);
+          currentNodes.masterGain.gain.cancelScheduledValues(now);
+          currentNodes.masterGain.gain.setTargetAtTime(targetVol, now, 0.06);
+        }
+
+        function playChime(gentleSingle) {
+          const audioCtx = ensureContext();
+          if (!audioCtx) return;
+          const now = audioCtx.currentTime;
+          const notes = gentleSingle
+            ? [{ freq: 528, delay: 0, dur: 1.2, amp: 0.1 }]
+            : [
+                { freq: 528, delay: 0, dur: 1.8, amp: 0.16 },
+                { freq: 1056, delay: 0.02, dur: 1.2, amp: 0.05 },
+                { freq: 660, delay: 0.42, dur: 1.9, amp: 0.14 },
+                { freq: 1320, delay: 0.44, dur: 1.1, amp: 0.04 }
+              ];
+
+          notes.forEach((n) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(n.freq, now + n.delay);
+            gain.gain.setValueAtTime(0.0001, now + n.delay);
+            gain.gain.linearRampToValueAtTime(n.amp, now + n.delay + 0.035);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + n.delay + n.dur);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + n.delay);
+            osc.stop(now + n.delay + n.dur + 0.05);
+          });
+        }
+
+        unlockOnFirstGesture();
+        return { setSoundscape, updateVolume, playChime, stopAll: () => stopCurrent(0.1) };
+      })();
+
+      /* =========================================================
+         8. 計時核心（時間戳計算、心流延展、暫停輕喚、跨午夜）
+         ========================================================= */
+      let tickInterval = null;
+      let breakGuideInterval = null;
+      let breakGuideIndex = 0;
+      let pendingSwitchAction = null;
+
+      function updateTopDate() {
+        const today = getDateStr(new Date());
+        els.dateDisplay.textContent = formatFullDateWithWeekday(today);
+      }
+
+      function checkMidnightRollover() {
+        const today = getDateStr(new Date());
+        if (state.lastActiveDate !== today) {
+          state.lastActiveDate = today;
+          updateTopDate();
+          saveState();
+          renderLedgerTree();
+        }
+      }
+
+      function stopBreakGuideRotation() {
+        if (breakGuideInterval) {
+          clearInterval(breakGuideInterval);
+          breakGuideInterval = null;
+        }
+      }
+
+      function startBreakGuideRotation() {
+        stopBreakGuideRotation();
+        els.breakGuideText.textContent = BREAK_GUIDES[breakGuideIndex % BREAK_GUIDES.length];
+        breakGuideInterval = setInterval(() => {
+          breakGuideIndex = (breakGuideIndex + 1) % BREAK_GUIDES.length;
+          els.breakGuideText.textContent = BREAK_GUIDES[breakGuideIndex];
+        }, 18000);
+      }
+
+      function getCurrentDisplaySeconds() {
+        if (state.status === "running" && state.endTimestamp) {
+          return Math.max(0, Math.ceil((state.endTimestamp - Date.now()) / 1000));
+        }
+        if (state.status === "flow" && state.flowStartTimestamp) {
+          return Math.max(0, Math.floor((Date.now() - state.flowStartTimestamp) / 1000));
+        }
+        return Math.max(0, Math.floor(state.remainingSec));
+      }
+
+      function renderTimerUI() {
+        const modeLabel = MODE_CONFIGS[state.mode].label;
+        const sec = getCurrentDisplaySeconds();
+
+        els.ringProgress.classList.remove("is-break", "is-flow");
+        els.timerBadge.classList.remove("is-break", "is-flow");
+        els.startBtn.classList.remove("is-break-btn", "is-flow-btn");
+
+        if (state.status === "flow") {
+          els.timerBadge.textContent = "心流延展 · 餘韻累加";
+          els.timerBadge.classList.add("is-flow");
+          els.ringProgress.classList.add("is-flow");
+          els.ringProgress.style.strokeDashoffset = "0";
+          const formatted = `+${formatClock(sec)}`;
+          els.timerDisplay.textContent = formatted;
+          els.statusText.textContent = "思緒正清澈流動，隨時可結束並進入小憩";
+          document.title = `${formatted} 心流延展 · 靜謐時光`;
+          els.startBtn.textContent = "結束心流 · 進入小憩";
+          els.startBtn.classList.add("is-flow-btn");
+          els.startBtn.disabled = false;
+          els.pauseBtn.disabled = true;
+        } else {
+          const isBreak = state.phase === "break";
+          els.timerBadge.textContent = `${modeLabel} · ${isBreak ? "小憩" : "專注"}`;
+          if (isBreak) {
+            els.timerBadge.classList.add("is-break");
+            els.ringProgress.classList.add("is-break");
+            els.startBtn.classList.add("is-break-btn");
+          }
+
+          const formatted = formatClock(sec);
+          els.timerDisplay.textContent = formatted;
+
+          const total = Math.max(1, state.totalDurationSec);
+          const progress = Math.max(0, Math.min(1, 1 - sec / total));
+          els.ringProgress.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - progress));
+
+          if (state.status === "running") {
+            els.statusText.textContent = isBreak ? "放慢呼吸，讓身心溫柔復原" : "此刻安靜前行，不必急躁";
+            document.title = `${formatted} ${isBreak ? "小憩中" : "專注中"} · 靜謐時光`;
+            els.startBtn.textContent = isBreak ? "小憩進行中" : "專注進行中";
+            els.startBtn.disabled = true;
+            els.pauseBtn.disabled = false;
+          } else if (state.status === "paused") {
+            const pausedSec = state.pauseStartTimestamp
+              ? Math.max(0, Math.floor((Date.now() - state.pauseStartTimestamp) / 1000))
+              : 0;
+            els.pauseElapsedDisplay.textContent = formatClock(pausedSec);
+            els.statusText.textContent = `暫停中（${state.pauseReason}）`;
+            if (pausedSec >= 180) {
+              document.title = `✨ 輕喚回神 · 已暫停 ${formatClock(pausedSec)}`;
+            } else {
+              document.title = `${formatted} 已暫停 · 靜謐時光`;
+            }
+            els.startBtn.textContent = "繼續計時";
+            els.startBtn.disabled = false;
+            els.pauseBtn.disabled = true;
+          } else if (state.status === "awaitingChoice") {
+            els.statusText.textContent = "本輪專注圓滿完成";
+            document.title = "專注完成 · 靜謐時光";
+            els.startBtn.textContent = "重新開始";
+            els.startBtn.disabled = false;
+            els.pauseBtn.disabled = true;
+          } else {
+            els.statusText.textContent = isBreak ? "準備好迎接一段溫和的小憩了嗎？" : "靜心準備，隨時啟程";
+            document.title = `${formatted} · 靜謐時光`;
+            els.startBtn.textContent = isBreak ? "開始小憩" : "開始專注";
+            els.startBtn.disabled = false;
+            els.pauseBtn.disabled = true;
+          }
+        }
+
+        // 切換區塊顯隱
+        els.flowChoiceBox.classList.toggle("is-open", state.status === "awaitingChoice");
+        els.pausePanel.classList.toggle("is-open", state.status === "paused");
+        const showBreakGuide = state.phase === "break" && (state.status === "running" || state.status === "paused");
+        els.breakGuideBox.classList.toggle("is-open", showBreakGuide);
+        if (showBreakGuide && !breakGuideInterval) {
+          startBreakGuideRotation();
+        } else if (!showBreakGuide && breakGuideInterval) {
+          stopBreakGuideRotation();
+        }
+
+        // 階段與模式標籤狀態
+        els.phaseFocusBtn.className = `phase-pill${state.phase === "focus" ? " active-focus" : ""}`;
+        els.phaseBreakBtn.className = `phase-pill${state.phase === "break" ? " active-break" : ""}`;
+        els.modeTabs.forEach((tab) => {
+          const active = tab.dataset.mode === state.mode;
+          tab.classList.toggle("active", active);
+          tab.setAttribute("aria-selected", String(active));
+        });
+        els.customPanel.classList.toggle("is-open", state.mode === "custom");
+        els.customSubLabel.textContent = `${state.customFocus}分 · ${state.customBreak}分`;
+
+        els.reasonChips.forEach((chip) => {
+          chip.classList.toggle("active", chip.dataset.reason === state.pauseReason);
+        });
+      }
+
+      function handleCountdownFinished() {
+        state.endTimestamp = null;
+        state.remainingSec = 0;
+        AudioEngine.playChime(false);
+
+        if (state.phase === "focus") {
+          addFocusRecord(state.totalDurationSec, true);
+          state.status = "awaitingChoice";
+        } else {
+          state.status = "idle";
+          state.phase = "focus";
+          const nextSec = getModeMinutes(state.mode, "focus") * 60;
+          state.totalDurationSec = nextSec;
+          state.remainingSec = nextSec;
+        }
+        saveState();
+        renderTimerUI();
+        sendPeerSync();
+      }
+
+      function runTick() {
+        checkMidnightRollover();
+
+        if (state.status === "running" && state.endTimestamp) {
+          const diffMs = state.endTimestamp - Date.now();
+          if (diffMs <= 0) {
+            handleCountdownFinished();
+            return;
+          }
+          state.remainingSec = Math.ceil(diffMs / 1000);
+          renderTimerUI();
+        } else if (state.status === "flow" && state.flowStartTimestamp) {
+          renderTimerUI();
+        } else if (state.status === "paused" && state.pauseStartTimestamp) {
+          const pausedSec = Math.floor((Date.now() - state.pauseStartTimestamp) / 1000);
+          if (pausedSec >= 180 && !state.pauseNudgeTriggered) {
+            state.pauseNudgeTriggered = true;
+            saveState();
+            els.mainCard.classList.remove("gentle-nudge");
+            void els.mainCard.offsetWidth;
+            els.mainCard.classList.add("gentle-nudge");
+            AudioEngine.playChime(true);
+          }
+          renderTimerUI();
+        }
+
+        // 若有同行夥伴連線，平順更新其本機倒數
+        tickPartnerDisplay();
+      }
+
+      function startTickLoop() {
+        if (tickInterval) clearInterval(tickInterval);
+        tickInterval = setInterval(runTick, 250);
+      }
+
+      function startTimer() {
+        closeModeConfirm();
+        if (state.status === "flow") {
+          finishFlowAndEnterBreak();
+          return;
+        }
+        if (state.status === "running") return;
+
+        if (state.status === "awaitingChoice" || state.remainingSec <= 0) {
+          const sec = getModeMinutes(state.mode, state.phase) * 60;
+          state.totalDurationSec = sec;
+          state.remainingSec = sec;
+        }
+
+        state.status = "running";
+        state.endTimestamp = Date.now() + state.remainingSec * 1000;
+        state.pauseStartTimestamp = null;
+        state.pauseNudgeTriggered = false;
+        saveState();
+        renderTimerUI();
+        sendPeerSync();
+      }
+
+      function pauseTimer() {
+        if (state.status !== "running") return;
+        state.remainingSec = Math.max(0, Math.ceil((state.endTimestamp - Date.now()) / 1000));
+        state.endTimestamp = null;
+        state.status = "paused";
+        state.pauseStartTimestamp = Date.now();
+        state.pauseNudgeTriggered = false;
+        saveState();
+        renderTimerUI();
+        sendPeerSync();
+      }
+
+      function resetTimer() {
+        closeModeConfirm();
+        if (state.status === "flow" && state.flowStartTimestamp) {
+          const extraSec = Math.floor((Date.now() - state.flowStartTimestamp) / 1000);
+          if (extraSec >= 10) {
+            addFocusRecord(extraSec, false);
+          }
+        }
+        const sec = getModeMinutes(state.mode, state.phase) * 60;
+        state.status = "idle";
+        state.totalDurationSec = sec;
+        state.remainingSec = sec;
+        state.endTimestamp = null;
+        state.flowStartTimestamp = null;
+        state.pauseStartTimestamp = null;
+        state.pauseNudgeTriggered = false;
+        saveState();
+        renderTimerUI();
+        sendPeerSync();
+      }
+
+      function enterFlowMode() {
+        state.status = "flow";
+        state.flowStartTimestamp = Date.now();
+        state.endTimestamp = null;
+        saveState();
+        renderTimerUI();
+        sendPeerSync();
+      }
+
+      function finishFlowAndEnterBreak() {
+        if (state.status === "flow" && state.flowStartTimestamp) {
+          const extraSec = Math.floor((Date.now() - state.flowStartTimestamp) / 1000);
+          if (extraSec > 0) {
+            addFocusRecord(extraSec, false);
+          }
+        }
+        state.flowStartTimestamp = null;
+        state.phase = "break";
+        const breakSec = getModeMinutes(state.mode, "break") * 60;
+        state.totalDurationSec = breakSec;
+        state.remainingSec = breakSec;
+        state.status = "running";
+        state.endTimestamp = Date.now() + breakSec * 1000;
+        saveState();
+        renderTimerUI();
+        sendPeerSync();
+      }
+
+      function enterBreakFromChoice() {
+        state.phase = "break";
+        const breakSec = getModeMinutes(state.mode, "break") * 60;
+        state.totalDurationSec = breakSec;
+        state.remainingSec = breakSec;
+        state.status = "running";
+        state.endTimestamp = Date.now() + breakSec * 1000;
+        saveState();
+        renderTimerUI();
+        sendPeerSync();
+      }
+
+      /* 模式與階段切換防誤觸確認 */
+      function closeModeConfirm() {
+        pendingSwitchAction = null;
+        els.modeConfirmBar.classList.remove("is-open");
+      }
+
+      function requestModeOrPhaseChange(message, actionFn) {
+        if (state.status === "running" || state.status === "flow") {
+          pendingSwitchAction = actionFn;
+          els.modeConfirmText.textContent = message;
+          els.modeConfirmBar.classList.add("is-open");
+        } else {
+          actionFn();
+        }
+      }
+
+      function applyMode(newMode) {
+        if (state.status === "flow" && state.flowStartTimestamp) {
+          const extraSec = Math.floor((Date.now() - state.flowStartTimestamp) / 1000);
+          if (extraSec > 0) addFocusRecord(extraSec, false);
+        }
+        state.mode = newMode;
+        state.phase = "focus";
+        state.status = "idle";
+        const sec = getModeMinutes(newMode, "focus") * 60;
+        state.totalDurationSec = sec;
+        state.remainingSec = sec;
+        state.endTimestamp = null;
+        state.flowStartTimestamp = null;
+        state.pauseStartTimestamp = null;
+        state.pauseNudgeTriggered = false;
+        saveState();
+        renderTimerUI();
+        sendPeerSync();
+      }
+
+      function applyPhase(newPhase) {
+        if (state.status === "flow" && state.flowStartTimestamp) {
+          const extraSec = Math.floor((Date.now() - state.flowStartTimestamp) / 1000);
+          if (extraSec > 0) addFocusRecord(extraSec, false);
+        }
+        state.phase = newPhase;
+        state.status = "idle";
+        const sec = getModeMinutes(state.mode, newPhase) * 60;
+        state.totalDurationSec = sec;
+        state.remainingSec = sec;
+        state.endTimestamp = null;
+        state.flowStartTimestamp = null;
+        state.pauseStartTimestamp = null;
+        state.pauseNudgeTriggered = false;
+        saveState();
+        renderTimerUI();
+        sendPeerSync();
+      }
+
+      els.modeTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const target = tab.dataset.mode;
+          if (target === state.mode) return;
+          requestModeOrPhaseChange(
+            `計時仍在進行中，確定切換為「${MODE_CONFIGS[target].label}」嗎？`,
+            () => applyMode(target)
+          );
+        });
+      });
+
+      els.phaseFocusBtn.addEventListener("click", () => {
+        if (state.phase === "focus" && state.status !== "flow") return;
+        requestModeOrPhaseChange("計時仍在進行中，確定切換回專注時光嗎？", () => applyPhase("focus"));
+      });
+
+      els.phaseBreakBtn.addEventListener("click", () => {
+        if (state.phase === "break") return;
+        requestModeOrPhaseChange("計時仍在進行中，確定提前進入小憩嗎？", () => applyPhase("break"));
+      });
+
+      els.cancelSwitchBtn.addEventListener("click", closeModeConfirm);
+      els.confirmSwitchBtn.addEventListener("click", () => {
+        const fn = pendingSwitchAction;
+        closeModeConfirm();
+        if (typeof fn === "function") fn();
+      });
+
+      els.applyCustomBtn.addEventListener("click", () => {
+        const f = sanitizeMinutes(els.customFocusInput.value, state.customFocus);
+        const b = sanitizeMinutes(els.customBreakInput.value, state.customBreak);
+        els.customFocusInput.value = String(f);
+        els.customBreakInput.value = String(b);
+        requestModeOrPhaseChange("計時仍在進行中，確定套用新的自訂時長嗎？", () => {
+          state.customFocus = f;
+          state.customBreak = b;
+          applyMode("custom");
+        });
+      });
+
+      els.startBtn.addEventListener("click", startTimer);
+      els.pauseBtn.addEventListener("click", pauseTimer);
+      els.resetBtn.addEventListener("click", resetTimer);
+      els.enterFlowBtn.addEventListener("click", enterFlowMode);
+      els.enterBreakBtn.addEventListener("click", enterBreakFromChoice);
+
+      els.reasonChips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          state.pauseReason = chip.dataset.reason;
+          saveState();
+          renderTimerUI();
+        });
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) {
+          runTick();
+        }
+      });
+
+      /* =========================================================
+         9. 思緒寄存處（主畫面防分心）
+         ========================================================= */
+      let thoughtsOpen = false;
+
+      function renderThoughts() {
+        const count = state.thoughts.length;
+        els.thoughtCountText.textContent = count > 0 ? `已寄存 ${count} 則思緒，休息時再從容處理` : "目前無寄存思緒";
+        els.toggleThoughtListBtn.style.display = count > 0 ? "inline-block" : "none";
+        els.toggleThoughtListBtn.textContent = thoughtsOpen ? "收起清單" : "展開檢視";
+        els.thoughtList.classList.toggle("is-open", thoughtsOpen && count > 0);
+        els.thoughtList.textContent = "";
+
+        state.thoughts.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "thought-item";
+
+          const span = document.createElement("span");
+          span.className = "thought-item-text";
+          span.textContent = item.text;
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "icon-del-btn";
+          delBtn.setAttribute("aria-label", "移除此則思緒");
+          delBtn.textContent = "×";
+          delBtn.addEventListener("click", () => {
+            state.thoughts = state.thoughts.filter((t) => t.id !== item.id);
+            saveState();
+            renderThoughts();
+          });
+
+          row.appendChild(span);
+          row.appendChild(delBtn);
+          els.thoughtList.appendChild(row);
+        });
+      }
+
+      els.thoughtForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const text = els.thoughtInput.value.trim().slice(0, 60);
+        if (!text) return;
+        state.thoughts.unshift({ id: `th_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, text });
+        els.thoughtInput.value = "";
+        saveState();
+        renderThoughts();
+      });
+
+      els.toggleThoughtListBtn.addEventListener("click", () => {
+        thoughtsOpen = !thoughtsOpen;
+        renderThoughts();
+      });
+
+      /* =========================================================
+         10. 側滑抽屜開關與底層捲動鎖定
+         ========================================================= */
+      function openDrawer() {
+        document.body.classList.add("drawer-open");
+        els.drawerBackdrop.classList.add("is-open");
+        els.sideDrawer.classList.add("is-open");
+        els.sideDrawer.setAttribute("aria-hidden", "false");
+        els.openDrawerBtn.setAttribute("aria-expanded", "true");
+      }
+
+      function closeDrawer() {
+        document.body.classList.remove("drawer-open");
+        els.drawerBackdrop.classList.remove("is-open");
+        els.sideDrawer.classList.remove("is-open");
+        els.sideDrawer.setAttribute("aria-hidden", "true");
+        els.openDrawerBtn.setAttribute("aria-expanded", "false");
+      }
+
+      els.openDrawerBtn.addEventListener("click", openDrawer);
+      els.closeDrawerBtn.addEventListener("click", closeDrawer);
+      els.drawerBackdrop.addEventListener("click", closeDrawer);
+      els.currentFocusBar.addEventListener("click", openDrawer);
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && els.sideDrawer.classList.contains("is-open")) {
+          closeDrawer();
+        }
+      });
+
+      /* =========================================================
+         11. 今日心緒手札管理（純 textContent 渲染防 XSS）
+         ========================================================= */
+      function renderCurrentFocusBar() {
+        const active = state.tasks.find((t) => t.id === state.activeTaskId && !t.done);
+        els.currentFocusText.textContent = active ? active.text : "安放思緒，靜享眼前這一刻";
+      }
+
+      function renderTasks() {
+        renderCurrentFocusBar();
+        els.taskList.textContent = "";
+        if (state.tasks.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "section-sub";
+          empty.textContent = "尚無手札項目，寫下一件今天想溫柔完成的事吧。";
+          els.taskList.appendChild(empty);
+          return;
+        }
+
+        state.tasks.forEach((task) => {
+          const item = document.createElement("div");
+          item.className = `task-item${task.id === state.activeTaskId ? " is-selected" : ""}`;
+
+          const checkBtn = document.createElement("button");
+          checkBtn.type = "button";
+          checkBtn.className = `task-check${task.done ? " is-done" : ""}`;
+          checkBtn.setAttribute("aria-label", task.done ? "標記為未完成" : "標記為已完成");
+          checkBtn.textContent = task.done ? "✓" : "";
+          checkBtn.addEventListener("click", () => {
+            task.done = !task.done;
+            if (task.done && state.activeTaskId === task.id) {
+              const next = state.tasks.find((t) => !t.done);
+              state.activeTaskId = next ? next.id : null;
+            }
+            saveState();
+            renderTasks();
+          });
+
+          const textBtn = document.createElement("button");
+          textBtn.type = "button";
+          textBtn.className = `task-text-btn${task.done ? " is-done" : ""}`;
+          textBtn.textContent = task.text;
+          textBtn.addEventListener("click", () => {
+            if (!task.done) {
+              state.activeTaskId = task.id;
+              saveState();
+              renderTasks();
+            }
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "icon-del-btn";
+          delBtn.setAttribute("aria-label", "刪除項目");
+          delBtn.textContent = "×";
+          delBtn.addEventListener("click", () => {
+            state.tasks = state.tasks.filter((t) => t.id !== task.id);
+            if (state.activeTaskId === task.id) {
+              const next = state.tasks.find((t) => !t.done);
+              state.activeTaskId = next ? next.id : null;
+            }
+            saveState();
+            renderTasks();
+          });
+
+          item.appendChild(checkBtn);
+          item.appendChild(textBtn);
+          item.appendChild(delBtn);
+          els.taskList.appendChild(item);
+        });
+      }
+
+      els.taskForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const text = els.taskInput.value.trim().slice(0, 50);
+        if (!text) return;
+        const newTask = { id: `tk_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, text, done: false };
+        state.tasks.unshift(newTask);
+        if (!state.activeTaskId) state.activeTaskId = newTask.id;
+        els.taskInput.value = "";
+        saveState();
+        renderTasks();
+      });
+
+      /* =========================================================
+         12. 環境聲景 UI 綁定
+         ========================================================= */
+      function renderSoundUI() {
+        els.soundBtns.forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.sound === state.soundMode);
+        });
+        els.volumeSlider.value = String(state.volume);
+        els.volumeValue.textContent = `${state.volume}%`;
+      }
+
+      els.soundBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.soundMode = btn.dataset.sound;
+          saveState();
+          renderSoundUI();
+          AudioEngine.setSoundscape(state.soundMode, state.volume);
+        });
+      });
+
+      els.volumeSlider.addEventListener("input", () => {
+        state.volume = Number(els.volumeSlider.value);
+        els.volumeValue.textContent = `${state.volume}%`;
+        saveState();
+        AudioEngine.updateVolume(state.volume);
+      });
+
+      els.testChimeBtn.addEventListener("click", () => {
+        AudioEngine.playChime(false);
+      });
+
+      /* =========================================================
+         13. 光陰足跡：四層動態懶加載折疊帳本
+         ========================================================= */
+      function buildLedgerHierarchy() {
+        const years = {};
+        let grandSeconds = 0;
+        let grandSessions = 0;
+
+        Object.keys(state.ledger).forEach((dateStr) => {
+          const rec = state.ledger[dateStr];
+          if (!rec || (rec.seconds <= 0 && rec.sessions <= 0)) return;
+          const parts = dateStr.split("/");
+          if (parts.length !== 3) return;
+          const [year, month] = parts;
+          const wk = getMonthWeekRange(dateStr);
+
+          grandSeconds += rec.seconds;
+          grandSessions += rec.sessions;
+
+          if (!years[year]) years[year] = { seconds: 0, sessions: 0, months: {} };
+          years[year].seconds += rec.seconds;
+          years[year].sessions += rec.sessions;
+
+          if (!years[year].months[month]) years[year].months[month] = { seconds: 0, sessions: 0, weeks: {} };
+          years[year].months[month].seconds += rec.seconds;
+          years[year].months[month].sessions += rec.sessions;
+
+          if (!years[year].months[month].weeks[wk.key]) {
+            years[year].months[month].weeks[wk.key] = { seconds: 0, sessions: 0, startDay: wk.startDay, days: {} };
+          }
+          years[year].months[month].weeks[wk.key].seconds += rec.seconds;
+          years[year].months[month].weeks[wk.key].sessions += rec.sessions;
+          years[year].months[month].weeks[wk.key].days[dateStr] = rec;
+        });
+
+        return { years, grandSeconds, grandSessions };
+      }
+
+      function createTreeNode(label, seconds, sessions, defaultOpen, renderChildrenFn) {
+        const node = document.createElement("div");
+        node.className = "tree-node";
+
+        const toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = "tree-toggle";
+
+        const left = document.createElement("span");
+        left.className = "tree-left";
+        const caret = document.createElement("span");
+        caret.className = "tree-caret";
+        caret.textContent = "▸";
+        const text = document.createElement("span");
+        text.textContent = label;
+        left.appendChild(caret);
+        left.appendChild(text);
+
+        const right = document.createElement("span");
+        right.className = "tree-right";
+        right.textContent = `${formatDurationZh(Math.floor(seconds / 60))} · ${sessions} 輪`;
+
+        toggleBtn.appendChild(left);
+        toggleBtn.appendChild(right);
+        node.appendChild(toggleBtn);
+
+        let childrenContainer = null;
+        let isOpen = false;
+
+        function setOpen(open) {
+          isOpen = open;
+          toggleBtn.classList.toggle("is-expanded", isOpen);
+          if (isOpen) {
+            if (!childrenContainer) {
+              childrenContainer = document.createElement("div");
+              childrenContainer.className = "tree-children";
+              renderChildrenFn(childrenContainer);
+              node.appendChild(childrenContainer);
+            }
+          } else if (childrenContainer) {
+            node.removeChild(childrenContainer);
+            childrenContainer = null;
+          }
+        }
+
+        toggleBtn.addEventListener("click", () => setOpen(!isOpen));
+        if (defaultOpen) setOpen(true);
+
+        return node;
+      }
+
+      function renderLedgerTree() {
+        const { years, grandSeconds } = buildLedgerHierarchy();
+        els.ledgerSummaryBadge.textContent = `總計 ${formatDurationZh(Math.floor(grandSeconds / 60))}`;
+        els.ledgerTree.textContent = "";
+
+        const yearKeys = Object.keys(years).sort((a, b) => Number(b) - Number(a));
+        if (yearKeys.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "section-sub";
+          empty.textContent = "完成第一輪專注後，光陰足跡將在此溫柔留存。";
+          els.ledgerTree.appendChild(empty);
+          return;
+        }
+
+        const today = getDateStr(new Date());
+        const [curYear, curMonth] = today.split("/");
+        const curWeekKey = getMonthWeekRange(today).key;
+
+        yearKeys.forEach((yKey) => {
+          const yData = years[yKey];
+          const isCurYear = yKey === curYear;
+          const yNode = createTreeNode(`${yKey} 年`, yData.seconds, yData.sessions, isCurYear, (yContainer) => {
+            const monthKeys = Object.keys(yData.months).sort((a, b) => Number(b) - Number(a));
+            monthKeys.forEach((mKey) => {
+              const mData = yData.months[mKey];
+              const isCurMonth = isCurYear && mKey === curMonth;
+              const mNode = createTreeNode(`${Number(mKey)} 月`, mData.seconds, mData.sessions, isCurMonth, (mContainer) => {
+                const weekKeys = Object.keys(mData.weeks).sort((a, b) => mData.weeks[b].startDay - mData.weeks[a].startDay);
+                weekKeys.forEach((wKey) => {
+                  const wData = mData.weeks[wKey];
+                  const isCurWeek = isCurMonth && wKey === curWeekKey;
+                  const wNode = createTreeNode(wKey, wData.seconds, wData.sessions, isCurWeek, (wContainer) => {
+                    const dayKeys = Object.keys(wData.days).sort((a, b) => b.localeCompare(a));
+                    dayKeys.forEach((dKey) => {
+                      const dRec = wData.days[dKey];
+                      const row = document.createElement("div");
+                      row.className = "tree-day-row";
+                      const dLeft = document.createElement("span");
+                      dLeft.textContent = formatFullDateWithWeekday(dKey);
+                      const dRight = document.createElement("span");
+                      dRight.textContent = `${formatDurationZh(Math.floor(dRec.seconds / 60))} · ${dRec.sessions} 輪`;
+                      row.appendChild(dLeft);
+                      row.appendChild(dRight);
+                      wContainer.appendChild(row);
+                    });
+                  });
+                  mContainer.appendChild(wNode);
+                });
+              });
+              yContainer.appendChild(mNode);
+            });
+          });
+          els.ledgerTree.appendChild(yNode);
+        });
+      }
+
+      /* =========================================================
+         14. 同行時光錄 & 時光印記（防灌水去重覆蓋）
+         ========================================================= */
+      function encodeTimeMark() {
+        const payload = {
+          v: 1,
+          id: state.userId,
+          name: state.nickname || "靜室旅人",
+          mins: getTotalSelfMinutes(),
+          ts: Date.now()
+        };
+        const json = JSON.stringify(payload);
+        const bytes = new TextEncoder().encode(json);
+        let bin = "";
+        bytes.forEach((b) => { bin += String.fromCharCode(b); });
+        return "TMK1:" + btoa(bin);
+      }
+
+      function decodeTimeMark(rawStr) {
+        const trimmed = String(rawStr || "").trim();
+        if (!trimmed.startsWith("TMK1:")) {
+          return { ok: false, error: "時光印記格式不符，請確認是否完整複製（應以 TMK1: 開頭）。" };
+        }
+        try {
+          const b64 = trimmed.slice(5);
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const json = new TextDecoder().decode(bytes);
+          const obj = JSON.parse(json);
+
+          if (!obj || obj.v !== 1 || typeof obj.id !== "string" || obj.id.length < 4 || obj.id.length > 32) {
+            return { ok: false, error: "印記內容損毀或不完整，無法匯入。" };
+          }
+          if (typeof obj.name !== "string" || !obj.name.trim()) {
+            return { ok: false, error: "印記缺少夥伴暱稱資訊。" };
+          }
+          if (typeof obj.mins !== "number" || !Number.isFinite(obj.mins) || obj.mins < 0 || obj.mins > 5000000) {
+            return { ok: false, error: "印記中的時數數值異常，已攔截匯入。" };
+          }
+          if (typeof obj.ts !== "number" || !Number.isFinite(obj.ts) || obj.ts <= 0) {
+            return { ok: false, error: "印記缺少有效時間戳，已攔截匯入。" };
+          }
+          return {
+            ok: true,
+            data: {
+              id: obj.id,
+              name: obj.name.trim().slice(0, 16),
+              mins: Math.floor(obj.mins),
+              ts: obj.ts
+            }
+          };
+        } catch (e) {
+          return { ok: false, error: "無法解析這段時光印記，請確認沒有遺漏字元。" };
+        }
+      }
+
+      function setMarkFeedback(msg, isError) {
+        els.markFeedback.textContent = msg;
+        els.markFeedback.classList.toggle("is-error", Boolean(isError));
+      }
+
+      function renderLeaderboard() {
+        const selfMins = getTotalSelfMinutes();
+        const list = [
+          { id: state.userId, name: `${state.nickname || "靜室旅人"}（我）`, mins: selfMins, isSelf: true }
+        ];
+
+        Object.keys(state.companions).forEach((cid) => {
+          if (cid === state.userId) return;
+          const c = state.companions[cid];
+          if (c && typeof c.mins === "number") {
+            list.push({ id: cid, name: c.name || "同行夥伴", mins: Math.floor(c.mins), isSelf: false });
+          }
+        });
+
+        list.sort((a, b) => b.mins - a.mins);
+        const topMins = Math.max(1, list[0].mins);
+
+        els.leaderboardList.textContent = "";
+        list.forEach((entry, idx) => {
+          const item = document.createElement("div");
+          item.className = "lb-item";
+
+          const row = document.createElement("div");
+          row.className = "lb-row";
+
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "lb-name";
+          nameSpan.textContent = `${idx + 1}. ${entry.name}`;
+
+          const statSpan = document.createElement("span");
+          statSpan.className = "lb-stat";
+          let diffText = "";
+          if (list.length > 1) {
+            if (idx === 0) {
+              const lead = entry.mins - list[1].mins;
+              diffText = lead > 0 ? ` · 領先 ${lead} 分` : " · 並肩同行";
+            } else {
+              const behind = list[0].mins - entry.mins;
+              diffText = behind > 0 ? ` · 距榜首 ${behind} 分` : " · 並肩同行";
+            }
+          }
+          statSpan.textContent = `${formatDurationZh(entry.mins)}${diffText}`;
+
+          row.appendChild(nameSpan);
+          row.appendChild(statSpan);
+
+          const track = document.createElement("div");
+          track.className = "lb-bar-track";
+          const fill = document.createElement("div");
+          fill.className = `lb-bar-fill${entry.isSelf ? "" : " is-partner"}`;
+          const pct = entry.mins === 0 ? 4 : Math.max(6, Math.round((entry.mins / topMins) * 100));
+          fill.style.width = `${pct}%`;
+          track.appendChild(fill);
+
+          item.appendChild(row);
+          item.appendChild(track);
+          els.leaderboardList.appendChild(item);
+        });
+      }
+
+      els.copyMarkBtn.addEventListener("click", () => {
+        const mark = encodeTimeMark();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(mark).then(() => {
+            setMarkFeedback("已複製你的時光印記，快分享給同行夥伴吧。", false);
+          }).catch(() => fallbackCopyText(mark));
+        } else {
+          fallbackCopyText(mark);
+        }
+      });
+
+      function fallbackCopyText(text) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          setMarkFeedback("已複製你的時光印記，快分享給同行夥伴吧。", false);
+        } catch (e) {
+          setMarkFeedback("瀏覽器限制自動複製，請手動複製印記。", true);
+        }
+      }
+
+      els.importMarkBtn.addEventListener("click", () => {
+        const result = decodeTimeMark(els.importMarkInput.value);
+        if (!result.ok) {
+          setMarkFeedback(result.error, true);
+          return;
+        }
+        const incoming = result.data;
+        if (incoming.id === state.userId) {
+          setMarkFeedback("這是你自己的時光印記，無需重複匯入喔。", true);
+          return;
+        }
+
+        const existing = state.companions[incoming.id];
+        if (existing && incoming.ts < existing.ts) {
+          setMarkFeedback(`已保留「${existing.name}」較新的時光紀錄，未覆蓋舊印記。`, false);
+          return;
+        }
+
+        state.companions[incoming.id] = incoming;
+        els.importMarkInput.value = "";
+        saveState();
+        renderLeaderboard();
+        setMarkFeedback(
+          existing
+            ? `已同步更新「${incoming.name}」的最新時光印記（${formatDurationZh(incoming.mins)}）。`
+            : `已收錄夥伴「${incoming.name}」的時光印記（${formatDurationZh(incoming.mins)}）。`,
+          false
+        );
+      });
+
+      /* =========================================================
+         15. 靜室共讀（PeerJS P2P 連線與 10 秒逾時熔斷）
+         ========================================================= */
+      const PEER_PREFIX = "quiet-pomodoro-room-077-";
+      let peerInstance = null;
+      let peerConn = null;
+      let peerTimeoutTimer = null;
+      let peerSyncInterval = null;
+      let partnerLive = null; // { name, status, remainingSeconds, totalMinutes, syncedAt }
+
+      function checkPeerAvailability() {
+        if (typeof Peer === "undefined") {
+          els.createRoomBtn.disabled = true;
+          els.joinRoomBtn.disabled = true;
+          els.joinCodeInput.disabled = true;
+          els.peerStatusBanner.textContent = "目前處於離線靜謐狀態或連線元件未能載入，靜室共讀暫時休眠；單機專注與所有紀錄皆可正常使用。";
+          return false;
+        }
+        return true;
+      }
+
+      function setPeerBanner(text, roomCode) {
+        els.peerStatusBanner.textContent = "";
+        const msgNode = document.createElement("div");
+        msgNode.textContent = text;
+        els.peerStatusBanner.appendChild(msgNode);
+
+        if (roomCode) {
+          const badge = document.createElement("div");
+          badge.className = "peer-room-code";
+          badge.textContent = `靜室密語：${roomCode}`;
+          els.peerStatusBanner.appendChild(badge);
+        }
+      }
+
+      function clearPeerResources(keepBannerText) {
+        if (peerTimeoutTimer) {
+          clearTimeout(peerTimeoutTimer);
+          peerTimeoutTimer = null;
+        }
+        if (peerSyncInterval) {
+          clearInterval(peerSyncInterval);
+          peerSyncInterval = null;
+        }
+        if (peerConn) {
+          try { peerConn.close(); } catch (e) {}
+          peerConn = null;
+        }
+        if (peerInstance) {
+          try { peerInstance.destroy(); } catch (e) {}
+          peerInstance = null;
+        }
+        partnerLive = null;
+        els.peerPartnerCard.classList.remove("is-open");
+        els.leaveRoomBtn.style.display = "none";
+        if (typeof Peer !== "undefined") {
+          els.createRoomBtn.disabled = false;
+          els.joinRoomBtn.disabled = false;
+        }
+        if (!keepBannerText) {
+          setPeerBanner("尚未連線，隨時可建立或加入靜室。", null);
+        }
+      }
+
+      function statusToZh(status, phase) {
+        if (status === "running") return phase === "break" ? "小憩中" : "專注中";
+        if (status === "paused") return "暫停中";
+        if (status === "flow") return "心流延展";
+        if (status === "awaitingChoice") return "本輪完成";
+        return "靜候開始";
+      }
+
+      function sendPeerSync() {
+        if (!peerConn || !peerConn.open) return;
+        try {
+          peerConn.send({
+            type: "sync",
+            userId: state.userId,
+            nickname: state.nickname || "靜室旅人",
+            status: state.status,
+            phase: state.phase,
+            remainingSeconds: getCurrentDisplaySeconds(),
+            totalMinutes: getTotalSelfMinutes(),
+            ts: Date.now()
+          });
+        } catch (e) {
+          // Ignore transient send error
+        }
+      }
+
+      function tickPartnerDisplay() {
+        if (!partnerLive) return;
+        const elapsedSinceSync = Math.floor((Date.now() - partnerLive.syncedAt) / 1000);
+        let displaySec = partnerLive.remainingSeconds;
+        if (partnerLive.status === "running") {
+          displaySec = Math.max(0, partnerLive.remainingSeconds - elapsedSinceSync);
+        } else if (partnerLive.status === "flow") {
+          displaySec = partnerLive.remainingSeconds + elapsedSinceSync;
+        }
+
+        els.partnerNameText.textContent = partnerLive.name;
+        els.partnerStateText.textContent = statusToZh(partnerLive.status, partnerLive.phase);
+        els.partnerTimerText.textContent = partnerLive.status === "flow"
+          ? `心流 +${formatClock(displaySec)}`
+          : `剩餘 ${formatClock(displaySec)}`;
+        els.partnerTotalText.textContent = `累積 ${formatDurationZh(partnerLive.totalMinutes)}`;
+      }
+
+      function bindConnection(conn) {
+        peerConn = conn;
+        conn.on("open", () => {
+          if (peerTimeoutTimer) {
+            clearTimeout(peerTimeoutTimer);
+            peerTimeoutTimer = null;
+          }
+          setPeerBanner("已與夥伴連線共讀，彼此的專注節奏正溫柔同步。", null);
+          els.leaveRoomBtn.style.display = "inline-block";
+          els.peerPartnerCard.classList.add("is-open");
+          sendPeerSync();
+          if (peerSyncInterval) clearInterval(peerSyncInterval);
+          peerSyncInterval = setInterval(sendPeerSync, 2500);
+        });
+
+        conn.on("data", (data) => {
+          if (!data || data.type !== "sync") return;
+          const name = typeof data.nickname === "string" ? data.nickname.trim().slice(0, 16) : "同行夥伴";
+          const mins = typeof data.totalMinutes === "number" && Number.isFinite(data.totalMinutes)
+            ? Math.max(0, Math.floor(data.totalMinutes))
+            : 0;
+
+          partnerLive = {
+            name: name || "同行夥伴",
+            status: data.status || "idle",
+            phase: data.phase || "focus",
+            remainingSeconds: Math.max(0, Math.floor(Number(data.remainingSeconds) || 0)),
+            totalMinutes: mins,
+            syncedAt: Date.now()
+          };
+          els.peerPartnerCard.classList.add("is-open");
+          tickPartnerDisplay();
+
+          if (typeof data.userId === "string" && data.userId && data.userId !== state.userId) {
+            const incomingTs = Number(data.ts) || Date.now();
+            const existing = state.companions[data.userId];
+            if (!existing || incomingTs >= existing.ts) {
+              state.companions[data.userId] = {
+                id: data.userId,
+                name: partnerLive.name,
+                mins,
+                ts: incomingTs
+              };
+              saveState();
+              renderLeaderboard();
+            }
+          }
+        });
+
+        conn.on("close", () => {
+          clearPeerResources(true);
+          setPeerBanner("夥伴已離開靜室，期待下次再同行。", null);
+        });
+
+        conn.on("error", () => {
+          clearPeerResources(true);
+          setPeerBanner("共讀連線中斷，已恢復單機專注模式。", null);
+        });
+      }
+
+      els.createRoomBtn.addEventListener("click", () => {
+        if (!checkPeerAvailability()) return;
+        clearPeerResources(true);
+        const code = generateRoomCode();
+        els.createRoomBtn.disabled = true;
+        els.joinRoomBtn.disabled = true;
+        els.leaveRoomBtn.style.display = "inline-block";
+        setPeerBanner("正在開啟靜室，請稍候⋯⋯", null);
+
+        peerTimeoutTimer = setTimeout(() => {
+          clearPeerResources(true);
+          setPeerBanner("建立靜室逾時（10 秒），請確認網路狀態後再試。", null);
+        }, 10000);
+
+        try {
+          peerInstance = new Peer(PEER_PREFIX + code);
+          peerInstance.on("open", () => {
+            if (peerTimeoutTimer) {
+              clearTimeout(peerTimeoutTimer);
+              peerTimeoutTimer = null;
+            }
+            setPeerBanner("靜室已備好，將下方密語傳給夥伴即可共讀：", code);
+          });
+          peerInstance.on("connection", (conn) => {
+            if (peerConn && peerConn.open) {
+              conn.close();
+              return;
+            }
+            bindConnection(conn);
+          });
+          peerInstance.on("error", () => {
+            clearPeerResources(true);
+            setPeerBanner("目前無法連接共讀伺服器，單機專注不受影響。", null);
+          });
+        } catch (e) {
+          clearPeerResources(true);
+          setPeerBanner("靜室初始化失敗，已維持單機專注模式。", null);
+        }
+      });
+
+      els.joinRoomBtn.addEventListener("click", () => {
+        if (!checkPeerAvailability()) return;
+        const code = els.joinCodeInput.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+        if (code.length < 4) {
+          setPeerBanner("請輸入完整的夥伴靜室密語。", null);
+          return;
+        }
+        clearPeerResources(true);
+        els.createRoomBtn.disabled = true;
+        els.joinRoomBtn.disabled = true;
+        els.leaveRoomBtn.style.display = "inline-block";
+        setPeerBanner(`正在前往靜室 ${code}⋯⋯`, null);
+
+        peerTimeoutTimer = setTimeout(() => {
+          clearPeerResources(true);
+          setPeerBanner("連線逾時（10 秒），請確認密語是否正確或夥伴是否仍在線。", null);
+        }, 10000);
+
+        try {
+          peerInstance = new Peer();
+          peerInstance.on("open", () => {
+            const conn = peerInstance.connect(PEER_PREFIX + code, { reliable: true });
+            bindConnection(conn);
+          });
+          peerInstance.on("error", () => {
+            clearPeerResources(true);
+            setPeerBanner("未能連上該靜室，請確認密語或網路環境。", null);
+          });
+        } catch (e) {
+          clearPeerResources(true);
+          setPeerBanner("加入靜室失敗，已維持單機專注模式。", null);
+        }
+      });
+
+      els.leaveRoomBtn.addEventListener("click", () => {
+        clearPeerResources(false);
+      });
+
+      els.saveNicknameBtn.addEventListener("click", () => {
+        const val = els.nicknameInput.value.trim().slice(0, 16);
+        state.nickname = val || "靜室旅人";
+        els.nicknameInput.value = state.nickname;
+        saveState();
+        renderLeaderboard();
+        sendPeerSync();
+      });
+
+      /* =========================================================
+         16. 兩段式全站快速重製管線
+         ========================================================= */
+      let resetConfirmPending = false;
+      let resetConfirmTimer = null;
+
+      function revertResetBtn() {
+        resetConfirmPending = false;
+        if (resetConfirmTimer) {
+          clearTimeout(resetConfirmTimer);
+          resetConfirmTimer = null;
+        }
+        els.fullResetBtn.textContent = "重製所有紀錄";
+        els.fullResetBtn.classList.remove("is-confirming");
+      }
+
+      function executeFullResetPipeline() {
+        // 1. 清除所有定時器
+        if (tickInterval) { clearInterval(tickInterval); tickInterval = null; }
+        stopBreakGuideRotation();
+        revertResetBtn();
+        closeModeConfirm();
+
+        // 2. 停止所有 Web Audio 聲景
+        AudioEngine.stopAll();
+
+        // 3. 斷開並釋放 PeerJS 連線
+        clearPeerResources(false);
+
+        // 4. 清空儲存空間
+        SafeStorage.clear(STORAGE_KEY);
+
+        // 5. 重建預設狀態並完整重繪介面
+        state = createDefaultState();
+        thoughtsOpen = false;
+        saveState();
+        hydrateUI();
+        startTickLoop();
+      }
+
+      els.fullResetBtn.addEventListener("click", () => {
+        if (!resetConfirmPending) {
+          resetConfirmPending = true;
+          els.fullResetBtn.textContent = "再次點擊確認清空所有紀錄";
+          els.fullResetBtn.classList.add("is-confirming");
+          resetConfirmTimer = setTimeout(revertResetBtn, 3000);
+        } else {
+          executeFullResetPipeline();
+        }
+      });
+
+      /* =========================================================
+         17. 初始化還原與啟動
+         ========================================================= */
+      function hydrateUI() {
+        applyThemeImmediate(state.theme);
+        updateTopDate();
+        els.customFocusInput.value = String(state.customFocus);
+        els.customBreakInput.value = String(state.customBreak);
+        els.nicknameInput.value = state.nickname || "靜室旅人";
+        els.markFeedback.textContent = "";
+
+        // 頁面刷新後若原處於倒數中且時間已過，立即結算
+        if (state.status === "running" && state.endTimestamp && state.endTimestamp <= Date.now()) {
+          handleCountdownFinished();
+        } else {
+          renderTimerUI();
+        }
+
+        renderThoughts();
+        renderTasks();
+        renderSoundUI();
+        renderLeaderboard();
+        renderLedgerTree();
+        checkPeerAvailability();
+      }
+
+      hydrateUI();
+      startTickLoop();
+    })();
   </script>
 </body>
 </html>
