@@ -8,7 +8,7 @@
   <title>靜謐時光 · 個人化番茄鐘</title>
   <style>
     /* =========================================================
-       1. 核心變數與四款唯美主題配色（含 --page-base-color 底層兜底）
+       1. 核心變數與四款唯美主題配色（根畫布無縫多層漸層 ＋ 底色兜底）
        ========================================================= */
     :root {
       color-scheme: only light;
@@ -18,6 +18,14 @@
 
       /* 主題一：晨霧毛玻璃 (Morning Mist) — 冰川霧藍（零黃色冷中性色階） */
       --page-base-color: #e8eff7;
+      --page-bg-image:
+        radial-gradient(ellipse at 18% 14%, rgba(255, 255, 255, 0.9) 0%, transparent 52%),
+        radial-gradient(ellipse at 86% 20%, rgba(206, 224, 245, 0.68) 0%, transparent 56%),
+        radial-gradient(ellipse at 50% 90%, rgba(212, 226, 242, 0.64) 0%, transparent 58%),
+        linear-gradient(145deg, #e8eff7 0%, #f5f8fc 50%, #e4ebf5 100%);
+      --page-bg-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+      --page-bg-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
+
       --text-primary: #223044;
       --text-secondary: #4e617b;
       --text-muted: #788ba4;
@@ -57,6 +65,9 @@
 
       --drawer-bg: linear-gradient(165deg, rgba(247, 250, 255, 0.9) 0%, rgba(236, 243, 251, 0.84) 100%);
       --drawer-bg-fallback: rgba(246, 250, 255, 0.97);
+      --drawer-backdrop-bg: rgba(255, 255, 255, 0.18);
+      --drawer-backdrop-fallback: rgba(235, 242, 250, 0.56);
+
       --surface-subtle: linear-gradient(160deg, rgba(255, 255, 255, 0.68) 0%, rgba(238, 245, 253, 0.52) 100%);
       --surface-subtle-solid: rgba(255, 255, 255, 0.6);
       --surface-border: rgba(82, 118, 156, 0.18);
@@ -71,12 +82,27 @@
     [data-theme="glass"] {
       color-scheme: only light;
       --page-base-color: #e8eff7;
+      --page-bg-image:
+        radial-gradient(ellipse at 18% 14%, rgba(255, 255, 255, 0.9) 0%, transparent 52%),
+        radial-gradient(ellipse at 86% 20%, rgba(206, 224, 245, 0.68) 0%, transparent 56%),
+        radial-gradient(ellipse at 50% 90%, rgba(212, 226, 242, 0.64) 0%, transparent 58%),
+        linear-gradient(145deg, #e8eff7 0%, #f5f8fc 50%, #e4ebf5 100%);
+      --page-bg-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+      --page-bg-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
     }
 
     /* 主題二：手帳紙 (Japanese Planner) — 焦糖暖棕（專注）／奶茶杏仁暖（小憩） */
     [data-theme="paper"] {
       color-scheme: only light;
       --page-base-color: #f2e6d4;
+      --page-bg-image:
+        radial-gradient(rgba(143, 121, 98, 0.19) 1px, transparent 1px),
+        radial-gradient(ellipse at 18% 16%, rgba(255, 251, 244, 0.85) 0%, transparent 54%),
+        radial-gradient(ellipse at 84% 84%, rgba(226, 204, 178, 0.52) 0%, transparent 56%),
+        linear-gradient(140deg, #fbf6ee 0%, #f2e6d4 52%, #eadbc5 100%);
+      --page-bg-size: 22px 22px, 100% 100%, 100% 100%, 100% 100%;
+      --page-bg-repeat: repeat, no-repeat, no-repeat, no-repeat;
+
       --text-primary: #3b3128;
       --text-secondary: #6c5e52;
       --text-muted: #938577;
@@ -108,14 +134,17 @@
       --warn-amber: #c77220;
       --limit-coral: #cc524b;
 
-      --card-bg: linear-gradient(155deg, rgba(255, 252, 246, 0.88) 0%, rgba(248, 240, 228, 0.8) 100%);
-      --card-bg-color: rgba(255, 251, 244, 0.84);
+      --card-bg: linear-gradient(155deg, rgba(255, 252, 246, 0.86) 0%, rgba(248, 240, 228, 0.78) 100%);
+      --card-bg-color: rgba(255, 251, 244, 0.82);
       --card-bg-fallback: #fbf6ee;
       --card-border: rgba(188, 168, 145, 0.44);
       --card-shadow: 0 16px 40px rgba(96, 75, 54, 0.1), inset 0 1px 0 rgba(255, 253, 248, 0.86);
 
       --drawer-bg: linear-gradient(165deg, rgba(253, 249, 241, 0.95) 0%, rgba(245, 237, 224, 0.92) 100%);
       --drawer-bg-fallback: #faf5eb;
+      --drawer-backdrop-bg: rgba(255, 255, 255, 0.18);
+      --drawer-backdrop-fallback: rgba(242, 230, 212, 0.56);
+
       --surface-subtle: linear-gradient(160deg, rgba(247, 240, 229, 0.84) 0%, rgba(239, 230, 216, 0.72) 100%);
       --surface-subtle-solid: rgba(244, 236, 224, 0.8);
       --surface-border: rgba(176, 155, 132, 0.34);
@@ -131,6 +160,13 @@
     [data-theme="midnight"] {
       color-scheme: only dark;
       --page-base-color: #0f172a;
+      --page-bg-image:
+        radial-gradient(ellipse at 82% 14%, rgba(148, 184, 232, 0.18) 0%, transparent 48%),
+        radial-gradient(ellipse at 18% 82%, rgba(68, 86, 152, 0.28) 0%, transparent 54%),
+        linear-gradient(148deg, #0f172a 0%, #1e293b 52%, #162038 100%);
+      --page-bg-size: 100% 100%, 100% 100%, 100% 100%;
+      --page-bg-repeat: no-repeat, no-repeat, no-repeat;
+
       --text-primary: #eaeff9;
       --text-secondary: #aab8d1;
       --text-muted: #7f90ad;
@@ -170,6 +206,9 @@
 
       --drawer-bg: linear-gradient(165deg, rgba(20, 29, 50, 0.92) 0%, rgba(12, 19, 35, 0.9) 100%);
       --drawer-bg-fallback: rgba(16, 24, 42, 0.98);
+      --drawer-backdrop-bg: rgba(12, 18, 34, 0.24);
+      --drawer-backdrop-fallback: rgba(12, 18, 34, 0.58);
+
       --surface-subtle: linear-gradient(160deg, rgba(35, 49, 82, 0.66) 0%, rgba(24, 34, 58, 0.56) 100%);
       --surface-subtle-solid: rgba(31, 44, 72, 0.66);
       --surface-border: rgba(154, 179, 224, 0.2);
@@ -185,6 +224,14 @@
     [data-theme="matcha"] {
       color-scheme: only light;
       --page-base-color: #dcebe0;
+      --page-bg-image:
+        radial-gradient(ellipse at 16% 14%, rgba(248, 253, 249, 0.88) 0%, transparent 52%),
+        radial-gradient(ellipse at 86% 24%, rgba(196, 221, 204, 0.68) 0%, transparent 54%),
+        radial-gradient(ellipse at 48% 90%, rgba(188, 214, 196, 0.58) 0%, transparent 56%),
+        linear-gradient(140deg, #eef5f0 0%, #dcebe0 52%, #cfe3d5 100%);
+      --page-bg-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+      --page-bg-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
+
       --text-primary: #25362c;
       --text-secondary: #4e6457;
       --text-muted: #738a7c;
@@ -224,6 +271,9 @@
 
       --drawer-bg: linear-gradient(165deg, rgba(245, 250, 246, 0.93) 0%, rgba(233, 242, 236, 0.88) 100%);
       --drawer-bg-fallback: #f2f7f3;
+      --drawer-backdrop-bg: rgba(255, 255, 255, 0.18);
+      --drawer-backdrop-fallback: rgba(220, 235, 224, 0.56);
+
       --surface-subtle: linear-gradient(160deg, rgba(236, 245, 239, 0.8) 0%, rgba(224, 236, 228, 0.66) 100%);
       --surface-subtle-solid: rgba(232, 241, 235, 0.76);
       --surface-border: rgba(120, 150, 131, 0.3);
@@ -236,7 +286,7 @@
     }
 
     /* =========================================================
-       2. 全域基礎、防露白底層兜底、出血背景與可視區雙層動態架構
+       2. 全域基礎、無縫根畫布防露白與卡片外部立體景深動態架構
        ========================================================= */
     *, *::before, *::after {
       box-sizing: border-box;
@@ -248,22 +298,25 @@
     html {
       font-size: 16px;
       -webkit-text-size-adjust: 100%;
-    }
-
-    html, body {
-      background-color: var(--page-base-color);
       min-height: 100%;
+      background-color: var(--page-base-color);
+      background-image: var(--page-bg-image);
+      background-size: var(--page-bg-size);
+      background-repeat: var(--page-bg-repeat);
+      transition: background-color 0.5s ease;
     }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", Roboto, sans-serif;
       color: var(--text-primary);
+      background-color: transparent;
+      min-height: 100%;
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
       position: relative;
       overflow-x: hidden;
-      transition: background-color 0.5s ease, color 0.5s ease;
+      transition: color 0.5s ease;
       touch-action: manipulation;
     }
 
@@ -272,80 +325,22 @@
       overscroll-behavior: contain;
     }
 
-    /* 遠景層：上下 90px 出血擴張（100lvh + 180px），杜絕網址列伸縮露白 */
-    .bg-layer {
-      position: fixed;
-      top: -90px;
-      bottom: -90px;
-      left: 0;
-      right: 0;
-      height: calc(100vh + 180px);
-      height: calc(100lvh + 180px);
-      z-index: -2;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.55s ease;
-    }
-
-    .bg-layer.is-visible {
-      opacity: 1;
-    }
-
-    /* 晨霧：冰川霧藍 (#e8eff7) -> 珍珠銀白 (#f5f8fc) -> 遠山藍灰 (#e4ebf5)，零黃色 */
-    .bg-glass {
-      background:
-        radial-gradient(ellipse at 18% 16%, rgba(255, 255, 255, 0.88) 0%, transparent 52%),
-        radial-gradient(ellipse at 86% 22%, rgba(212, 228, 246, 0.65) 0%, transparent 56%),
-        radial-gradient(ellipse at 50% 88%, rgba(216, 228, 242, 0.62) 0%, transparent 58%),
-        linear-gradient(135deg, #e8eff7 0%, #f5f8fc 50%, #e4ebf5 100%);
-    }
-
-    /* 手帳紙：暖燕麥與焦糖杏和紙基底 (#fbf6ee -> #f2e6d4 -> #eadbc5) 與微細點陣 */
-    .bg-paper {
-      background-color: #f2e6d4;
-      background-image:
-        radial-gradient(rgba(143, 121, 98, 0.19) 1px, transparent 1px),
-        radial-gradient(ellipse at 18% 16%, rgba(255, 251, 244, 0.85) 0%, transparent 54%),
-        radial-gradient(ellipse at 84% 84%, rgba(226, 204, 178, 0.52) 0%, transparent 56%),
-        linear-gradient(140deg, #fbf6ee 0%, #f2e6d4 52%, #eadbc5 100%);
-      background-size: 22px 22px, 100% 100%, 100% 100%, 100% 100%;
-    }
-
-    /* 月夜：深邃星夜靛藍漸層 (#0f172a -> #1e293b -> #162038) */
-    .bg-midnight {
-      background:
-        radial-gradient(ellipse at 82% 14%, rgba(148, 184, 232, 0.18) 0%, transparent 48%),
-        radial-gradient(ellipse at 18% 82%, rgba(68, 86, 152, 0.28) 0%, transparent 54%),
-        linear-gradient(148deg, #0f172a 0%, #1e293b 52%, #162038 100%);
-    }
-
-    /* 京都薄霧綠：嵐山竹霧與煎茶青漸層 (#eef5f0 -> #dcebe0 -> #cfe3d5) */
-    .bg-matcha {
-      background:
-        radial-gradient(ellipse at 16% 14%, rgba(248, 253, 249, 0.88) 0%, transparent 52%),
-        radial-gradient(ellipse at 86% 24%, rgba(196, 221, 204, 0.68) 0%, transparent 54%),
-        radial-gradient(ellipse at 48% 90%, rgba(188, 214, 196, 0.58) 0%, transparent 56%),
-        linear-gradient(140deg, #eef5f0 0%, #dcebe0 52%, #cfe3d5 100%);
-    }
-
-    /* 中景可視空白區動態畫布層（上下 90px 出血擴張） */
+    /* 卡片外部立體景深動態畫布層（上下 120px 出血延伸，防橡皮筋回彈露白與裁剪） */
     .ambient-stage {
       position: fixed;
-      top: -90px;
-      bottom: -90px;
+      top: -120px;
+      bottom: -120px;
       left: 0;
       right: 0;
-      height: calc(100vh + 180px);
-      height: calc(100lvh + 180px);
-      z-index: -1;
+      z-index: 0;
       pointer-events: none;
       overflow: hidden;
     }
 
     .ambient-scene {
       position: absolute;
-      top: 90px;
-      bottom: 90px;
+      top: 120px;
+      bottom: 120px;
       left: 0;
       right: 0;
       opacity: 0;
@@ -360,29 +355,28 @@
     }
 
     /* 非啟用主題自動暫停所有動畫，節省電力與 GPU 資源 */
-    .ambient-scene:not(.is-active) *,
-    .card-watermark-scene:not(.is-active) * {
+    .ambient-scene:not(.is-active) * {
       animation-play-state: paused !important;
     }
 
     /* ---------------------------------------------------------
-       主題一：晨霧（glass）— 提速雙層水波紋 (6.5s / 9.5s) ＋ 1.5px 珍珠白波峰高光水路
+       主題一：晨霧（glass）— 遠・中・近三層立體水波 (5.5s / 6.8s / 8.5s) ＋ 光學高光露珠泡泡
        --------------------------------------------------------- */
     .glass-wave-wrap {
       position: absolute;
-      left: -14%;
-      width: 128%;
+      left: -16%;
+      width: 132%;
       overflow: visible;
     }
 
     .glass-wave-top {
-      top: -10px;
-      height: clamp(118px, 18vh, 194px);
+      top: -6px;
+      height: clamp(128px, 19vh, 210px);
     }
 
     .glass-wave-bottom {
-      bottom: -10px;
-      height: clamp(122px, 19vh, 202px);
+      bottom: 6px;
+      height: clamp(132px, 20vh, 218px);
     }
 
     .glass-wave-svg {
@@ -393,120 +387,160 @@
       will-change: transform, opacity;
     }
 
-    .glass-wave-back {
-      animation: glassWaveDriftSlow 9.5s ease-in-out infinite alternate;
+    /* 遠層霧灰藍：柔和景深模糊 + 8.5s 水平與垂直呼吸 */
+    .glass-wave-far {
+      filter: blur(3px);
+      animation: glassWaveFar 8.5s ease-in-out infinite alternate;
     }
 
-    .glass-wave-front {
-      animation: glassWaveDriftFast 6.5s ease-in-out infinite alternate;
+    /* 中層主水路：1.5px 珍珠白波脊高光 ＋ 波峰下深水藍內陰影，6.8s 反向流動 */
+    .glass-wave-mid {
+      animation: glassWaveMid 6.8s ease-in-out infinite alternate;
     }
 
-    .glass-wave-bottom .glass-wave-back {
-      animation: glassWaveDriftSlow 9.5s ease-in-out infinite alternate-reverse;
+    /* 前層薄紗白霧：5.5s 輕快流動 */
+    .glass-wave-near {
+      animation: glassWaveNear 5.5s ease-in-out infinite alternate;
     }
 
-    .glass-wave-bottom .glass-wave-front {
-      animation: glassWaveDriftFast 6.5s ease-in-out infinite alternate-reverse;
+    .glass-wave-bottom .glass-wave-far {
+      animation: glassWaveFar 8.5s ease-in-out infinite alternate-reverse;
     }
 
-    @keyframes glassWaveDriftSlow {
-      0% { transform: translate3d(-4.8%, -4px, 0); opacity: 0.8; }
-      50% { transform: translate3d(0.4%, 4px, 0); opacity: 0.96; }
-      100% { transform: translate3d(4.8%, -4px, 0); opacity: 0.84; }
+    .glass-wave-bottom .glass-wave-mid {
+      animation: glassWaveMid 6.8s ease-in-out infinite alternate-reverse;
     }
 
-    @keyframes glassWaveDriftFast {
-      0% { transform: translate3d(4.8%, 4px, 0); opacity: 0.78; }
-      50% { transform: translate3d(-0.6%, -4px, 0); opacity: 0.98; }
-      100% { transform: translate3d(-4.8%, 4px, 0); opacity: 0.8; }
+    .glass-wave-bottom .glass-wave-near {
+      animation: glassWaveNear 5.5s ease-in-out infinite alternate-reverse;
     }
 
-    .glass-dew {
+    @keyframes glassWaveFar {
+      0%   { transform: translate3d(-4.5%, -5px, 0); opacity: 0.72; }
+      50%  { transform: translate3d(0.5%, 5px, 0); opacity: 0.92; }
+      100% { transform: translate3d(4.5%, -5px, 0); opacity: 0.78; }
+    }
+
+    @keyframes glassWaveMid {
+      0%   { transform: translate3d(5.2%, 5px, 0); opacity: 0.84; }
+      50%  { transform: translate3d(-0.6%, -5px, 0); opacity: 1; }
+      100% { transform: translate3d(-5.2%, 5px, 0); opacity: 0.86; }
+    }
+
+    @keyframes glassWaveNear {
+      0%   { transform: translate3d(-5.5%, 4px, 0); opacity: 0.78; }
+      50%  { transform: translate3d(0.8%, -5px, 0); opacity: 0.98; }
+      100% { transform: translate3d(5.5%, 4px, 0); opacity: 0.8; }
+    }
+
+    /* 晨露泡泡：同心多層徑向漸層刻畫 3D 球體受光面（左上 28% 28% 白光反射 ＋ 亮邊折射 ＋ 底部同色散射光暈） */
+    .glass-dew-orb {
       position: absolute;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 28% 28%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.65) 14%, rgba(255, 255, 255, 0) 34%),
+        radial-gradient(circle at 68% 76%, rgba(128, 174, 222, 0.42) 0%, rgba(164, 202, 238, 0.16) 44%, transparent 72%),
+        radial-gradient(circle at 50% 50%, rgba(232, 244, 255, 0.22) 55%, rgba(255, 255, 255, 0.82) 90%, rgba(182, 214, 244, 0.62) 100%);
+      box-shadow:
+        inset 0 1px 2px rgba(255, 255, 255, 0.95),
+        inset -2px -3px 6px rgba(96, 142, 194, 0.32),
+        0 4px 12px rgba(102, 148, 198, 0.28),
+        0 0 10px rgba(255, 255, 255, 0.48);
       will-change: transform, opacity;
     }
 
-    .glass-dew svg {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
+    .gdew-1  { width: 24px; height: 24px; top: 11%;   right: 14%; animation: dewOrbBreathe 4.2s ease-in-out -0.4s infinite; }
+    .gdew-2  { width: 20px; height: 20px; top: 10%;   left: 5%;   animation: dewOrbBreathe 4.8s ease-in-out -1.8s infinite; }
+    .gdew-3  { width: 16px; height: 16px; top: 24%;   right: 4%;  animation: dewOrbBreathe 3.9s ease-in-out -2.6s infinite; }
+    .gdew-4  { width: 22px; height: 22px; top: 42%;   left: 3.5%; animation: dewOrbBreathe 4.6s ease-in-out -1.1s infinite; }
+    .gdew-5  { width: 26px; height: 26px; top: 58%;   right: 4.5%; animation: dewOrbBreathe 5.2s ease-in-out -3.2s infinite; }
+    .gdew-6  { width: 18px; height: 18px; bottom: 13%; left: 7%;  animation: dewOrbBreathe 3.8s ease-in-out -2.1s infinite; }
+    .gdew-7  { width: 24px; height: 24px; bottom: 8%; right: 9%;  animation: dewOrbBreathe 4.9s ease-in-out -0.7s infinite; }
+    .gdew-8  { width: 15px; height: 15px; bottom: 6%; left: 21%;  animation: dewOrbBreathe 4.4s ease-in-out -2.9s infinite; }
+    .gdew-9  { width: 19px; height: 19px; top: 28%;   left: 11%;  animation: dewOrbBreathe 5.0s ease-in-out -3.8s infinite; }
+    .gdew-10 { width: 17px; height: 17px; bottom: 20%; right: 12%; animation: dewOrbBreathe 4.1s ease-in-out -1.5s infinite; }
 
-    /* 避開右上角 56px × 56px 漢堡按鈕區域，優先錨定上方安全帶、左側與底部頁尾兩側 */
-    .gdew-1 { width: 20px; height: 20px; top: 11%; right: 20%; animation: dewTwinkle 4.8s ease-in-out -0.6s infinite; }
-    .gdew-2 { width: 18px; height: 18px; top: 10%; left: 5%; animation: dewTwinkle 5.6s ease-in-out -2.1s infinite; }
-    .gdew-3 { width: 15px; height: 15px; top: 27%; right: 4%; animation: dewTwinkle 6.2s ease-in-out -3.4s infinite; }
-    .gdew-4 { width: 17px; height: 17px; top: 44%; left: 3%; animation: dewTwinkle 5.1s ease-in-out -1.5s infinite; }
-    .gdew-5 { width: 19px; height: 19px; top: 62%; right: 3.5%; animation: dewTwinkle 6.4s ease-in-out -4.2s infinite; }
-    .gdew-6 { width: 16px; height: 16px; bottom: 13%; left: 6%; animation: dewTwinkle 4.6s ease-in-out -2.8s infinite; }
-    .gdew-7 { width: 20px; height: 20px; bottom: 8%; right: 8%; animation: dewTwinkle 5.9s ease-in-out -0.9s infinite; }
-    .gdew-8 { width: 14px; height: 14px; bottom: 6%; left: 20%; animation: dewTwinkle 5.3s ease-in-out -3.7s infinite; }
-
-    @keyframes dewTwinkle {
-      0%, 100% { opacity: 0.2; transform: scale(0.84) translate3d(0, 0, 0); }
-      45% { opacity: 0.96; transform: scale(1.16) translate3d(0, -2px, 0); }
-      70% { opacity: 0.56; transform: scale(0.98) translate3d(0, 0, 0); }
+    @keyframes dewOrbBreathe {
+      0%, 100% { opacity: 0.36; transform: translate3d(0, 3px, 0) scale(0.86); }
+      50%      { opacity: 1;    transform: translate3d(0, -6px, 0) scale(1.12); }
     }
 
     /* ---------------------------------------------------------
-       主題二：手帳紙（paper）— 無邊界 CSS 水彩墨暈 (10s) ＋ 鋼筆尤加利/銀杏線稿 (7s, 1.5deg) ＋ S 型飄落花瓣和紙碎屑 (9s~12s)
+       主題二：手帳紙（paper）— 無邊界雙層暖杏/豆沙水彩墨暈 (4.8s) ＋ 浮雕鋼筆植物線稿 (4.5s) ＋ 立體和紙金箔/乾燥花瓣
        --------------------------------------------------------- */
     .paper-ink-wash {
       position: absolute;
       border-radius: 50%;
       pointer-events: none;
       will-change: transform, opacity;
-      animation: paperInkBreathe 10s ease-in-out infinite;
+      animation: paperInkBreathe 4.8s ease-in-out infinite;
     }
 
+    /* 暖杏色墨暈（邊緣完全漸變至 transparent，無矩形邊界） */
     .paper-wash-tl {
-      top: -120px;
-      left: -130px;
-      width: clamp(320px, 56vw, 560px);
-      height: clamp(320px, 56vw, 560px);
+      top: -110px;
+      left: -115px;
+      width: clamp(320px, 52vw, 560px);
+      height: clamp(320px, 52vw, 560px);
       background: radial-gradient(
         circle at 50% 50%,
-        rgba(222, 168, 120, 0.28) 0%,
-        rgba(232, 188, 146, 0.14) 40%,
-        rgba(240, 208, 176, 0.04) 62%,
+        rgba(226, 166, 114, 0.36) 0%,
+        rgba(234, 186, 142, 0.18) 38%,
+        rgba(242, 208, 174, 0.05) 60%,
         transparent 74%
       );
     }
 
+    /* 豆沙粉杏水彩墨暈 */
     .paper-wash-br {
-      bottom: -140px;
-      right: -120px;
-      width: clamp(340px, 58vw, 600px);
-      height: clamp(340px, 58vw, 600px);
+      bottom: -120px;
+      right: -110px;
+      width: clamp(340px, 54vw, 600px);
+      height: clamp(340px, 54vw, 600px);
       background: radial-gradient(
         circle at 50% 50%,
-        rgba(214, 154, 106, 0.26) 0%,
-        rgba(226, 178, 134, 0.13) 42%,
-        rgba(238, 202, 168, 0.04) 64%,
+        rgba(204, 134, 124, 0.32) 0%,
+        rgba(222, 166, 148, 0.16) 40%,
+        rgba(238, 198, 182, 0.04) 62%,
         transparent 76%
       );
-      animation-delay: -5s;
+      animation-delay: -2.4s;
     }
 
     .paper-wash-bl {
-      bottom: -110px;
-      left: -90px;
-      width: clamp(260px, 44vw, 440px);
-      height: clamp(260px, 44vw, 440px);
+      bottom: -95px;
+      left: -85px;
+      width: clamp(260px, 42vw, 440px);
+      height: clamp(260px, 42vw, 440px);
       background: radial-gradient(
         circle at 50% 50%,
-        rgba(208, 152, 108, 0.2) 0%,
-        rgba(224, 178, 138, 0.09) 45%,
+        rgba(218, 158, 112, 0.28) 0%,
+        rgba(228, 180, 140, 0.12) 44%,
         transparent 72%
       );
-      animation-delay: -2.6s;
+      animation-delay: -1.2s;
+    }
+
+    .paper-wash-tr {
+      top: -80px;
+      right: -90px;
+      width: clamp(250px, 38vw, 420px);
+      height: clamp(250px, 38vw, 420px);
+      background: radial-gradient(
+        circle at 50% 50%,
+        rgba(202, 136, 128, 0.26) 0%,
+        rgba(224, 174, 158, 0.11) 42%,
+        transparent 72%
+      );
+      animation-delay: -3.5s;
     }
 
     @keyframes paperInkBreathe {
-      0%, 100% { transform: scale(0.95) translate3d(0, 0, 0); opacity: 0.72; }
-      50% { transform: scale(1.06) translate3d(6px, -4px, 0); opacity: 1; }
+      0%, 100% { transform: scale(0.94) translate3d(0, 0, 0); opacity: 0.68; }
+      50%      { transform: scale(1.07) translate3d(7px, -5px, 0); opacity: 1; }
     }
 
+    /* 鋼筆植物線稿：無矩形邊界，帶 1px 淺米白高光偏移與同色系微投影，模擬墨水壓印浮雕立體感 */
     .paper-botanical {
       position: absolute;
       pointer-events: none;
@@ -521,42 +555,59 @@
       overflow: visible;
     }
 
-    /* 左上角日期徽章下方與卡片頂緣交界留白區 */
     .paper-botanical-tl {
-      top: clamp(54px, 7.8vh, 84px);
-      left: clamp(-6px, 1.8vw, 24px);
-      width: clamp(136px, 28vw, 224px);
-      height: clamp(136px, 28vw, 224px);
+      top: clamp(54px, 7.6vh, 84px);
+      left: clamp(-6px, 1.8vw, 28px);
+      width: clamp(146px, 26vw, 240px);
+      height: clamp(146px, 26vw, 240px);
       transform-origin: 12% 12%;
-      animation: paperLeafSway 7s ease-in-out infinite alternate;
+      animation: paperLeafSway 4.5s ease-in-out infinite alternate;
     }
 
-    /* 頁面底部頁尾「蔡 · 077」右側寬闊留白區 */
+    .paper-botanical-tr {
+      top: clamp(64px, 8.8vh, 94px);
+      right: clamp(-4px, 1.8vw, 32px);
+      width: clamp(134px, 23vw, 224px);
+      height: clamp(134px, 23vw, 224px);
+      transform-origin: 88% 12%;
+      animation: paperLeafSwayAlt 4.5s ease-in-out -1.8s infinite alternate;
+    }
+
+    .paper-botanical-bl {
+      bottom: clamp(10px, 2vh, 26px);
+      left: clamp(4px, 2.2vw, 34px);
+      width: clamp(132px, 22vw, 210px);
+      height: clamp(120px, 20vh, 190px);
+      transform-origin: 12% 88%;
+      animation: paperLeafSway 4.5s ease-in-out -2.6s infinite alternate;
+    }
+
     .paper-botanical-br {
-      bottom: clamp(4px, 1.5vh, 18px);
-      right: clamp(6px, 2.6vw, 34px);
-      width: clamp(142px, 30vw, 240px);
-      height: clamp(132px, 24vh, 210px);
+      bottom: clamp(10px, 2vh, 26px);
+      right: clamp(6px, 2.6vw, 38px);
+      width: clamp(148px, 26vw, 246px);
+      height: clamp(134px, 22vh, 214px);
       transform-origin: 86% 88%;
-      animation: paperLeafSwayAlt 7s ease-in-out -3.5s infinite alternate;
+      animation: paperLeafSwayAlt 4.5s ease-in-out -0.9s infinite alternate;
     }
 
     @keyframes paperLeafSway {
-      0% { transform: rotate(-0.75deg) translate3d(0, 0, 0); }
-      100% { transform: rotate(0.75deg) translate3d(2px, -2px, 0); }
+      0%   { transform: rotate(-2.2deg) translate3d(0, 0, 0); }
+      100% { transform: rotate(2.4deg) translate3d(4px, -3px, 0); }
     }
 
     @keyframes paperLeafSwayAlt {
-      0% { transform: rotate(0.75deg) translate3d(0, 0, 0); }
-      100% { transform: rotate(-0.75deg) translate3d(-2px, -2px, 0); }
+      0%   { transform: rotate(2.2deg) translate3d(0, 0, 0); }
+      100% { transform: rotate(-2.4deg) translate3d(-4px, -3px, 0); }
     }
 
-    /* 6 片焦糖杏色和紙／乾燥花瓣碎屑，沿 S 型軌跡緩慢飄落 (9s~12s) */
+    /* 立體和紙金箔與乾燥花瓣碎屑，沿 S 型軌跡緩慢飄落並帶翻轉高光 */
     .paper-petal {
       position: absolute;
       top: 0;
       pointer-events: none;
       will-change: transform, opacity;
+      filter: drop-shadow(0 2px 3px rgba(124, 78, 46, 0.22));
     }
 
     .paper-petal svg {
@@ -565,59 +616,70 @@
       display: block;
     }
 
-    .pp-1 { left: 6%;  width: 14px; height: 11px; animation: petalFloatLeft 9.4s ease-in-out -1.2s infinite; }
-    .pp-2 { left: 13%; width: 12px; height: 10px; animation: petalFloatLeft 11.6s ease-in-out -5.8s infinite; }
-    .pp-3 { right: 7%; width: 15px; height: 11px; animation: petalFloatRight 10.2s ease-in-out -2.4s infinite; }
-    .pp-4 { right: 14%; width: 11px; height: 9px; animation: petalFloatRight 11.9s ease-in-out -7.1s infinite; }
-    .pp-5 { left: 22%; width: 13px; height: 10px; animation: petalFloatLow 9.8s ease-in-out -3.9s infinite; }
-    .pp-6 { right: 20%; width: 12px; height: 9px; animation: petalFloatLow 10.8s ease-in-out -8.2s infinite; }
+    .pp-1 { left: 5%;   width: 16px; height: 12px; animation: petalFloatLeft 7.4s ease-in-out -1.1s infinite; }
+    .pp-2 { left: 13%;  width: 13px; height: 11px; animation: petalFloatLeft 8.6s ease-in-out -4.2s infinite; }
+    .pp-3 { right: 6%;  width: 16px; height: 12px; animation: petalFloatRight 7.8s ease-in-out -2.0s infinite; }
+    .pp-4 { right: 14%; width: 13px; height: 10px; animation: petalFloatRight 8.8s ease-in-out -5.6s infinite; }
+    .pp-5 { left: 20%;  width: 14px; height: 11px; animation: petalFloatLow 7.2s ease-in-out -2.8s infinite; }
+    .pp-6 { right: 19%; width: 14px; height: 10px; animation: petalFloatLow 8.0s ease-in-out -6.1s infinite; }
+    .pp-7 { left: 8%;   width: 11px; height: 9px;  animation: petalFloatLeft 6.8s ease-in-out -5.2s infinite; }
+    .pp-8 { right: 9%;  width: 12px; height: 10px; animation: petalFloatRight 7.1s ease-in-out -3.5s infinite; }
 
     @keyframes petalFloatLeft {
-      0%   { transform: translate3d(0, 6vh, 0) rotate(-14deg); opacity: 0; }
-      14%  { opacity: 0.56; }
-      35%  { transform: translate3d(20px, 34vh, 0) rotate(36deg); opacity: 0.48; }
-      68%  { transform: translate3d(-16px, 68vh, 0) rotate(-28deg); opacity: 0.44; }
-      90%  { opacity: 0.24; }
-      100% { transform: translate3d(14px, 95vh, 0) rotate(52deg); opacity: 0; }
+      0%   { transform: translate3d(0, 6vh, 0) rotate(-18deg) rotateY(0deg); opacity: 0; }
+      12%  { opacity: 0.78; }
+      38%  { transform: translate3d(24px, 34vh, 0) rotate(42deg) rotateY(150deg); opacity: 0.72; }
+      70%  { transform: translate3d(-18px, 66vh, 0) rotate(-30deg) rotateY(280deg); opacity: 0.64; }
+      88%  { opacity: 0.28; }
+      100% { transform: translate3d(16px, 90vh, 0) rotate(56deg) rotateY(360deg); opacity: 0; }
     }
 
     @keyframes petalFloatRight {
-      0%   { transform: translate3d(0, 12vh, 0) rotate(18deg); opacity: 0; }
-      14%  { opacity: 0.54; }
-      38%  { transform: translate3d(-22px, 40vh, 0) rotate(-32deg); opacity: 0.46; }
-      70%  { transform: translate3d(16px, 72vh, 0) rotate(34deg); opacity: 0.42; }
-      90%  { opacity: 0.22; }
-      100% { transform: translate3d(-14px, 96vh, 0) rotate(-48deg); opacity: 0; }
+      0%   { transform: translate3d(0, 10vh, 0) rotate(20deg) rotateY(0deg); opacity: 0; }
+      12%  { opacity: 0.76; }
+      40%  { transform: translate3d(-24px, 38vh, 0) rotate(-36deg) rotateY(-145deg); opacity: 0.7; }
+      72%  { transform: translate3d(18px, 68vh, 0) rotate(38deg) rotateY(-270deg); opacity: 0.62; }
+      88%  { opacity: 0.26; }
+      100% { transform: translate3d(-16px, 90vh, 0) rotate(-50deg) rotateY(-360deg); opacity: 0; }
     }
 
     @keyframes petalFloatLow {
-      0%   { transform: translate3d(-12px, 58vh, 0) rotate(-10deg); opacity: 0; }
-      20%  { opacity: 0.48; }
-      52%  { transform: translate3d(18px, 76vh, 0) rotate(28deg); opacity: 0.44; }
-      82%  { transform: translate3d(-10px, 90vh, 0) rotate(-18deg); opacity: 0.34; }
-      100% { transform: translate3d(12px, 98vh, 0) rotate(22deg); opacity: 0; }
+      0%   { transform: translate3d(-12px, 52vh, 0) rotate(-12deg) rotateX(0deg); opacity: 0; }
+      18%  { opacity: 0.68; }
+      52%  { transform: translate3d(20px, 72vh, 0) rotate(32deg) rotateX(160deg); opacity: 0.62; }
+      82%  { transform: translate3d(-10px, 84vh, 0) rotate(-20deg) rotateX(290deg); opacity: 0.36; }
+      100% { transform: translate3d(12px, 92vh, 0) rotate(24deg) rotateX(360deg); opacity: 0; }
     }
 
     /* ---------------------------------------------------------
-       主題三：月夜（midnight）— 18 顆三段繁星 ＋ 弦月柔暈（避開漢堡鍵）＋ 偶發流星
+       主題三：月夜（midnight）— 立體弦月雙層光環 ＋ 十字閃星 (3.6s / 4.6s / 5.5s) ＋ 每 10s 立體拖尾流星
        --------------------------------------------------------- */
     .moon-anchor {
       position: absolute;
-      /* 避開右上角 56px × 56px 漢堡選單，錨定在導覽列下方安全星空區 */
-      top: clamp(66px, 9.2vh, 96px);
-      right: clamp(14px, 4.2vw, 52px);
-      width: clamp(82px, 16vw, 132px);
-      height: clamp(82px, 16vw, 132px);
+      /* 錨定於右上漢堡鍵 ≡ 正下方可視安全區 */
+      top: clamp(68px, 9.4vh, 98px);
+      right: clamp(16px, 4.2vw, 54px);
+      width: clamp(86px, 15vw, 136px);
+      height: clamp(86px, 15vw, 136px);
       pointer-events: none;
     }
 
-    .moon-halo {
+    .moon-halo-outer {
       position: absolute;
-      inset: -42%;
+      inset: -56%;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(204, 226, 255, 0.34) 0%, rgba(146, 182, 238, 0.14) 44%, rgba(146, 182, 238, 0) 72%);
+      background: radial-gradient(circle, rgba(164, 202, 255, 0.28) 0%, rgba(126, 166, 234, 0.12) 44%, rgba(126, 166, 234, 0) 72%);
       will-change: transform, opacity;
-      animation: moonBreathe 7s ease-in-out infinite;
+      animation: moonBreatheOuter 5.0s ease-in-out infinite;
+    }
+
+    .moon-halo-inner {
+      position: absolute;
+      inset: -24%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(226, 240, 255, 0.44) 0%, rgba(176, 208, 252, 0.18) 48%, rgba(176, 208, 252, 0) 74%);
+      will-change: transform, opacity;
+      animation: moonBreatheInner 4.2s ease-in-out -1.1s infinite;
     }
 
     .moon-crescent-svg {
@@ -625,28 +687,35 @@
       width: 100%;
       height: 100%;
       display: block;
+      filter: drop-shadow(0 0 14px rgba(196, 224, 255, 0.52));
       will-change: transform, opacity;
-      animation: moonFloat 7s ease-in-out infinite;
+      animation: moonFloat 4.8s ease-in-out infinite;
     }
 
-    @keyframes moonBreathe {
-      0%, 100% { transform: scale(0.92); opacity: 0.56; }
-      50% { transform: scale(1.1); opacity: 0.96; }
+    @keyframes moonBreatheOuter {
+      0%, 100% { transform: scale(0.9); opacity: 0.52; }
+      50%      { transform: scale(1.14); opacity: 0.98; }
+    }
+
+    @keyframes moonBreatheInner {
+      0%, 100% { transform: scale(0.94); opacity: 0.62; }
+      50%      { transform: scale(1.1); opacity: 1; }
     }
 
     @keyframes moonFloat {
-      0%, 100% { transform: translate3d(0, 0, 0) rotate(-3deg); opacity: 0.86; }
-      50% { transform: translate3d(-2px, 3px, 0) rotate(2deg); opacity: 1; }
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(-3deg); opacity: 0.88; }
+      50%      { transform: translate3d(-3px, 4px, 0) rotate(2.5deg); opacity: 1; }
     }
 
+    /* 每隔 10s 劃過夜空的立體拖尾流星 */
     .shooting-star {
       position: absolute;
-      top: 13%;
-      right: -140px;
-      width: clamp(130px, 26vw, 220px);
-      height: 26px;
+      top: 12%;
+      right: -150px;
+      width: clamp(148px, 28vw, 244px);
+      height: 30px;
       will-change: transform, opacity;
-      animation: meteorGlide 12s cubic-bezier(0.22, 0.61, 0.36, 1) -2s infinite;
+      animation: meteorGlide 10s cubic-bezier(0.22, 0.61, 0.36, 1) -7.4s infinite;
     }
 
     .shooting-star svg {
@@ -656,18 +725,18 @@
     }
 
     @keyframes meteorGlide {
-      0%, 84% {
-        transform: translate3d(0, 0, 0) rotate(-28deg);
+      0%, 82% {
+        transform: translate3d(0, 0, 0) rotate(-27deg);
         opacity: 0;
       }
-      86% {
-        opacity: 0.95;
+      85% {
+        opacity: 1;
       }
-      94% {
-        opacity: 0.72;
+      93% {
+        opacity: 0.78;
       }
       98%, 100% {
-        transform: translate3d(-92vw, 48vh, 0) rotate(-28deg);
+        transform: translate3d(-96vw, 48vh, 0) rotate(-27deg);
         opacity: 0;
       }
     }
@@ -675,12 +744,14 @@
     .night-star {
       position: absolute;
       border-radius: 50%;
-      background: radial-gradient(circle, #f6faff 0%, rgba(196, 220, 255, 0.78) 55%, rgba(196, 220, 255, 0) 100%);
+      background: radial-gradient(circle, #ffffff 0%, rgba(206, 228, 255, 0.85) 50%, rgba(196, 220, 255, 0) 100%);
+      box-shadow: 0 0 8px rgba(196, 222, 255, 0.55);
       will-change: opacity, transform;
     }
 
     .night-sparkle {
       position: absolute;
+      filter: drop-shadow(0 0 6px rgba(214, 232, 255, 0.75));
       will-change: opacity, transform;
     }
 
@@ -690,36 +761,38 @@
       display: block;
     }
 
-    .star-g1 { animation: starTwinkle 3.8s ease-in-out infinite; }
-    .star-g2 { animation: starTwinkle 5.2s ease-in-out infinite; }
-    .star-g3 { animation: starTwinkle 6.7s ease-in-out infinite; }
+    .star-g1 { animation: starTwinkle 3.6s ease-in-out infinite; }
+    .star-g2 { animation: starTwinkle 4.6s ease-in-out infinite; }
+    .star-g3 { animation: starTwinkle 5.5s ease-in-out infinite; }
 
-    .st-1  { width: 4px;   height: 4px;   top: 9%;   left: 10%;  animation-delay: -0.4s; }
-    .st-2  { width: 2.5px; height: 2.5px; top: 14%;  left: 24%;  animation-delay: -2.1s; }
-    .st-3  { width: 4px;   height: 4px;   top: 11%;  right: 28%; animation-delay: -1.3s; }
-    .st-4  { width: 3px;   height: 3px;   top: 24%;  right: 7%;  animation-delay: -3.5s; }
-    .st-5  { width: 3.5px; height: 3.5px; top: 31%;  left: 5%;   animation-delay: -0.9s; }
-    .st-6  { width: 2.5px; height: 2.5px; top: 38%;  right: 9%;  animation-delay: -2.7s; }
-    .st-7  { width: 3.5px; height: 3.5px; top: 52%;  left: 8%;   animation-delay: -4.1s; }
-    .st-8  { width: 3px;   height: 3px;   top: 58%;  right: 5%;  animation-delay: -1.8s; }
-    .st-9  { width: 3px;   height: 3px;   top: 71%;  left: 12%;  animation-delay: -3.2s; }
-    .st-10 { width: 4px;   height: 4px;   top: 76%;  right: 11%; animation-delay: -0.6s; }
-    .st-11 { width: 2.5px; height: 2.5px; bottom: 11%; left: 22%;  animation-delay: -4.8s; }
-    .st-12 { width: 3.5px; height: 3.5px; bottom: 8%;  right: 22%; animation-delay: -2.4s; }
-    .st-13 { width: 2.5px; height: 2.5px; top: 24%;  left: 14%;  animation-delay: -5.3s; }
-    .st-14 { width: 3.5px; height: 3.5px; top: 44%;  right: 4%;  animation-delay: -1.5s; }
-    .st-15 { width: 2.5px; height: 2.5px; top: 66%;  left: 4%;   animation-delay: -3.9s; }
-    .st-16 { width: 12px;  height: 12px;  top: 12%;  left: 5%;   animation-delay: -1.1s; }
-    .st-17 { width: 11px;  height: 11px;  bottom: 9%; left: 7%;  animation-delay: -2.9s; }
-    .st-18 { width: 13px;  height: 13px;  bottom: 7%; right: 7%; animation-delay: -4.4s; }
+    .st-1  { width: 4.5px; height: 4.5px; top: 9%;    left: 10%;  animation-delay: -0.4s; }
+    .st-2  { width: 3px;   height: 3px;   top: 14%;   left: 24%;  animation-delay: -1.8s; }
+    .st-3  { width: 4px;   height: 4px;   top: 11%;   right: 26%; animation-delay: -1.1s; }
+    .st-4  { width: 3.5px; height: 3.5px; top: 24%;   right: 7%;  animation-delay: -2.9s; }
+    .st-5  { width: 4px;   height: 4px;   top: 31%;   left: 5%;   animation-delay: -0.7s; }
+    .st-6  { width: 3px;   height: 3px;   top: 38%;   right: 9%;  animation-delay: -2.2s; }
+    .st-7  { width: 4px;   height: 4px;   top: 52%;   left: 8%;   animation-delay: -3.1s; }
+    .st-8  { width: 3.5px; height: 3.5px; top: 58%;   right: 5%;  animation-delay: -1.5s; }
+    .st-9  { width: 3.5px; height: 3.5px; top: 71%;   left: 12%;  animation-delay: -2.7s; }
+    .st-10 { width: 4.5px; height: 4.5px; top: 76%;   right: 11%; animation-delay: -0.5s; }
+    .st-11 { width: 3px;   height: 3px;   bottom: 11%; left: 22%; animation-delay: -3.6s; }
+    .st-12 { width: 4px;   height: 4px;   bottom: 8%; right: 22%; animation-delay: -1.9s; }
+    .st-13 { width: 3px;   height: 3px;   top: 24%;   left: 14%;  animation-delay: -4.1s; }
+    .st-14 { width: 4px;   height: 4px;   top: 44%;   right: 4%;  animation-delay: -1.2s; }
+    .st-15 { width: 16px;  height: 16px;  top: 12%;   left: 5%;   animation-delay: -0.8s; }
+    .st-16 { width: 15px;  height: 15px;  bottom: 9%; left: 7%;   animation-delay: -2.3s; }
+    .st-17 { width: 17px;  height: 17px;  bottom: 7%; right: 7%;  animation-delay: -3.4s; }
+    .st-18 { width: 14px;  height: 14px;  top: 36%;   left: 12%;  animation-delay: -1.6s; }
+    .st-19 { width: 15px;  height: 15px;  top: 50%;   right: 10%; animation-delay: -2.9s; }
+    .st-20 { width: 13px;  height: 13px;  top: 18%;   right: 20%; animation-delay: -0.3s; }
 
     @keyframes starTwinkle {
-      0%, 100% { opacity: 0.22; transform: scale(0.82); }
-      50% { opacity: 0.96; transform: scale(1.2); }
+      0%, 100% { opacity: 0.24; transform: scale(0.76); }
+      50%      { opacity: 1;    transform: scale(1.28); }
     }
 
     /* ---------------------------------------------------------
-       主題四：京都薄霧綠（matcha）— 搖曳竹葉剪影 (6s~8s) ＋ 飄落竹葉 (9s) ＋ 林間微螢
+       主題四：京都薄霧綠（matcha）— 雙層立體竹葉剪影 (#3d6b4c / #5c8c6b, 4.4s) ＋ 翻轉飄落竹葉 ＋ 林間微螢
        --------------------------------------------------------- */
     .bamboo-branch {
       position: absolute;
@@ -731,43 +804,81 @@
       width: 100%;
       height: 100%;
       display: block;
+      overflow: visible;
     }
 
-    /* 避開右上漢堡按鈕正後方，沿右側開放區延伸 */
+    /* 遠景淺葉層（微景深模糊）與近景深煎茶綠層交錯 */
+    .bamboo-layer-back {
+      filter: blur(1.2px);
+      opacity: 0.85;
+    }
+
+    .bamboo-layer-front {
+      filter: drop-shadow(0 6px 10px rgba(38, 72, 50, 0.18));
+    }
+
+    /* 右上漢堡鍵正下方可視區 */
     .bamboo-branch-tr {
-      top: clamp(46px, 6.5vh, 68px);
-      right: -16px;
-      width: clamp(144px, 32vw, 276px);
-      height: clamp(184px, 36vh, 344px);
-      transform-origin: 92% 4%;
-      animation: bambooSwayA 6.6s ease-in-out infinite alternate;
+      top: clamp(54px, 7.2vh, 80px);
+      right: -12px;
+      width: clamp(154px, 30vw, 290px);
+      height: clamp(190px, 36vh, 356px);
+      transform-origin: 94% 6%;
+      animation: bambooSwayA 4.4s ease-in-out infinite alternate;
     }
 
+    .bamboo-branch-tr-back {
+      top: clamp(66px, 8.6vh, 96px);
+      right: -8px;
+      width: clamp(144px, 27vw, 264px);
+      height: clamp(176px, 32vh, 322px);
+      transform-origin: 94% 8%;
+      animation: bambooSwayBack 5.2s ease-in-out -1.4s infinite alternate;
+    }
+
+    /* 左下底部開放區（頁尾左側） */
     .bamboo-branch-bl {
-      bottom: -14px;
-      left: -14px;
-      width: clamp(138px, 30vw, 260px);
-      height: clamp(168px, 30vh, 300px);
+      bottom: 8px;
+      left: -12px;
+      width: clamp(146px, 28vw, 270px);
+      height: clamp(172px, 30vh, 304px);
       transform-origin: 6% 94%;
-      animation: bambooSwayB 7.8s ease-in-out -2.2s infinite alternate;
+      animation: bambooSwayB 4.4s ease-in-out -1.8s infinite alternate;
+    }
+
+    /* 左上日期列下方（中大螢幕展開左翼景深） */
+    .bamboo-branch-tl {
+      top: clamp(62px, 8.4vh, 92px);
+      left: -14px;
+      width: clamp(118px, 20vw, 224px);
+      height: clamp(140px, 24vh, 250px);
+      transform-origin: 8% 8%;
+      animation: bambooSwayB 4.8s ease-in-out -0.9s infinite alternate;
     }
 
     @keyframes bambooSwayA {
-      0% { transform: rotate(-2deg) translate3d(0, 0, 0); }
-      100% { transform: rotate(3deg) translate3d(-4px, 3px, 0); }
+      0%   { transform: rotate(-2.8deg) translate3d(0, 0, 0); }
+      100% { transform: rotate(3.4deg) translate3d(-6px, 4px, 0); }
+    }
+
+    @keyframes bambooSwayBack {
+      0%   { transform: rotate(2.2deg) translate3d(2px, -2px, 0); }
+      100% { transform: rotate(-2.8deg) translate3d(-4px, 4px, 0); }
     }
 
     @keyframes bambooSwayB {
-      0% { transform: rotate(3deg) translate3d(0, 0, 0); }
-      100% { transform: rotate(-2deg) translate3d(4px, -3px, 0); }
+      0%   { transform: rotate(3.2deg) translate3d(0, 0, 0); }
+      100% { transform: rotate(-2.6deg) translate3d(5px, -4px, 0); }
     }
 
+    /* 立體翻轉飄落的單片竹葉 */
     .falling-leaf {
       position: absolute;
       top: 8%;
       right: 8%;
-      width: clamp(28px, 6vw, 40px);
-      height: clamp(16px, 3.5vw, 22px);
+      width: clamp(30px, 5.5vw, 44px);
+      height: clamp(16px, 3vw, 22px);
+      filter: drop-shadow(0 3px 5px rgba(42, 76, 54, 0.22));
       will-change: transform, opacity;
     }
 
@@ -778,81 +889,72 @@
     }
 
     .fleaf-1 {
-      animation: leafFallPathA 9s ease-in-out -1.5s infinite;
+      right: 9%;
+      animation: leafFallPathA 7.4s ease-in-out -1.4s infinite;
     }
 
     .fleaf-2 {
-      right: 16%;
-      animation: leafFallPathB 9s ease-in-out -6s infinite;
+      right: 17%;
+      animation: leafFallPathB 8.2s ease-in-out -4.8s infinite;
+    }
+
+    .fleaf-3 {
+      left: 8%;
+      right: auto;
+      animation: leafFallPathC 7.8s ease-in-out -3.1s infinite;
     }
 
     @keyframes leafFallPathA {
-      0% {
-        transform: translate3d(10px, -20px, 0) rotate(-18deg);
-        opacity: 0;
-      }
-      12% {
-        opacity: 0.28;
-      }
-      45% {
-        transform: translate3d(-18px, 38vh, 0) rotate(52deg);
-        opacity: 0.24;
-      }
-      78% {
-        transform: translate3d(6px, 74vh, 0) rotate(128deg);
-        opacity: 0.22;
-      }
-      100% {
-        transform: translate3d(-34px, 94vh, 0) rotate(196deg);
-        opacity: 0;
-      }
+      0%   { transform: translate3d(10px, -16px, 0) rotate(-18deg) rotateY(0deg); opacity: 0; }
+      12%  { opacity: 0.62; }
+      44%  { transform: translate3d(-24px, 36vh, 0) rotate(56deg) rotateY(165deg); opacity: 0.56; }
+      78%  { transform: translate3d(10px, 68vh, 0) rotate(134deg) rotateY(290deg); opacity: 0.44; }
+      100% { transform: translate3d(-34px, 88vh, 0) rotate(202deg) rotateY(360deg); opacity: 0; }
     }
 
     @keyframes leafFallPathB {
-      0% {
-        transform: translate3d(18px, -16px, 0) rotate(12deg) scale(0.88);
-        opacity: 0;
-      }
-      15% {
-        opacity: 0.24;
-      }
-      50% {
-        transform: translate3d(-6px, 44vh, 0) rotate(-48deg) scale(0.95);
-        opacity: 0.22;
-      }
-      82% {
-        transform: translate3d(-26px, 78vh, 0) rotate(-122deg) scale(0.9);
-        opacity: 0.18;
-      }
-      100% {
-        transform: translate3d(-44px, 94vh, 0) rotate(-175deg) scale(0.84);
-        opacity: 0;
-      }
+      0%   { transform: translate3d(18px, -12px, 0) rotate(14deg) rotateX(0deg) scale(0.9); opacity: 0; }
+      14%  { opacity: 0.56; }
+      48%  { transform: translate3d(-10px, 42vh, 0) rotate(-46deg) rotateX(155deg) scale(1); opacity: 0.5; }
+      80%  { transform: translate3d(-28px, 72vh, 0) rotate(-118deg) rotateX(275deg) scale(0.92); opacity: 0.36; }
+      100% { transform: translate3d(-44px, 88vh, 0) rotate(-176deg) rotateX(360deg) scale(0.84); opacity: 0; }
     }
 
+    @keyframes leafFallPathC {
+      0%   { transform: translate3d(-8px, -12px, 0) rotate(22deg) rotateY(0deg) scale(0.86); opacity: 0; }
+      14%  { opacity: 0.54; }
+      48%  { transform: translate3d(26px, 40vh, 0) rotate(72deg) rotateY(-150deg) scale(0.96); opacity: 0.48; }
+      80%  { transform: translate3d(-8px, 72vh, 0) rotate(142deg) rotateY(-280deg) scale(0.9); opacity: 0.34; }
+      100% { transform: translate3d(22px, 88vh, 0) rotate(198deg) rotateY(-360deg) scale(0.82); opacity: 0; }
+    }
+
+    /* 林間微螢光點 (3.8s ~ 5.2s 呼吸上浮) */
     .matcha-firefly {
       position: absolute;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(226, 252, 232, 0.96) 0%, rgba(120, 206, 164, 0.56) 46%, rgba(120, 206, 164, 0) 100%);
+      background: radial-gradient(circle, rgba(242, 255, 240, 0.98) 0%, rgba(144, 218, 174, 0.72) 42%, rgba(120, 206, 164, 0) 100%);
+      box-shadow: 0 0 10px rgba(164, 232, 186, 0.65);
       will-change: transform, opacity;
     }
 
-    .ff-1 { width: 10px; height: 10px; left: 7%;  bottom: 22%; animation: fireflyRise 8.4s ease-in-out -1.2s infinite; }
-    .ff-2 { width: 8px;  height: 8px;  right: 7%; bottom: 26%; animation: fireflyRise 9.6s ease-in-out -4.1s infinite; }
-    .ff-3 { width: 9px;  height: 9px;  left: 14%; bottom: 10%; animation: fireflyRise 10.4s ease-in-out -2.6s infinite; }
-    .ff-4 { width: 11px; height: 11px; right: 14%; bottom: 9%; animation: fireflyRise 8.9s ease-in-out -6.2s infinite; }
-    .ff-5 { width: 8px;  height: 8px;  left: 4%;  bottom: 54%; animation: fireflyRise 10.8s ease-in-out -3.5s infinite; }
+    .ff-1 { width: 12px; height: 12px; left: 7%;   bottom: 22%; animation: fireflyRise 4.2s ease-in-out -0.8s infinite; }
+    .ff-2 { width: 10px; height: 10px; right: 7%;  bottom: 26%; animation: fireflyRise 4.8s ease-in-out -2.1s infinite; }
+    .ff-3 { width: 11px; height: 11px; left: 15%;  bottom: 10%; animation: fireflyRise 5.1s ease-in-out -1.4s infinite; }
+    .ff-4 { width: 13px; height: 13px; right: 15%; bottom: 9%;  animation: fireflyRise 4.5s ease-in-out -3.0s infinite; }
+    .ff-5 { width: 10px; height: 10px; left: 4.5%; top: 44%;    animation: fireflyRise 3.9s ease-in-out -1.9s infinite; }
+    .ff-6 { width: 11px; height: 11px; right: 5%;  top: 48%;    animation: fireflyRise 4.6s ease-in-out -0.5s infinite; }
+    .ff-7 { width: 9px;  height: 9px;  left: 11%;  top: 26%;    animation: fireflyRise 5.2s ease-in-out -2.7s infinite; }
+    .ff-8 { width: 10px; height: 10px; right: 12%; top: 30%;    animation: fireflyRise 4.0s ease-in-out -3.4s infinite; }
 
     @keyframes fireflyRise {
-      0% { transform: translate3d(0, 16px, 0) scale(0.8); opacity: 0; }
-      25% { opacity: 0.86; }
-      55% { transform: translate3d(8px, -18px, 0) scale(1.14); opacity: 0.52; }
-      80% { opacity: 0.78; }
-      100% { transform: translate3d(-6px, -48px, 0) scale(0.92); opacity: 0; }
+      0%   { transform: translate3d(0, 10px, 0) scale(0.78); opacity: 0.16; }
+      35%  { opacity: 0.98; }
+      65%  { transform: translate3d(8px, -16px, 0) scale(1.2); opacity: 0.72; }
+      100% { transform: translate3d(-5px, -36px, 0) scale(0.88); opacity: 0.14; }
     }
 
     /* =========================================================
-       3. 物理彈性按鍵系統、兩段式光波與長按防系統選字彈窗
+       3. 物理彈性按鍵系統、獨立常駐光波層 (.ripple-host) 與長按防選字
        ========================================================= */
     button, .spring-btn, .mode-tab, .theme-pill, .reason-chip {
       -webkit-user-select: none;
@@ -902,15 +1004,35 @@
       box-shadow: none;
     }
 
+    /* 獨立常駐光波層，與按鈕文字/計時刷新完全解耦 */
+    .ripple-host {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    button > *:not(.ripple-host),
+    .spring-btn > *:not(.ripple-host) {
+      position: relative;
+      z-index: 1;
+    }
+
+    .btn-label {
+      pointer-events: none;
+    }
+
     .btn-glow-wave {
       position: absolute;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.38);
       background: radial-gradient(
         circle,
-        color-mix(in srgb, currentColor 14%, rgba(255, 255, 255, 0.56)) 0%,
-        color-mix(in srgb, currentColor 10%, rgba(255, 255, 255, 0.38)) 68%,
-        rgba(255, 255, 255, 0.08) 100%
+        color-mix(in srgb, currentColor 14%, rgba(255, 255, 255, 0.58)) 0%,
+        color-mix(in srgb, currentColor 10%, rgba(255, 255, 255, 0.4)) 68%,
+        rgba(255, 255, 255, 0.1) 100%
       );
       transform: scale(0);
       opacity: 0;
@@ -940,9 +1062,11 @@
     }
 
     /* =========================================================
-       4. 頂部導覽列
+       4. 頂部導覽列與應用程式主容器
        ========================================================= */
     .app-shell {
+      position: relative;
+      z-index: 1;
       width: 100%;
       max-width: 960px;
       margin: 0 auto;
@@ -1049,7 +1173,7 @@
     }
 
     /* =========================================================
-       5. 層級 A：主畫面即時專注卡片 ＋ 內嵌主題角飾水印
+       5. 層級 A：純淨毛玻璃主專注卡片（支援單欄與平板雙欄寬景切換）
        ========================================================= */
     .stage {
       flex: 1;
@@ -1079,134 +1203,22 @@
       min-width: 0;
     }
 
-    .main-card > *:not(.card-watermarks) {
-      position: relative;
-      z-index: 1;
+    /* 單欄模式（手機、直向窄平板、電腦版）以 display: contents 維持原生直向閱讀順序 */
+    .card-col-left,
+    .card-col-right {
+      display: contents;
     }
 
-    /* 主卡片內嵌角飾水印層（低干擾 0.14~0.24，手機/平板直向第一眼即見） */
-    .card-watermarks {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
-      border-radius: inherit;
-    }
-
-    .card-watermark-scene {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.5s ease, visibility 0.5s ease;
-    }
-
-    .card-watermark-scene.is-active {
-      opacity: 1;
-      visibility: visible;
-    }
-
-    /* 晨霧卡片頂緣水波弧線水印 */
-    .cw-glass-top {
-      position: absolute;
-      top: 0;
-      left: -4%;
-      width: 108%;
-      height: 76px;
-      opacity: 0.22;
-    }
-
-    .cw-glass-top svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    /* 手帳紙卡片右上／左下鋼筆植物線稿水印 (7s, 1.5deg 微風輕搖) */
-    .cw-paper-tr {
-      position: absolute;
-      top: -4px;
-      right: -6px;
-      width: 126px;
-      height: 126px;
-      transform-origin: 88% 10%;
-      animation: paperLeafSway 7s ease-in-out infinite alternate;
-    }
-
-    .cw-paper-bl {
-      position: absolute;
-      bottom: -4px;
-      left: -6px;
-      width: 118px;
-      height: 118px;
-      transform-origin: 12% 88%;
-      animation: paperLeafSwayAlt 7s ease-in-out -3s infinite alternate;
-    }
-
-    .cw-paper-tr svg,
-    .cw-paper-bl svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-      overflow: visible;
-    }
-
-    /* 月夜卡片右上角星月線條角飾與左上微星 */
-    .cw-midnight-tr {
-      position: absolute;
-      top: 6px;
-      right: 8px;
-      width: 96px;
-      height: 96px;
-      opacity: 0.2;
-    }
-
-    .cw-midnight-tl {
-      position: absolute;
-      top: 10px;
-      left: 12px;
-      width: 58px;
-      height: 58px;
-      opacity: 0.16;
-    }
-
-    .cw-midnight-tr svg,
-    .cw-midnight-tl svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    /* 薄霧綠卡片右上與左下煎茶綠竹葉剪影角徽 */
-    .cw-matcha-tr {
-      position: absolute;
-      top: -6px;
-      right: -8px;
-      width: 126px;
-      height: 126px;
-      opacity: 0.18;
-      transform-origin: 90% 10%;
-      animation: bambooSwayA 7.2s ease-in-out infinite alternate;
-    }
-
-    .cw-matcha-bl {
-      position: absolute;
-      bottom: -8px;
-      left: -8px;
-      width: 118px;
-      height: 118px;
-      opacity: 0.16;
-      transform-origin: 10% 90%;
-      animation: bambooSwayB 7.8s ease-in-out -2.5s infinite alternate;
-    }
-
-    .cw-matcha-tr svg,
-    .cw-matcha-bl svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
+    .current-focus-bar { order: 1; }
+    .mode-switcher     { order: 2; }
+    .custom-panel      { order: 3; }
+    .phase-pills       { order: 4; }
+    .timer-ring-wrap   { order: 5; }
+    .break-guide-box   { order: 6; }
+    .flow-choice-box   { order: 7; }
+    .pause-panel       { order: 8; }
+    .controls          { order: 9; }
+    .thought-box       { order: 10; }
 
     @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
       .main-card {
@@ -1892,16 +1904,24 @@
     }
 
     /* =========================================================
-       7. 層級 B：側滑漢堡抽屜層（支援平板安全距離）
+       7. 層級 B：側滑漢堡抽屜層（通透毛玻璃霧化背景遮罩）
        ========================================================= */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 38, 0.42);
+      background-color: var(--drawer-backdrop-fallback);
       opacity: 0;
       visibility: hidden;
-      transition: opacity 0.35s ease, visibility 0.35s ease;
+      transition: opacity 0.35s ease, visibility 0.35s ease, background-color 0.45s ease;
       z-index: 90;
+    }
+
+    @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .drawer-backdrop {
+        background-color: var(--drawer-backdrop-bg);
+        -webkit-backdrop-filter: blur(10px) saturate(115%);
+        backdrop-filter: blur(10px) saturate(115%);
+      }
     }
 
     .drawer-backdrop.is-open {
@@ -2429,7 +2449,7 @@
     }
 
     /* =========================================================
-       8. 行動端與平板 GPU 合成減壓 ＋ 響應式平板全尺寸適配
+       8. 三端專屬響應式版面設計（手機小 / 平板中雙欄寬景 / 電腦全螢幕）
        ========================================================= */
     @media (pointer: coarse), (max-width: 1024px) {
       :root,
@@ -2440,41 +2460,55 @@
         --backdrop-blur: blur(12px);
       }
 
-      .bg-layer,
       .ambient-stage,
       .glass-wave-wrap {
         will-change: auto;
       }
     }
 
-    /* 平板專屬斷點（600px ~ 1024px）：iPad / Android 平板直向與橫向 */
-    @media (min-width: 600px) and (max-width: 1024px) {
+    /* 電腦版（>= 1025px）：聚焦中央卡片，兩側大面積展開全螢幕立體景深構圖 */
+    @media (min-width: 1025px) {
       .app-shell {
-        max-width: 100%;
-        padding:
-          calc(14px + env(safe-area-inset-top, 0px))
-          calc(24px + env(safe-area-inset-right, 0px))
-          0
-          calc(24px + env(safe-area-inset-left, 0px));
-        gap: 14px;
+        max-width: 1120px;
       }
 
       .main-card {
-        max-width: 540px;
+        max-width: 500px;
+      }
+
+      .paper-botanical-tl { left: clamp(22px, 4vw, 68px); }
+      .paper-botanical-tr { right: clamp(22px, 4vw, 68px); }
+      .paper-botanical-bl { left: clamp(24px, 4.5vw, 76px); }
+      .paper-botanical-br { right: clamp(24px, 4.5vw, 76px); }
+    }
+
+    /* 平板版基礎斷點（768px ~ 1024px） */
+    @media (min-width: 768px) and (max-width: 1024px) {
+      .app-shell {
+        max-width: 100%;
+        padding:
+          calc(12px + env(safe-area-inset-top, 0px))
+          calc(24px + env(safe-area-inset-right, 0px))
+          0
+          calc(24px + env(safe-area-inset-left, 0px));
+        gap: 12px;
+      }
+
+      .main-card {
+        max-width: 560px;
         padding: 24px 26px 22px;
         gap: 15px;
       }
 
       .timer-ring-wrap {
-        width: clamp(256px, 34vmin, 296px);
-        height: clamp(256px, 34vmin, 296px);
+        width: clamp(252px, 34vmin, 292px);
+        height: clamp(252px, 34vmin, 292px);
       }
 
       .drawer-panel {
         width: min(460px, 60vw);
       }
 
-      /* 確保所有可點擊元件維持 >= 44px × 44px 觸控熱區 */
       .theme-pill,
       .mode-tab,
       .phase-pill,
@@ -2501,36 +2535,78 @@
       }
     }
 
-    /* 平板橫向首屏無捲動最佳化（整個主卡片、按鈕與思緒寄存處皆於首屏可視區內） */
-    @media (min-width: 600px) and (max-width: 1024px) and (orientation: landscape) {
+    /* 平板橫向寬視窗（768px~1024px 橫向，或寬度 >= 820px）：左計時圓環 ＋ 右情境控制與思緒寄存 雙欄平衡寬景 */
+    @media (min-width: 768px) and (max-width: 1024px) and (orientation: landscape),
+           (min-width: 820px) and (max-width: 1024px) {
       .app-shell {
         gap: 10px;
         padding-top: calc(10px + env(safe-area-inset-top, 0px));
       }
 
       .main-card {
-        padding: 18px 24px 16px;
+        max-width: 840px;
+        padding: 20px 26px;
+        display: grid;
+        grid-template-columns: minmax(244px, 0.92fr) minmax(320px, 1.16fr);
+        column-gap: 24px;
+        row-gap: 0;
+        align-items: center;
+      }
+
+      .card-col-left {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        min-width: 0;
+        width: 100%;
+      }
+
+      .card-col-right {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: center;
         gap: 11px;
+        min-width: 0;
+        width: 100%;
+      }
+
+      .card-col-left > *,
+      .card-col-right > * {
+        order: initial;
       }
 
       .timer-ring-wrap {
-        width: clamp(220px, 31vmin, 256px);
-        height: clamp(220px, 31vmin, 256px);
+        width: clamp(216px, 30vmin, 258px);
+        height: clamp(216px, 30vmin, 258px);
         margin: 0;
       }
 
       .timer-display {
-        font-size: clamp(2.5rem, 6.2vmin, 3.5rem);
+        font-size: clamp(2.45rem, 6vmin, 3.45rem);
+      }
+
+      .break-guide-box {
+        white-space: normal;
+        text-align: center;
+        padding: 9px 12px;
+        font-size: 0.82rem;
       }
 
       .ctrl-btn {
-        padding: 11px 16px;
-        min-height: 44px;
+        padding: 11px 14px;
+        min-height: 46px;
       }
 
       .thought-box {
         padding-top: 8px;
         gap: 6px;
+      }
+
+      .thought-list {
+        max-height: 116px;
       }
 
       .app-footer {
@@ -2541,7 +2617,6 @@
     /* 省電與減少動態模式：所有背景動態微光與脈動自動靜止 */
     @media (prefers-reduced-motion: reduce) {
       .ambient-stage *,
-      .card-watermarks *,
       .ring-progress.is-flow,
       .main-card.gentle-nudge,
       .thought-form input.is-limit-shake {
@@ -2549,8 +2624,8 @@
       }
     }
 
-    /* 行動裝置微調 */
-    @media (max-width: 599px) {
+    /* 手機版（< 768px）：單欄緊湊卡片 */
+    @media (max-width: 767px) {
       .app-shell {
         padding:
           calc(10px + env(safe-area-inset-top, 0px))
@@ -2591,9 +2666,13 @@
         width: 78px;
         height: 78px;
       }
+
+      .bamboo-branch-tl {
+        opacity: 0.55;
+      }
     }
 
-    /* 平板分割畫面（1/3 或 1/2 Split View < 480px）與窄手機單欄緊湊佈局 */
+    /* 平板分割畫面（1/3 或 1/2 Split View < 480px）與窄手機（< 420px）緊湊佈局 */
     @media (max-width: 479px) {
       .app-shell {
         padding:
@@ -2636,131 +2715,215 @@
   </style>
 </head>
 <body data-theme="glass">
-  <!-- 雙層固定背景容器：上下 90px 出血擴張 + 漸進淡入淡出 -->
-  <div id="bgLayerA" class="bg-layer bg-glass is-visible" aria-hidden="true"></div>
-  <div id="bgLayerB" class="bg-layer" aria-hidden="true"></div>
-
-  <!-- 四款主題專屬「可視空白區」SVG 動態畫布層（避開右上漢堡鍵） -->
+  <!-- 四款主題專屬「卡片外部可視區」三層立體景深動態畫布層（上下 120px 出血延伸，z-index: 0） -->
   <div id="ambientStage" class="ambient-stage" aria-hidden="true">
-    <!-- 1. 晨霧（glass）：提速雙層水波紋 (6.5s / 9.5s) ＋ 1.5px 珍珠白波峰高光水路 ＋ 晶亮晨露 -->
+    <!-- 1. 晨霧（glass）：遠・中・近三層立體水波 (8.5s / 6.8s / 5.5s) ＋ 光學高光露珠泡泡 -->
     <div class="ambient-scene is-active" data-ambient="glass">
       <div class="glass-wave-wrap glass-wave-top">
-        <svg class="glass-wave-svg glass-wave-back" viewBox="0 0 1440 220" preserveAspectRatio="none">
+        <!-- 遠層霧灰藍 (blur 3px) -->
+        <svg class="glass-wave-svg glass-wave-far" viewBox="0 0 1440 220" preserveAspectRatio="none">
           <defs>
-            <linearGradient id="glassTopBlue" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#9ec0e4" stop-opacity="0.48" />
-              <stop offset="100%" stop-color="#c6ddf3" stop-opacity="0.14" />
+            <linearGradient id="glassTopFar" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#7fa4cc" stop-opacity="0.44" />
+              <stop offset="100%" stop-color="#b4cfe9" stop-opacity="0.12" />
             </linearGradient>
           </defs>
-          <path d="M0,0 L1440,0 L1440,104 C1260,186 1060,26 840,116 C620,204 420,34 210,132 C110,176 48,150 0,116 Z" fill="url(#glassTopBlue)" />
-          <path d="M0,116 C48,150 110,176 210,132 C420,34 620,204 840,116 C1060,26 1260,186 1440,104" fill="none" stroke="rgba(255, 255, 255, 0.85)" stroke-width="1.5" />
+          <path d="M0,0 L1440,0 L1440,126 C1250,206 1040,46 820,136 C600,220 400,52 190,148 C100,188 42,162 0,132 Z" fill="url(#glassTopFar)" />
         </svg>
-        <svg class="glass-wave-svg glass-wave-front" viewBox="0 0 1440 220" preserveAspectRatio="none">
+        <!-- 中層主水路：1.5px 珍珠白波脊高光 ＋ 波峰下深水藍內陰影 -->
+        <svg class="glass-wave-svg glass-wave-mid" viewBox="0 0 1440 220" preserveAspectRatio="none">
           <defs>
-            <linearGradient id="glassTopPearl" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.74" />
-              <stop offset="100%" stop-color="#eef5fc" stop-opacity="0.22" />
+            <linearGradient id="glassTopMid" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#96bce2" stop-opacity="0.54" />
+              <stop offset="72%" stop-color="#bfd7ef" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="#d8e7f6" stop-opacity="0.1" />
             </linearGradient>
           </defs>
-          <path d="M0,0 L1440,0 L1440,76 C1220,148 1000,12 760,94 C520,176 330,18 140,104 C72,134 28,118 0,94 Z" fill="url(#glassTopPearl)" />
-          <path d="M0,94 C28,118 72,134 140,104 C330,18 520,176 760,94 C1000,12 1220,148 1440,76" fill="none" stroke="rgba(255, 255, 255, 0.85)" stroke-width="1.5" />
+          <path d="M0,0 L1440,0 L1440,104 C1260,186 1060,26 840,116 C620,204 420,34 210,132 C110,176 48,150 0,116 Z" fill="url(#glassTopMid)" />
+          <path d="M0,121 C48,155 110,181 210,137 C420,39 620,209 840,121 C1060,31 1260,191 1440,109" fill="none" stroke="rgba(48, 86, 128, 0.24)" stroke-width="5" />
+          <path d="M0,116 C48,150 110,176 210,132 C420,34 620,204 840,116 C1060,26 1260,186 1440,104" fill="none" stroke="rgba(255, 255, 255, 0.92)" stroke-width="1.5" />
+        </svg>
+        <!-- 前層薄紗白霧 -->
+        <svg class="glass-wave-svg glass-wave-near" viewBox="0 0 1440 220" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="glassTopNear" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.78" />
+              <stop offset="100%" stop-color="#eef5fc" stop-opacity="0.18" />
+            </linearGradient>
+          </defs>
+          <path d="M0,0 L1440,0 L1440,74 C1220,146 1000,12 760,92 C520,172 330,18 140,102 C72,132 28,116 0,92 Z" fill="url(#glassTopNear)" />
+          <path d="M0,92 C28,116 72,132 140,102 C330,18 520,172 760,92 C1000,12 1220,146 1440,74" fill="none" stroke="rgba(255, 255, 255, 0.9)" stroke-width="1.5" />
         </svg>
       </div>
 
       <div class="glass-wave-wrap glass-wave-bottom">
-        <svg class="glass-wave-svg glass-wave-back" viewBox="0 0 1440 220" preserveAspectRatio="none">
+        <!-- 遠層霧灰藍 -->
+        <svg class="glass-wave-svg glass-wave-far" viewBox="0 0 1440 220" preserveAspectRatio="none">
           <defs>
-            <linearGradient id="glassBotBlue" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#96b9de" stop-opacity="0.24" />
-              <stop offset="100%" stop-color="#b4d0eb" stop-opacity="0.5" />
+            <linearGradient id="glassBotFar" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#84a9d0" stop-opacity="0.22" />
+              <stop offset="85%" stop-color="#a8c7e5" stop-opacity="0.44" />
+              <stop offset="100%" stop-color="#c4dbf0" stop-opacity="0" />
             </linearGradient>
           </defs>
-          <path d="M0,104 C180,22 390,178 620,88 C860,-4 1080,168 1280,82 C1356,50 1406,68 1440,94 L1440,220 L0,220 Z" fill="url(#glassBotBlue)" />
-          <path d="M0,104 C180,22 390,178 620,88 C860,-4 1080,168 1280,82 C1356,50 1406,68 1440,94" fill="none" stroke="rgba(255, 255, 255, 0.85)" stroke-width="1.5" />
+          <path d="M0,92 C190,14 400,168 630,78 C870,-12 1090,158 1290,72 C1362,42 1410,60 1440,84 L1440,220 L0,220 Z" fill="url(#glassBotFar)" />
         </svg>
-        <svg class="glass-wave-svg glass-wave-front" viewBox="0 0 1440 220" preserveAspectRatio="none">
+        <!-- 中層主水路：1.5px 珍珠白波脊 ＋ 深水藍波下陰影 -->
+        <svg class="glass-wave-svg glass-wave-mid" viewBox="0 0 1440 220" preserveAspectRatio="none">
           <defs>
-            <linearGradient id="glassBotPearl" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.36" />
-              <stop offset="100%" stop-color="#f7fbff" stop-opacity="0.76" />
+            <linearGradient id="glassBotMid" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#8eb5dd" stop-opacity="0.34" />
+              <stop offset="84%" stop-color="#b4d0eb" stop-opacity="0.52" />
+              <stop offset="100%" stop-color="#d2e3f4" stop-opacity="0" />
             </linearGradient>
           </defs>
-          <path d="M0,132 C220,56 460,190 720,110 C960,36 1190,174 1440,106 L1440,220 L0,220 Z" fill="url(#glassBotPearl)" />
-          <path d="M0,132 C220,56 460,190 720,110 C960,36 1190,174 1440,106" fill="none" stroke="rgba(255, 255, 255, 0.85)" stroke-width="1.5" />
+          <path d="M0,112 C180,32 390,182 620,94 C860,6 1080,172 1280,88 C1356,56 1406,74 1440,100 L1440,220 L0,220 Z" fill="url(#glassBotMid)" />
+          <path d="M0,117 C180,37 390,187 620,99 C860,11 1080,177 1280,93 C1356,61 1406,79 1440,105" fill="none" stroke="rgba(48, 86, 128, 0.24)" stroke-width="5" />
+          <path d="M0,112 C180,32 390,182 620,94 C860,6 1080,172 1280,88 C1356,56 1406,74 1440,100" fill="none" stroke="rgba(255, 255, 255, 0.92)" stroke-width="1.5" />
+        </svg>
+        <!-- 前層薄紗白霧 -->
+        <svg class="glass-wave-svg glass-wave-near" viewBox="0 0 1440 220" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="glassBotNear" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.4" />
+              <stop offset="84%" stop-color="#f5f9fe" stop-opacity="0.72" />
+              <stop offset="100%" stop-color="#f5f9fe" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <path d="M0,138 C220,64 460,192 720,116 C960,44 1190,176 1440,112 L1440,220 L0,220 Z" fill="url(#glassBotNear)" />
+          <path d="M0,138 C220,64 460,192 720,116 C960,44 1190,176 1440,112" fill="none" stroke="rgba(255, 255, 255, 0.9)" stroke-width="1.5" />
         </svg>
       </div>
 
-      <span class="glass-dew gdew-1"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="rgba(192,218,244,0.28)" stroke="rgba(255,255,255,0.88)" stroke-width="1.3"/><circle cx="12" cy="12" r="4.2" fill="rgba(255,255,255,0.92)"/><circle cx="9.2" cy="8.8" r="1.5" fill="#ffffff"/></svg></span>
-      <span class="glass-dew gdew-2"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="rgba(192,218,244,0.26)" stroke="rgba(255,255,255,0.86)" stroke-width="1.3"/><circle cx="12" cy="12" r="4" fill="rgba(255,255,255,0.9)"/><circle cx="9.2" cy="8.8" r="1.4" fill="#ffffff"/></svg></span>
-      <span class="glass-dew gdew-3"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="rgba(182,212,242,0.26)" stroke="rgba(255,255,255,0.82)" stroke-width="1.2"/><circle cx="12" cy="12" r="3.6" fill="rgba(255,255,255,0.88)"/></svg></span>
-      <span class="glass-dew gdew-4"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="rgba(192,218,244,0.28)" stroke="rgba(255,255,255,0.86)" stroke-width="1.2"/><circle cx="12" cy="12" r="4" fill="rgba(255,255,255,0.9)"/><circle cx="9.5" cy="9" r="1.3" fill="#ffffff"/></svg></span>
-      <span class="glass-dew gdew-5"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="rgba(192,218,244,0.28)" stroke="rgba(255,255,255,0.88)" stroke-width="1.3"/><circle cx="12" cy="12" r="4.2" fill="rgba(255,255,255,0.92)"/><circle cx="9.2" cy="8.8" r="1.4" fill="#ffffff"/></svg></span>
-      <span class="glass-dew gdew-6"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="rgba(182,212,242,0.26)" stroke="rgba(255,255,255,0.84)" stroke-width="1.2"/><circle cx="12" cy="12" r="3.8" fill="rgba(255,255,255,0.9)"/></svg></span>
-      <span class="glass-dew gdew-7"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="rgba(192,218,244,0.3)" stroke="rgba(255,255,255,0.9)" stroke-width="1.3"/><circle cx="12" cy="12" r="4.2" fill="rgba(255,255,255,0.94)"/><circle cx="9.2" cy="8.8" r="1.5" fill="#ffffff"/></svg></span>
-      <span class="glass-dew gdew-8"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="rgba(182,212,242,0.25)" stroke="rgba(255,255,255,0.82)" stroke-width="1.2"/><circle cx="12" cy="12" r="3.6" fill="rgba(255,255,255,0.88)"/></svg></span>
+      <!-- 10 顆立體光學高光露珠泡泡 -->
+      <span class="glass-dew-orb gdew-1"></span>
+      <span class="glass-dew-orb gdew-2"></span>
+      <span class="glass-dew-orb gdew-3"></span>
+      <span class="glass-dew-orb gdew-4"></span>
+      <span class="glass-dew-orb gdew-5"></span>
+      <span class="glass-dew-orb gdew-6"></span>
+      <span class="glass-dew-orb gdew-7"></span>
+      <span class="glass-dew-orb gdew-8"></span>
+      <span class="glass-dew-orb gdew-9"></span>
+      <span class="glass-dew-orb gdew-10"></span>
     </div>
 
-    <!-- 2. 手帳紙（paper）：無邊界暖杏色水彩墨暈 ＋ 鋼筆尤加利/銀杏植物線稿 ＋ 6 片 S 型飄落和紙/乾燥花瓣碎屑 -->
+    <!-- 2. 手帳紙（paper）：無邊界雙層暖杏/豆沙墨暈 ＋ 浮雕鋼筆尤加利/銀杏線稿 ＋ 立體和紙金箔與乾燥花瓣 -->
     <div class="ambient-scene" data-ambient="paper">
       <div class="paper-ink-wash paper-wash-tl"></div>
-      <div class="paper-ink-wash paper-wash-br"></div>
+      <div class="paper-ink-wash paper-wash-tr"></div>
       <div class="paper-ink-wash paper-wash-bl"></div>
+      <div class="paper-ink-wash paper-wash-br"></div>
 
-      <!-- 左上角留白區：細線條鋼筆尤加利葉線稿 -->
+      <!-- 左上日期列下方：浮雕鋼筆尤加利葉線稿（1px 淺米白高光偏移 ＋ 微投影 ＋ 焦糖棕主筆觸） -->
       <div class="paper-botanical paper-botanical-tl">
         <svg viewBox="0 0 220 220" overflow="visible">
-          <g fill="none" stroke="rgba(150, 102, 68, 0.24)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12,18 C48,54 88,92 146,158" />
-            <path d="M44,50 C26,64 20,82 32,90 C44,96 58,82 54,60" />
-            <path d="M58,64 C76,46 96,42 102,54 C108,66 92,80 68,74" />
-            <path d="M78,84 C58,98 54,118 66,126 C78,132 94,118 88,94" />
-            <path d="M94,100 C114,82 134,80 140,92 C146,104 128,118 104,110" />
-            <path d="M114,122 C96,138 94,156 106,162 C118,168 132,152 124,132" />
-            <path d="M128,138 C144,124 162,124 166,134 C170,144 156,156 136,148" />
-            <path d="M146,158 C158,158 170,166 168,176 C164,186 150,184 144,168" />
-          </g>
+          <defs>
+            <g id="eucalyptusBranchTL" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12,18 C48,54 88,92 146,158" />
+              <path d="M44,50 C26,64 20,82 32,90 C44,96 58,82 54,60" />
+              <path d="M58,64 C76,46 96,42 102,54 C108,66 92,80 68,74" />
+              <path d="M78,84 C58,98 54,118 66,126 C78,132 94,118 88,94" />
+              <path d="M94,100 C114,82 134,80 140,92 C146,104 128,118 104,110" />
+              <path d="M114,122 C96,138 94,156 106,162 C118,168 132,152 124,132" />
+              <path d="M128,138 C144,124 162,124 166,134 C170,144 156,156 136,148" />
+              <path d="M146,158 C158,158 170,166 168,176 C164,186 150,184 144,168" />
+            </g>
+          </defs>
+          <use href="#eucalyptusBranchTL" transform="translate(-0.8, 1.4)" stroke="rgba(120, 74, 44, 0.16)" stroke-width="2.1" />
+          <use href="#eucalyptusBranchTL" transform="translate(1, 1)" stroke="rgba(255, 250, 240, 0.78)" stroke-width="1.3" />
+          <use href="#eucalyptusBranchTL" stroke="rgba(146, 92, 58, 0.42)" stroke-width="1.45" />
         </svg>
       </div>
 
-      <!-- 頁尾右側寬闊留白區：細線條鋼筆銀杏葉枝枒線稿 -->
+      <!-- 右上漢堡鍵下方：浮雕鋼筆尤加利細枝 -->
+      <div class="paper-botanical paper-botanical-tr">
+        <svg viewBox="0 0 210 210" overflow="visible">
+          <defs>
+            <g id="eucalyptusBranchTR" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M196,14 C162,46 128,82 86,144" />
+              <path d="M164,44 C144,32 126,34 122,46 C118,58 136,68 156,56" />
+              <path d="M146,64 C160,82 158,100 144,104 C132,108 124,90 138,72" />
+              <path d="M124,88 C102,78 86,84 84,96 C82,108 102,114 118,100" />
+              <path d="M106,114 C116,132 108,148 96,148 C84,148 82,130 98,118" />
+            </g>
+          </defs>
+          <use href="#eucalyptusBranchTR" transform="translate(-0.8, 1.4)" stroke="rgba(120, 74, 44, 0.15)" stroke-width="2.0" />
+          <use href="#eucalyptusBranchTR" transform="translate(1, 1)" stroke="rgba(255, 250, 240, 0.76)" stroke-width="1.25" />
+          <use href="#eucalyptusBranchTR" stroke="rgba(146, 92, 58, 0.4)" stroke-width="1.4" />
+        </svg>
+      </div>
+
+      <!-- 左下頁尾左側：浮雕鋼筆銀杏葉小枝 -->
+      <div class="paper-botanical paper-botanical-bl">
+        <svg viewBox="0 0 210 190" overflow="visible">
+          <defs>
+            <g id="ginkgoBranchBL" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14,176 C48,146 84,116 124,80" />
+              <path d="M72,126 C62,104 66,80 84,72 C88,82 96,82 104,74 C116,86 112,108 94,120 Z" />
+              <path d="M72,126 C78,106 82,92 84,84" stroke-width="0.95" />
+              <path d="M72,126 C86,112 94,102 98,94" stroke-width="0.95" />
+              <path d="M98,104 C122,102 146,108 164,120" />
+              <path d="M164,120 C178,108 194,112 198,128 C188,132 186,140 192,148 C178,158 160,152 156,134 Z" />
+            </g>
+          </defs>
+          <use href="#ginkgoBranchBL" transform="translate(-0.8, 1.4)" stroke="rgba(120, 74, 44, 0.15)" stroke-width="2.0" />
+          <use href="#ginkgoBranchBL" transform="translate(1, 1)" stroke="rgba(255, 250, 240, 0.76)" stroke-width="1.25" />
+          <use href="#ginkgoBranchBL" stroke="rgba(146, 92, 58, 0.38)" stroke-width="1.4" />
+        </svg>
+      </div>
+
+      <!-- 右下頁尾右側：浮雕鋼筆銀杏葉枝枒 -->
       <div class="paper-botanical paper-botanical-br">
         <svg viewBox="0 0 240 200" overflow="visible">
-          <g fill="none" stroke="rgba(150, 102, 68, 0.24)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M224,188 C182,158 140,124 96,80" />
-            <path d="M168,146 C158,124 148,108 136,96" />
-            <path d="M136,96 C116,90 100,72 106,52 C116,58 124,54 128,44 C146,48 158,64 152,86 Z" />
-            <path d="M136,96 C126,78 122,64 120,56" stroke-width="0.95" />
-            <path d="M136,96 C138,76 140,62 142,54" stroke-width="0.95" />
-            <path d="M128,112 C104,112 80,108 62,118" />
-            <path d="M62,118 C46,104 28,106 20,122 C30,126 30,134 22,142 C36,154 54,150 64,132 Z" />
-            <path d="M62,118 C46,120 36,122 28,124" stroke-width="0.95" />
-            <path d="M62,118 C48,130 38,136 32,140" stroke-width="0.95" />
-            <path d="M188,162 C196,138 206,118 216,102" />
-            <path d="M216,102 C198,90 194,70 206,58 C212,66 220,66 226,60 C236,72 234,90 222,102 Z" />
-          </g>
+          <defs>
+            <g id="ginkgoBranchBR" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M224,188 C182,158 140,124 96,80" />
+              <path d="M168,146 C158,124 148,108 136,96" />
+              <path d="M136,96 C116,90 100,72 106,52 C116,58 124,54 128,44 C146,48 158,64 152,86 Z" />
+              <path d="M136,96 C126,78 122,64 120,56" stroke-width="0.95" />
+              <path d="M136,96 C138,76 140,62 142,54" stroke-width="0.95" />
+              <path d="M128,112 C104,112 80,108 62,118" />
+              <path d="M62,118 C46,104 28,106 20,122 C30,126 30,134 22,142 C36,154 54,150 64,132 Z" />
+              <path d="M62,118 C46,120 36,122 28,124" stroke-width="0.95" />
+              <path d="M62,118 C48,130 38,136 32,140" stroke-width="0.95" />
+              <path d="M188,162 C196,138 206,118 216,102" />
+              <path d="M216,102 C198,90 194,70 206,58 C212,66 220,66 226,60 C236,72 234,90 222,102 Z" />
+            </g>
+          </defs>
+          <use href="#ginkgoBranchBR" transform="translate(-0.8, 1.4)" stroke="rgba(120, 74, 44, 0.16)" stroke-width="2.1" />
+          <use href="#ginkgoBranchBR" transform="translate(1, 1)" stroke="rgba(255, 250, 240, 0.78)" stroke-width="1.3" />
+          <use href="#ginkgoBranchBR" stroke="rgba(146, 92, 58, 0.42)" stroke-width="1.45" />
         </svg>
       </div>
 
-      <!-- 6 片小巧焦糖杏色和紙／乾燥花瓣碎屑 -->
-      <span class="paper-petal pp-1"><svg viewBox="0 0 18 14"><path d="M2,8 C5,2 13,1 16,6 C14,12 6,13 2,8 Z" fill="rgba(196, 134, 88, 0.34)" /></svg></span>
-      <span class="paper-petal pp-2"><svg viewBox="0 0 16 14"><path d="M3,3 L14,4 L12,12 L2,10 Z" fill="rgba(212, 162, 118, 0.32)" /></svg></span>
-      <span class="paper-petal pp-3"><svg viewBox="0 0 18 14"><path d="M1,7 C6,1 14,2 17,8 C13,13 5,12 1,7 Z" fill="rgba(184, 122, 78, 0.32)" /></svg></span>
-      <span class="paper-petal pp-4"><svg viewBox="0 0 16 14"><path d="M2,5 C7,1 13,3 14,9 C10,13 4,11 2,5 Z" fill="rgba(206, 148, 102, 0.34)" /></svg></span>
-      <span class="paper-petal pp-5"><svg viewBox="0 0 16 14"><path d="M2,4 L13,2 L15,10 L4,12 Z" fill="rgba(192, 136, 94, 0.3)" /></svg></span>
-      <span class="paper-petal pp-6"><svg viewBox="0 0 18 14"><path d="M2,9 C5,3 12,2 16,7 C13,12 6,13 2,9 Z" fill="rgba(214, 160, 114, 0.32)" /></svg></span>
+      <!-- 8 片立體和紙金箔與乾燥花瓣碎屑 -->
+      <span class="paper-petal pp-1"><svg viewBox="0 0 18 14"><path d="M2,8 C5,2 13,1 16,6 C14,12 6,13 2,8 Z" fill="rgba(202, 134, 86, 0.56)" /><path d="M5,6 C8,4 12,4 14,6" fill="none" stroke="rgba(255, 246, 224, 0.72)" stroke-width="1" /></svg></span>
+      <span class="paper-petal pp-2"><svg viewBox="0 0 16 14"><path d="M3,3 L14,4 L12,12 L2,10 Z" fill="rgba(218, 174, 102, 0.58)" /><path d="M4,4 L12,5" fill="none" stroke="rgba(255, 250, 230, 0.8)" stroke-width="1" /></svg></span>
+      <span class="paper-petal pp-3"><svg viewBox="0 0 18 14"><path d="M1,7 C6,1 14,2 17,8 C13,13 5,12 1,7 Z" fill="rgba(196, 126, 114, 0.54)" /><path d="M4,6 C8,4 12,5 15,7" fill="none" stroke="rgba(255, 242, 236, 0.68)" stroke-width="1" /></svg></span>
+      <span class="paper-petal pp-4"><svg viewBox="0 0 16 14"><path d="M2,5 C7,1 13,3 14,9 C10,13 4,11 2,5 Z" fill="rgba(216, 158, 102, 0.56)" /></svg></span>
+      <span class="paper-petal pp-5"><svg viewBox="0 0 16 14"><path d="M2,4 L13,2 L15,10 L4,12 Z" fill="rgba(222, 182, 114, 0.56)" /><path d="M3,5 L12,3.5" fill="none" stroke="rgba(255, 252, 232, 0.82)" stroke-width="1" /></svg></span>
+      <span class="paper-petal pp-6"><svg viewBox="0 0 18 14"><path d="M2,9 C5,3 12,2 16,7 C13,12 6,13 2,9 Z" fill="rgba(204, 136, 120, 0.54)" /></svg></span>
+      <span class="paper-petal pp-7"><svg viewBox="0 0 14 12"><path d="M2,3 L11,2 L12,9 L3,10 Z" fill="rgba(226, 186, 112, 0.62)" /></svg></span>
+      <span class="paper-petal pp-8"><svg viewBox="0 0 16 14"><path d="M2,7 C6,2 12,2 15,7 C11,12 5,12 2,7 Z" fill="rgba(198, 134, 92, 0.54)" /></svg></span>
     </div>
 
-    <!-- 3. 月夜（midnight）：18 顆三段錯落繁星 ＋ 避開漢堡鍵之銀月柔暈 (7s) ＋ 偶發流星 (12s) -->
+    <!-- 3. 月夜（midnight）：立體弦月雙層銀藍光環 ＋ 20 顆三段十字閃星 (3.6s / 4.6s / 5.5s) ＋ 每 10s 流星 -->
     <div class="ambient-scene" data-ambient="midnight">
       <div class="moon-anchor">
-        <div class="moon-halo"></div>
+        <div class="moon-halo-outer"></div>
+        <div class="moon-halo-inner"></div>
         <svg class="moon-crescent-svg" viewBox="0 0 120 120">
           <defs>
-            <linearGradient id="silverMoonGrad" x1="20%" y1="10%" x2="88%" y2="90%">
-              <stop offset="0%" stop-color="#f5f9ff" stop-opacity="0.92" />
-              <stop offset="55%" stop-color="#c6dcfa" stop-opacity="0.82" />
-              <stop offset="100%" stop-color="#89aae0" stop-opacity="0.62" />
+            <linearGradient id="silverMoonGrad" x1="18%" y1="10%" x2="88%" y2="90%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98" />
+              <stop offset="50%" stop-color="#cfe2ff" stop-opacity="0.9" />
+              <stop offset="100%" stop-color="#87aae2" stop-opacity="0.72" />
             </linearGradient>
+            <radialGradient id="moonInnerGlow" cx="38%" cy="42%" r="60%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.65" />
+              <stop offset="100%" stop-color="#9cbcf0" stop-opacity="0" />
+            </radialGradient>
             <mask id="crescentCutMask">
               <rect width="120" height="120" fill="#000000" />
               <circle cx="62" cy="58" r="34" fill="#ffffff" />
@@ -2769,26 +2932,29 @@
           </defs>
           <g mask="url(#crescentCutMask)">
             <circle cx="62" cy="58" r="34" fill="url(#silverMoonGrad)" />
-            <circle cx="44" cy="56" r="6.5" fill="rgba(116,148,204,0.22)" />
-            <circle cx="52" cy="74" r="4.2" fill="rgba(116,148,204,0.2)" />
-            <circle cx="48" cy="40" r="3.4" fill="rgba(116,148,204,0.18)" />
+            <circle cx="62" cy="58" r="34" fill="url(#moonInnerGlow)" />
+            <circle cx="44" cy="56" r="6.5" fill="rgba(104, 138, 198, 0.28)" />
+            <circle cx="52" cy="74" r="4.2" fill="rgba(104, 138, 198, 0.24)" />
+            <circle cx="48" cy="40" r="3.4" fill="rgba(104, 138, 198, 0.22)" />
           </g>
-          <path d="M51,26 A34,34 0 1,0 91,76" fill="none" stroke="rgba(244,249,255,0.52)" stroke-width="1.2" stroke-linecap="round" />
+          <path d="M51,26 A34,34 0 1,0 91,76" fill="none" stroke="rgba(255, 255, 255, 0.72)" stroke-width="1.4" stroke-linecap="round" />
         </svg>
       </div>
 
       <div class="shooting-star">
-        <svg viewBox="0 0 220 26">
+        <svg viewBox="0 0 240 30">
           <defs>
             <linearGradient id="meteorTail" x1="0%" y1="50%" x2="100%" y2="50%">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98" />
-              <stop offset="22%" stop-color="#cfe2ff" stop-opacity="0.72" />
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+              <stop offset="18%" stop-color="#d8e8ff" stop-opacity="0.82" />
+              <stop offset="55%" stop-color="#8fb4f0" stop-opacity="0.32" />
               <stop offset="100%" stop-color="#8fb4f0" stop-opacity="0" />
             </linearGradient>
           </defs>
-          <line x1="12" y1="13" x2="216" y2="13" stroke="url(#meteorTail)" stroke-width="2" stroke-linecap="round" />
-          <circle cx="11" cy="13" r="3.2" fill="#ffffff" />
-          <circle cx="11" cy="13" r="6.5" fill="rgba(216,234,255,0.42)" />
+          <line x1="14" y1="15" x2="234" y2="15" stroke="url(#meteorTail)" stroke-width="2.6" stroke-linecap="round" />
+          <line x1="14" y1="15" x2="168" y2="15" stroke="rgba(255, 255, 255, 0.65)" stroke-width="1.1" stroke-linecap="round" />
+          <circle cx="13" cy="15" r="3.5" fill="#ffffff" />
+          <circle cx="13" cy="15" r="8" fill="rgba(216, 236, 255, 0.45)" />
         </svg>
       </div>
 
@@ -2806,63 +2972,120 @@
       <span class="night-star star-g3 st-12"></span>
       <span class="night-star star-g1 st-13"></span>
       <span class="night-star star-g2 st-14"></span>
-      <span class="night-star star-g3 st-15"></span>
-      <span class="night-sparkle star-g2 st-16"><svg viewBox="0 0 24 24"><path d="M12 1 L14.2 9.8 L23 12 L14.2 14.2 L12 23 L9.8 14.2 L1 12 L9.8 9.8 Z" fill="rgba(232,242,255,0.92)"/></svg></span>
-      <span class="night-sparkle star-g1 st-17"><svg viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z" fill="rgba(214,230,255,0.88)"/></svg></span>
-      <span class="night-sparkle star-g3 st-18"><svg viewBox="0 0 24 24"><path d="M12 1 L14.4 9.6 L23 12 L14.4 14.4 L12 23 L9.6 14.4 L1 12 L9.6 9.6 Z" fill="rgba(226,238,255,0.92)"/></svg></span>
+      <span class="night-sparkle star-g1 st-15"><svg viewBox="0 0 24 24"><path d="M12 1 L14.1 9.9 L23 12 L14.1 14.1 L12 23 L9.9 14.1 L1 12 L9.9 9.9 Z" fill="rgba(238,246,255,0.95)"/><circle cx="12" cy="12" r="2.2" fill="#ffffff"/></svg></span>
+      <span class="night-sparkle star-g2 st-16"><svg viewBox="0 0 24 24"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z" fill="rgba(220,236,255,0.92)"/><circle cx="12" cy="12" r="2" fill="#ffffff"/></svg></span>
+      <span class="night-sparkle star-g3 st-17"><svg viewBox="0 0 24 24"><path d="M12 1 L14.3 9.7 L23 12 L14.3 14.3 L12 23 L9.7 14.3 L1 12 L9.7 9.7 Z" fill="rgba(232,244,255,0.95)"/><circle cx="12" cy="12" r="2.2" fill="#ffffff"/></svg></span>
+      <span class="night-sparkle star-g2 st-18"><svg viewBox="0 0 24 24"><path d="M12 2 L13.8 10.2 L22 12 L13.8 13.8 L12 22 L10.2 13.8 L2 12 L10.2 10.2 Z" fill="rgba(224,238,255,0.9)"/><circle cx="12" cy="12" r="1.8" fill="#ffffff"/></svg></span>
+      <span class="night-sparkle star-g1 st-19"><svg viewBox="0 0 24 24"><path d="M12 1.5 L14 10 L22.5 12 L14 14 L12 22.5 L10 14 L1.5 12 L10 10 Z" fill="rgba(230,242,255,0.92)"/><circle cx="12" cy="12" r="2" fill="#ffffff"/></svg></span>
+      <span class="night-sparkle star-g3 st-20"><svg viewBox="0 0 24 24"><path d="M12 2 L13.9 10.1 L22 12 L13.9 13.9 L12 22 L10.1 13.9 L2 12 L10.1 10.1 Z" fill="rgba(218,234,255,0.9)"/><circle cx="12" cy="12" r="1.8" fill="#ffffff"/></svg></span>
     </div>
 
-    <!-- 4. 京都薄霧綠（matcha）：搖曳竹葉剪影 (6s~8s) ＋ 飄落竹葉 (9s) ＋ 5 顆林間微螢 -->
+    <!-- 4. 京都薄霧綠（matcha）：雙層立體竹葉剪影 (#3d6b4c / #5c8c6b, 4.4s) ＋ 旋轉飄落竹葉 ＋ 林間微螢 -->
     <div class="ambient-scene" data-ambient="matcha">
-      <div class="bamboo-branch bamboo-branch-tr">
+      <!-- 右上遠景淺綠層 (#5c8c6b) -->
+      <div class="bamboo-branch bamboo-branch-tr-back bamboo-layer-back">
         <svg viewBox="0 0 260 320">
-          <g fill="#4a7c59">
-            <path d="M254,4 C216,42 186,88 164,142 C152,172 144,202 140,236" fill="none" stroke="#4a7c59" stroke-width="3.2" stroke-linecap="round" opacity="0.24" />
-            <path d="M214,48 C184,56 154,70 124,90" fill="none" stroke="#4a7c59" stroke-width="2.2" stroke-linecap="round" opacity="0.22" />
-            <path d="M174,118 C196,134 218,158 234,186" fill="none" stroke="#4a7c59" stroke-width="2" stroke-linecap="round" opacity="0.2" />
-            <path d="M212,48 C182,24 144,18 112,24 C146,44 180,54 212,48 Z" opacity="0.24" />
-            <path d="M178,64 C140,56 100,66 68,86 C108,88 148,80 178,64 Z" opacity="0.22" />
-            <path d="M142,84 C118,98 98,124 84,154 C112,134 132,110 142,84 Z" opacity="0.2" />
-            <path d="M174,118 C142,136 116,166 98,200 C132,178 158,150 174,118 Z" opacity="0.25" />
-            <path d="M196,138 C210,170 228,200 248,224 C236,188 220,158 196,138 Z" opacity="0.22" />
-            <path d="M156,168 C134,200 122,238 118,274 C142,240 156,204 156,168 Z" opacity="0.26" />
-            <path d="M144,210 C166,238 192,262 222,280 C198,248 172,224 144,210 Z" opacity="0.19" />
+          <g fill="#5c8c6b">
+            <path d="M248,14 C206,54 176,102 156,158 C144,190 138,220 134,254" fill="none" stroke="#5c8c6b" stroke-width="2.8" stroke-linecap="round" opacity="0.34" />
+            <path d="M204,58 C168,36 130,30 98,38 C134,58 170,66 204,58 Z" opacity="0.32" />
+            <path d="M168,86 C130,82 92,94 62,116 C102,116 140,104 168,86 Z" opacity="0.3" />
+            <path d="M166,136 C132,156 108,188 92,222 C126,198 152,170 166,136 Z" opacity="0.32" />
+            <path d="M188,158 C206,188 226,216 248,238 C234,204 214,176 188,158 Z" opacity="0.28" />
           </g>
         </svg>
       </div>
 
-      <div class="bamboo-branch bamboo-branch-bl">
+      <!-- 右上前景深煎茶綠層 (#3d6b4c ＋ 葉脈高光) -->
+      <div class="bamboo-branch bamboo-branch-tr bamboo-layer-front">
+        <svg viewBox="0 0 260 320">
+          <g fill="#3d6b4c">
+            <path d="M254,4 C216,42 186,88 164,142 C152,172 144,202 140,236" fill="none" stroke="#3d6b4c" stroke-width="3.2" stroke-linecap="round" opacity="0.4" />
+            <path d="M214,48 C184,56 154,70 124,90" fill="none" stroke="#3d6b4c" stroke-width="2.2" stroke-linecap="round" opacity="0.36" />
+            <path d="M174,118 C196,134 218,158 234,186" fill="none" stroke="#3d6b4c" stroke-width="2" stroke-linecap="round" opacity="0.34" />
+            <path d="M212,48 C182,24 144,18 112,24 C146,44 180,54 212,48 Z" opacity="0.38" />
+            <path d="M178,64 C140,56 100,66 68,86 C108,88 148,80 178,64 Z" opacity="0.36" />
+            <path d="M142,84 C118,98 98,124 84,154 C112,134 132,110 142,84 Z" opacity="0.34" />
+            <path d="M174,118 C142,136 116,166 98,200 C132,178 158,150 174,118 Z" opacity="0.4" />
+            <path d="M196,138 C210,170 228,200 248,224 C236,188 220,158 196,138 Z" opacity="0.35" />
+            <path d="M156,168 C134,200 122,238 118,274 C142,240 156,204 156,168 Z" opacity="0.4" />
+            <path d="M144,210 C166,238 192,262 222,280 C198,248 172,224 144,210 Z" opacity="0.32" />
+          </g>
+          <!-- 葉脈微高光 -->
+          <g fill="none" stroke="rgba(236, 249, 240, 0.56)" stroke-width="0.95" stroke-linecap="round">
+            <path d="M206,46 C176,34 146,28 120,26" />
+            <path d="M172,66 C140,68 108,74 78,84" />
+            <path d="M170,122 C146,148 124,172 106,194" />
+            <path d="M154,174 C140,204 130,236 122,266" />
+          </g>
+        </svg>
+      </div>
+
+      <!-- 左上淺煎茶綠枝葉（平板／電腦左翼景深） -->
+      <div class="bamboo-branch bamboo-branch-tl bamboo-layer-back">
+        <svg viewBox="0 0 220 240">
+          <g fill="#5c8c6b">
+            <path d="M8,10 C42,46 68,88 88,136" fill="none" stroke="#5c8c6b" stroke-width="2.6" stroke-linecap="round" opacity="0.34" />
+            <path d="M44,48 C74,30 108,24 138,32 C106,50 74,56 44,48 Z" opacity="0.32" />
+            <path d="M66,78 C98,74 130,84 156,104 C122,106 90,96 66,78 Z" opacity="0.3" />
+            <path d="M78,106 C58,132 48,164 46,194 C66,166 78,136 78,106 Z" opacity="0.32" />
+          </g>
+        </svg>
+      </div>
+
+      <!-- 左下深淺雙層竹葉剪影（頁尾左側） -->
+      <div class="bamboo-branch bamboo-branch-bl bamboo-layer-front">
         <svg viewBox="0 0 240 260">
-          <g fill="#4a7c59">
-            <path d="M6,256 C32,210 62,170 98,134 C118,114 140,98 164,86" fill="none" stroke="#4a7c59" stroke-width="3" stroke-linecap="round" opacity="0.24" />
-            <path d="M46,192 C72,190 102,194 134,206" fill="none" stroke="#4a7c59" stroke-width="2" stroke-linecap="round" opacity="0.21" />
-            <path d="M64,168 C48,132 46,94 56,62 C72,96 76,134 64,168 Z" opacity="0.24" />
-            <path d="M98,134 C96,94 110,56 134,28 C134,68 122,106 98,134 Z" opacity="0.22" />
-            <path d="M126,110 C156,92 190,88 222,96 C192,114 158,120 126,110 Z" opacity="0.25" />
-            <path d="M84,192 C116,174 152,172 186,184 C154,200 118,204 84,192 Z" opacity="0.21" />
-            <path d="M52,202 C82,218 114,234 148,242 C116,246 82,232 52,202 Z" opacity="0.26" />
+          <g fill="#5c8c6b" opacity="0.34">
+            <path d="M26,246 C54,202 86,164 126,130" fill="none" stroke="#5c8c6b" stroke-width="2.4" stroke-linecap="round" />
+            <path d="M84,168 C74,132 76,96 88,64 C100,100 100,136 84,168 Z" />
+            <path d="M116,138 C148,122 182,120 214,130 C182,146 148,150 116,138 Z" />
+          </g>
+          <g fill="#3d6b4c">
+            <path d="M6,256 C32,210 62,170 98,134 C118,114 140,98 164,86" fill="none" stroke="#3d6b4c" stroke-width="3" stroke-linecap="round" opacity="0.4" />
+            <path d="M46,192 C72,190 102,194 134,206" fill="none" stroke="#3d6b4c" stroke-width="2" stroke-linecap="round" opacity="0.34" />
+            <path d="M64,168 C48,132 46,94 56,62 C72,96 76,134 64,168 Z" opacity="0.38" />
+            <path d="M98,134 C96,94 110,56 134,28 C134,68 122,106 98,134 Z" opacity="0.36" />
+            <path d="M126,110 C156,92 190,88 222,96 C192,114 158,120 126,110 Z" opacity="0.4" />
+            <path d="M84,192 C116,174 152,172 186,184 C154,200 118,204 84,192 Z" opacity="0.35" />
+            <path d="M52,202 C82,218 114,234 148,242 C116,246 82,232 52,202 Z" opacity="0.38" />
+          </g>
+          <g fill="none" stroke="rgba(236, 249, 240, 0.54)" stroke-width="0.9" stroke-linecap="round">
+            <path d="M64,162 C58,130 56,98 58,70" />
+            <path d="M100,128 C108,94 118,64 130,36" />
+            <path d="M130,108 C158,100 186,96 214,98" />
           </g>
         </svg>
       </div>
 
+      <!-- 立體翻轉飄落的單片竹葉 -->
       <div class="falling-leaf fleaf-1">
         <svg viewBox="0 0 44 20">
-          <path d="M2,11 C12,2 29,2 42,9 C30,17 13,18 2,11 Z" fill="#4a7c59" />
-          <path d="M4,11 C16,9 28,9 40,9" fill="none" stroke="rgba(238,245,240,0.45)" stroke-width="0.9" />
+          <path d="M2,11 C12,2 29,2 42,9 C30,17 13,18 2,11 Z" fill="#3d6b4c" />
+          <path d="M4,11 C16,9 28,9 40,9" fill="none" stroke="rgba(238,248,242,0.68)" stroke-width="1" />
         </svg>
       </div>
       <div class="falling-leaf fleaf-2">
         <svg viewBox="0 0 44 20">
-          <path d="M2,10 C14,2 30,3 42,10 C29,17 14,18 2,10 Z" fill="#4a7c59" />
-          <path d="M4,10 C16,10 28,10 40,10" fill="none" stroke="rgba(238,245,240,0.42)" stroke-width="0.9" />
+          <path d="M2,10 C14,2 30,3 42,10 C29,17 14,18 2,10 Z" fill="#5c8c6b" />
+          <path d="M4,10 C16,10 28,10 40,10" fill="none" stroke="rgba(238,248,242,0.64)" stroke-width="1" />
+        </svg>
+      </div>
+      <div class="falling-leaf fleaf-3">
+        <svg viewBox="0 0 44 20">
+          <path d="M2,10 C13,2 29,3 42,10 C29,17 14,18 2,10 Z" fill="#3d6b4c" />
+          <path d="M4,10 C16,10 28,10 40,10" fill="none" stroke="rgba(238,248,242,0.62)" stroke-width="1" />
         </svg>
       </div>
 
+      <!-- 8 顆林間微螢光點 -->
       <span class="matcha-firefly ff-1"></span>
       <span class="matcha-firefly ff-2"></span>
       <span class="matcha-firefly ff-3"></span>
       <span class="matcha-firefly ff-4"></span>
       <span class="matcha-firefly ff-5"></span>
+      <span class="matcha-firefly ff-6"></span>
+      <span class="matcha-firefly ff-7"></span>
+      <span class="matcha-firefly ff-8"></span>
     </div>
   </div>
 
@@ -2892,199 +3115,127 @@
       </div>
     </header>
 
-    <!-- 層級 A：主畫面即時專注層 -->
+    <!-- 層級 A：純淨毛玻璃主畫面即時專注層（零卡片內部水印） -->
     <main class="stage">
       <section class="main-card" id="mainCard" aria-label="番茄鐘專注主畫面">
-        <!-- 主卡片內嵌低干擾角飾水印層（z-index: 0，手機／平板直向第一眼即見） -->
-        <div class="card-watermarks" aria-hidden="true">
-          <!-- 晨霧：頂緣水波弧線水印 -->
-          <div class="card-watermark-scene is-active" data-card-watermark="glass">
-            <div class="cw-glass-top">
-              <svg viewBox="0 0 560 80" preserveAspectRatio="none">
-                <path d="M0,34 C95,62 195,8 300,38 C405,68 485,18 560,36" fill="none" stroke="#6d99c4" stroke-width="1.5" />
-                <path d="M0,50 C115,24 220,72 330,44 C430,18 500,58 560,46" fill="none" stroke="#8eb4d9" stroke-width="1.2" />
-                <path d="M0,22 C130,44 250,4 380,26 C460,40 515,16 560,24" fill="none" stroke="#ffffff" stroke-width="1.4" />
-              </svg>
-            </div>
+        <!-- 平板橫向左欄：計時圓環區（手機與電腦自動展開為單欄原序） -->
+        <div class="card-col-left">
+          <!-- 階段切換（專注 / 小憩） -->
+          <div class="phase-pills">
+            <button type="button" id="phaseFocusBtn" class="phase-pill active-focus">專注時光</button>
+            <button type="button" id="phaseBreakBtn" class="phase-pill">小憩片刻</button>
           </div>
 
-          <!-- 手帳紙：右上尤加利葉 ＋ 左下銀杏葉鋼筆線稿水印 -->
-          <div class="card-watermark-scene" data-card-watermark="paper">
-            <div class="cw-paper-tr">
-              <svg viewBox="0 0 130 130" overflow="visible">
-                <g fill="none" stroke="rgba(150, 102, 68, 0.22)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M124,8 C98,30 74,56 46,92" />
-                  <path d="M104,24 C88,16 74,18 72,28 C70,38 86,44 98,34" />
-                  <path d="M90,38 C98,54 94,68 84,68 C74,68 72,54 82,42" />
-                  <path d="M74,56 C58,48 44,52 44,62 C44,72 58,76 70,66" />
-                  <path d="M60,72 C66,86 60,98 50,96 C40,94 42,80 54,74" />
-                </g>
-              </svg>
-            </div>
-            <div class="cw-paper-bl">
-              <svg viewBox="0 0 120 120" overflow="visible">
-                <g fill="none" stroke="rgba(150, 102, 68, 0.22)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M8,112 C28,90 50,70 76,52" />
-                  <path d="M44,76 C34,58 38,38 54,32 C58,42 66,42 72,34 C82,44 80,62 64,72 Z" />
-                  <path d="M44,76 C48,60 52,48 54,40" stroke-width="0.9" />
-                  <path d="M44,76 C56,64 64,54 68,46" stroke-width="0.9" />
-                  <path d="M26,94 C42,92 56,96 68,104" />
-                </g>
-              </svg>
-            </div>
-          </div>
-
-          <!-- 月夜：右上星月線條角飾 ＋ 左上細星 -->
-          <div class="card-watermark-scene" data-card-watermark="midnight">
-            <div class="cw-midnight-tr">
-              <svg viewBox="0 0 100 100">
-                <g fill="none" stroke="#c8dcfb" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M68,20 A22,22 0 1,0 82,56 A17,17 0 1,1 68,20 Z" />
-                  <path d="M36,22 L38,28 L44,30 L38,32 L36,38 L34,32 L28,30 L34,28 Z" fill="rgba(200, 220, 251, 0.45)" stroke="none" />
-                  <path d="M22,48 L23.4,52 L27.4,53.4 L23.4,54.8 L22,58.8 L20.6,54.8 L16.6,53.4 L20.6,52 Z" fill="rgba(200, 220, 251, 0.35)" stroke="none" />
-                  <circle cx="52" cy="18" r="1.4" fill="#c8dcfb" stroke="none" />
-                </g>
-              </svg>
-            </div>
-            <div class="cw-midnight-tl">
-              <svg viewBox="0 0 60 60">
-                <path d="M20,12 L21.8,17.2 L27,19 L21.8,20.8 L20,26 L18.2,20.8 L13,19 L18.2,17.2 Z" fill="rgba(200, 220, 251, 0.52)" />
-                <circle cx="38" cy="28" r="1.4" fill="rgba(200, 220, 251, 0.48)" />
-              </svg>
-            </div>
-          </div>
-
-          <!-- 京都薄霧綠：右上與左下低對比煎茶綠竹葉剪影角徽 -->
-          <div class="card-watermark-scene" data-card-watermark="matcha">
-            <div class="cw-matcha-tr">
-              <svg viewBox="0 0 130 130">
-                <g fill="#4a7c59">
-                  <path d="M126,6 C104,28 86,54 74,84" fill="none" stroke="#4a7c59" stroke-width="2" stroke-linecap="round" />
-                  <path d="M106,24 C86,12 64,10 46,16 C66,28 86,32 106,24 Z" />
-                  <path d="M90,42 C68,38 48,46 32,60 C54,60 74,54 90,42 Z" />
-                  <path d="M82,62 C68,78 58,96 54,114 C70,98 80,80 82,62 Z" />
-                </g>
-              </svg>
-            </div>
-            <div class="cw-matcha-bl">
-              <svg viewBox="0 0 120 120">
-                <g fill="#4a7c59">
-                  <path d="M6,114 C24,92 44,74 68,58" fill="none" stroke="#4a7c59" stroke-width="2" stroke-linecap="round" />
-                  <path d="M28,90 C18,70 18,48 24,32 C34,50 36,72 28,90 Z" />
-                  <path d="M46,74 C64,62 84,60 102,66 C84,78 64,82 46,74 Z" />
-                  <path d="M24,96 C42,104 60,110 80,112 C62,116 42,110 24,96 Z" />
-                </g>
-              </svg>
-            </div>
-          </div>
-        </div>
-
-        <!-- 當前投入的心緒手札 -->
-        <button type="button" class="current-focus-bar" id="currentFocusBar" title="點擊開啟今日心緒手札管理">
-          <span class="current-focus-label">此刻專注</span>
-          <span class="current-focus-text" id="currentFocusText">安放思緒，靜享眼前這一刻</span>
-        </button>
-
-        <!-- 科學情境模式切換 -->
-        <div class="mode-switcher" role="tablist" aria-label="專注情境模式">
-          <button type="button" class="mode-tab active" data-mode="light" role="tab" aria-selected="true">
-            <span class="mode-tab-title">微光初啟</span>
-            <span class="mode-tab-sub">25分 · 5分</span>
-          </button>
-          <button type="button" class="mode-tab" data-mode="deep" role="tab" aria-selected="false">
-            <span class="mode-tab-title">深潛沉思</span>
-            <span class="mode-tab-sub">50分 · 12分</span>
-          </button>
-          <button type="button" class="mode-tab" data-mode="custom" role="tab" aria-selected="false">
-            <span class="mode-tab-title">自訂時長</span>
-            <span class="mode-tab-sub" id="customSubLabel">25分 · 5分</span>
-          </button>
-        </div>
-
-        <!-- 自訂時長輸入面板 -->
-        <div class="custom-panel" id="customPanel">
-          <label class="custom-field">
-            <span>專注</span>
-            <input type="number" id="customFocusInput" min="1" max="180" step="1" inputmode="numeric" value="25" aria-label="自訂專注分鐘數" />
-            <span>分</span>
-          </label>
-          <label class="custom-field">
-            <span>小憩</span>
-            <input type="number" id="customBreakInput" min="1" max="180" step="1" inputmode="numeric" value="5" aria-label="自訂休息分鐘數" />
-            <span>分</span>
-          </label>
-          <button type="button" id="applyCustomBtn" class="custom-apply-btn">套用</button>
-        </div>
-
-        <!-- 階段切換（專注 / 小憩） -->
-        <div class="phase-pills">
-          <button type="button" id="phaseFocusBtn" class="phase-pill active-focus">專注時光</button>
-          <button type="button" id="phaseBreakBtn" class="phase-pill">小憩片刻</button>
-        </div>
-
-        <!-- SVG 圓環與精準倒數顯示 -->
-        <div class="timer-ring-wrap">
-          <svg class="timer-svg" viewBox="0 0 240 240" aria-hidden="true">
-            <circle class="ring-track" cx="120" cy="120" r="106"></circle>
-            <circle id="ringProgress" class="ring-progress" cx="120" cy="120" r="106" stroke-dasharray="666.02" stroke-dashoffset="0"></circle>
-          </svg>
-          <div class="timer-center">
-            <span id="timerBadge" class="timer-badge">微光初啟 · 專注</span>
-            <div id="timerDisplay" class="timer-display">25:00</div>
-            <p id="statusText" class="status-text">靜心準備，隨時啟程</p>
-          </div>
-        </div>
-
-        <!-- 科學休息引導 -->
-        <div class="break-guide-box" id="breakGuideBox" aria-live="polite">
-          <span class="break-guide-icon" aria-hidden="true">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 22c4-4 8-7.5 8-12a8 8 0 1 0-16 0c0 4.5 4 8 8 12z"></path>
-              <circle cx="12" cy="10" r="2.5"></circle>
+          <!-- SVG 圓環與精準倒數顯示 -->
+          <div class="timer-ring-wrap">
+            <svg class="timer-svg" viewBox="0 0 240 240" aria-hidden="true">
+              <circle class="ring-track" cx="120" cy="120" r="106"></circle>
+              <circle id="ringProgress" class="ring-progress" cx="120" cy="120" r="106" stroke-dasharray="666.02" stroke-dashoffset="0"></circle>
             </svg>
-          </span>
-          <span id="breakGuideText"></span>
-        </div>
+            <div class="timer-center">
+              <span id="timerBadge" class="timer-badge">微光初啟 · 專注</span>
+              <div id="timerDisplay" class="timer-display">25:00</div>
+              <p id="statusText" class="status-text">靜心準備，隨時啟程</p>
+            </div>
+          </div>
 
-        <!-- 倒數歸零後：心流延展 / 進入小憩 選擇 -->
-        <div class="flow-choice-box" id="flowChoiceBox">
-          <div class="flow-choice-title">這段專注已圓滿落地，想延續餘韻或歇息片刻？</div>
-          <div class="flow-choice-actions">
-            <button type="button" id="enterBreakBtn" class="ctrl-btn btn-primary is-break-btn">進入小憩</button>
-            <button type="button" id="enterFlowBtn" class="ctrl-btn btn-primary is-flow-btn">開啟心流延展</button>
+          <!-- 科學休息引導 -->
+          <div class="break-guide-box" id="breakGuideBox" aria-live="polite">
+            <span class="break-guide-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22c4-4 8-7.5 8-12a8 8 0 1 0-16 0c0 4.5 4 8 8 12z"></path>
+                <circle cx="12" cy="10" r="2.5"></circle>
+              </svg>
+            </span>
+            <span id="breakGuideText"></span>
           </div>
         </div>
 
-        <!-- 暫停防失聯：小憩回神輕喚 -->
-        <div class="pause-panel" id="pausePanel">
-          <div class="pause-header">
-            <span>已離席暫停</span>
-            <span class="pause-elapsed" id="pauseElapsedDisplay">00:00</span>
-          </div>
-          <div class="pause-reasons" id="pauseReasonsContainer" role="group" aria-label="暫停原因標籤"></div>
-        </div>
+        <!-- 平板橫向右欄：情境控制與思緒寄存區 -->
+        <div class="card-col-right">
+          <!-- 當前投入的心緒手札 -->
+          <button type="button" class="current-focus-bar" id="currentFocusBar" title="點擊開啟今日心緒手札管理">
+            <span class="current-focus-label">此刻專注</span>
+            <span class="current-focus-text" id="currentFocusText">安放思緒，靜享眼前這一刻</span>
+          </button>
 
-        <!-- 主控制按鈕（精簡雙鍵動態切換） -->
-        <div class="controls">
-          <button type="button" id="startBtn" class="ctrl-btn btn-primary">開始專注</button>
-          <button type="button" id="resetBtn" class="ctrl-btn btn-secondary" disabled>重置</button>
-        </div>
+          <!-- 科學情境模式切換 -->
+          <div class="mode-switcher" role="tablist" aria-label="專注情境模式">
+            <button type="button" class="mode-tab active" data-mode="light" role="tab" aria-selected="true">
+              <span class="mode-tab-title">微光初啟</span>
+              <span class="mode-tab-sub">25分 · 5分</span>
+            </button>
+            <button type="button" class="mode-tab" data-mode="deep" role="tab" aria-selected="false">
+              <span class="mode-tab-title">深潛沉思</span>
+              <span class="mode-tab-sub">50分 · 12分</span>
+            </button>
+            <button type="button" class="mode-tab" data-mode="custom" role="tab" aria-selected="false">
+              <span class="mode-tab-title">自訂時長</span>
+              <span class="mode-tab-sub" id="customSubLabel">25分 · 5分</span>
+            </button>
+          </div>
 
-        <!-- 思緒寄存處 -->
-        <div class="thought-box">
-          <div class="thought-header">
-            <span class="thought-title">思緒寄存處</span>
-            <span id="thoughtCharCount" class="thought-char-count" aria-live="polite">0 / 60</span>
+          <!-- 自訂時長輸入面板 -->
+          <div class="custom-panel" id="customPanel">
+            <label class="custom-field">
+              <span>專注</span>
+              <input type="number" id="customFocusInput" min="1" max="180" step="1" inputmode="numeric" value="25" aria-label="自訂專注分鐘數" />
+              <span>分</span>
+            </label>
+            <label class="custom-field">
+              <span>小憩</span>
+              <input type="number" id="customBreakInput" min="1" max="180" step="1" inputmode="numeric" value="5" aria-label="自訂休息分鐘數" />
+              <span>分</span>
+            </label>
+            <button type="button" id="applyCustomBtn" class="custom-apply-btn">套用</button>
           </div>
-          <form class="thought-form" id="thoughtForm">
-            <input type="text" id="thoughtInput" maxlength="60" placeholder="記下忽然飄過的念頭…" autocomplete="off" aria-label="思緒寄存處輸入框" />
-            <button type="submit" class="thought-submit">寄存</button>
-          </form>
-          <div class="thought-toggle-row">
-            <span id="thoughtCountText">目前無寄存思緒</span>
-            <button type="button" id="toggleThoughtListBtn" class="thought-toggle-btn">展開檢視</button>
+
+          <!-- 倒數歸零後：心流延展 / 進入小憩 選擇 -->
+          <div class="flow-choice-box" id="flowChoiceBox">
+            <div class="flow-choice-title">這段專注已圓滿落地，想延續餘韻或歇息片刻？</div>
+            <div class="flow-choice-actions">
+              <button type="button" id="enterBreakBtn" class="ctrl-btn btn-primary is-break-btn">進入小憩</button>
+              <button type="button" id="enterFlowBtn" class="ctrl-btn btn-primary is-flow-btn">開啟心流延展</button>
+            </div>
           </div>
-          <div class="thought-list" id="thoughtList" aria-label="已寄存的思緒清單"></div>
+
+          <!-- 暫停防失聯：小憩回神輕喚 -->
+          <div class="pause-panel" id="pausePanel">
+            <div class="pause-header">
+              <span>已離席暫停</span>
+              <span class="pause-elapsed" id="pauseElapsedDisplay">00:00</span>
+            </div>
+            <div class="pause-reasons" id="pauseReasonsContainer" role="group" aria-label="暫停原因標籤"></div>
+          </div>
+
+          <!-- 主控制按鈕（精簡雙鍵動態切換，內建獨立常駐 .ripple-host 與 .btn-label） -->
+          <div class="controls">
+            <button type="button" id="startBtn" class="ctrl-btn btn-primary">
+              <span class="ripple-host" aria-hidden="true"></span>
+              <span class="btn-label" id="startBtnLabel">開始專注</span>
+            </button>
+            <button type="button" id="resetBtn" class="ctrl-btn btn-secondary" disabled>
+              <span class="ripple-host" aria-hidden="true"></span>
+              <span class="btn-label">重置</span>
+            </button>
+          </div>
+
+          <!-- 思緒寄存處 -->
+          <div class="thought-box">
+            <div class="thought-header">
+              <span class="thought-title">思緒寄存處</span>
+              <span id="thoughtCharCount" class="thought-char-count" aria-live="polite">0 / 60</span>
+            </div>
+            <form class="thought-form" id="thoughtForm">
+              <input type="text" id="thoughtInput" maxlength="60" placeholder="記下忽然飄過的念頭…" autocomplete="off" aria-label="思緒寄存處輸入框" />
+              <button type="submit" class="thought-submit">寄存</button>
+            </form>
+            <div class="thought-toggle-row">
+              <span id="thoughtCountText">目前無寄存思緒</span>
+              <button type="button" id="toggleThoughtListBtn" class="thought-toggle-btn"><span class="btn-label">展開檢視</span></button>
+            </div>
+            <div class="thought-list" id="thoughtList" aria-label="已寄存的思緒清單"></div>
+          </div>
         </div>
       </section>
     </main>
@@ -3106,7 +3257,7 @@
     </div>
   </div>
 
-  <!-- 層級 B：側滑漢堡抽屜層 -->
+  <!-- 層級 B：側滑漢堡抽屜層（背景呈通透毛玻璃霧化質感） -->
   <div id="drawerBackdrop" class="drawer-backdrop" aria-hidden="true"></div>
   <aside id="sideDrawer" class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawerHeading" aria-hidden="true">
     <div class="drawer-header">
@@ -3254,7 +3405,7 @@
         <div class="task-list" id="taskList"></div>
 
         <div style="padding-top: 10px; border-top: 1px solid var(--surface-border); margin-top: 6px;">
-          <button type="button" id="fullResetBtn" class="btn-drawer btn-drawer-danger">重製所有紀錄</button>
+          <button type="button" id="fullResetBtn" class="btn-drawer btn-drawer-danger"><span class="btn-label">重製所有紀錄</span></button>
         </div>
       </section>
     </div>
@@ -3434,6 +3585,20 @@
         return (hash >>> 0).toString(36);
       }
 
+      /* 更新按鈕文字而不破壞內建 .ripple-host 層 */
+      function setButtonLabel(btn, text) {
+        if (!btn) return;
+        let label = btn.querySelector(":scope > .btn-label");
+        if (!label) {
+          label = document.createElement("span");
+          label.className = "btn-label";
+          btn.appendChild(label);
+        }
+        if (label.textContent !== text) {
+          label.textContent = text;
+        }
+      }
+
       /* =========================================================
          3. 應用程式狀態建立與載入
          ========================================================= */
@@ -3547,10 +3712,7 @@
          ========================================================= */
       const els = {
         metaThemeColor: document.getElementById("metaThemeColor"),
-        bgLayerA: document.getElementById("bgLayerA"),
-        bgLayerB: document.getElementById("bgLayerB"),
         ambientScenes: document.querySelectorAll("[data-ambient]"),
-        cardWatermarkScenes: document.querySelectorAll("[data-card-watermark]"),
         dateDisplay: document.getElementById("dateDisplay"),
         themeBtns: document.querySelectorAll("[data-theme-btn]"),
         openDrawerBtn: document.getElementById("openDrawerBtn"),
@@ -3585,6 +3747,7 @@
         pauseElapsedDisplay: document.getElementById("pauseElapsedDisplay"),
         pauseReasonsContainer: document.getElementById("pauseReasonsContainer"),
         startBtn: document.getElementById("startBtn"),
+        startBtnLabel: document.getElementById("startBtnLabel"),
         resetBtn: document.getElementById("resetBtn"),
         thoughtForm: document.getElementById("thoughtForm"),
         thoughtInput: document.getElementById("thoughtInput"),
@@ -3623,7 +3786,7 @@
       };
 
       /* =========================================================
-         5. 按鍵光波「兩段式推演 ＋ 延遲消散」觸感模型 & 長按防系統選字
+         5. 獨立常駐光波層 (.ripple-host) 兩段式光波推演 & 長按防系統選字
          ========================================================= */
       (() => {
         const QUICK_TAP_THRESHOLD_MS = 140;
@@ -3635,6 +3798,17 @@
         const TOUCH_GUARD_SELECTOR = "button, .spring-btn, .mode-tab, .theme-pill, .reason-chip";
         const activeRipples = new Map();
         let activeTouchHoldCount = 0;
+
+        function ensureRippleHost(btn) {
+          let host = btn.querySelector(":scope > .ripple-host");
+          if (!host) {
+            host = document.createElement("span");
+            host.className = "ripple-host";
+            host.setAttribute("aria-hidden", "true");
+            btn.insertBefore(host, btn.firstChild);
+          }
+          return host;
+        }
 
         function removeWaveNode(wave) {
           if (wave && wave.parentNode) {
@@ -3738,7 +3912,7 @@
             finalAnim = wave.animate(
               [
                 { offset: 0, transform: `scale(${live.scale})`, opacity: live.opacity, easing: "cubic-bezier(0.22, 0.61, 0.36, 1)" },
-                { offset: 0.34, transform: "scale(1.02)", opacity: Math.max(live.opacity, 0.36), easing: "ease-out" },
+                { offset: 0.34, transform: "scale(1.02)", opacity: Math.max(live.opacity, 0.38), easing: "ease-out" },
                 { offset: 1, transform: "scale(1.02)", opacity: 0 }
               ],
               {
@@ -3779,13 +3953,14 @@
           const coverRadius = Math.hypot(Math.max(x, rect.width - x), Math.max(y, rect.height - y));
           const diameter = Math.max(coverRadius * 2, 24);
 
+          const host = ensureRippleHost(btn);
           const wave = document.createElement("span");
           wave.className = "btn-glow-wave";
           wave.style.width = `${diameter}px`;
           wave.style.height = `${diameter}px`;
           wave.style.left = `${x - diameter / 2}px`;
           wave.style.top = `${y - diameter / 2}px`;
-          btn.appendChild(wave);
+          host.appendChild(wave);
 
           if (typeof wave.animate !== "function") {
             setTimeout(() => removeWaveNode(wave), QUICK_TAP_TOTAL_MS);
@@ -3873,9 +4048,8 @@
       });
 
       /* =========================================================
-         6. 四款主題雙層背景、卡片水印與系統狀態列同步（450ms 節流鎖）
+         6. 四款主題根畫布無縫切換與系統狀態列同步（450ms 節流鎖）
          ========================================================= */
-      let activeBgSlot = "A";
       let isThemeLocked = false;
       let themeLockTimer = null;
 
@@ -3893,16 +4067,10 @@
         els.ambientScenes.forEach((scene) => {
           scene.classList.toggle("is-active", scene.dataset.ambient === themeName);
         });
-        els.cardWatermarkScenes.forEach((wm) => {
-          wm.classList.toggle("is-active", wm.dataset.cardWatermark === themeName);
-        });
       }
 
       function applyThemeImmediate(themeName) {
         syncThemeChrome(themeName);
-        els.bgLayerA.className = `bg-layer bg-${themeName} is-visible`;
-        els.bgLayerB.className = "bg-layer";
-        activeBgSlot = "A";
         syncAmbientScene(themeName);
         els.themeBtns.forEach((b) => {
           b.classList.toggle("active", b.dataset.themeBtn === themeName);
@@ -3913,15 +4081,6 @@
         if (themeName === state.theme || isThemeLocked) return;
         isThemeLocked = true;
         clearTimeout(themeLockTimer);
-
-        const nextLayer = activeBgSlot === "A" ? els.bgLayerB : els.bgLayerA;
-        const prevLayer = activeBgSlot === "A" ? els.bgLayerA : els.bgLayerB;
-
-        nextLayer.className = `bg-layer bg-${themeName}`;
-        void nextLayer.offsetWidth;
-        nextLayer.classList.add("is-visible");
-        prevLayer.classList.remove("is-visible");
-        activeBgSlot = activeBgSlot === "A" ? "B" : "A";
 
         state.theme = themeName;
         syncThemeChrome(themeName);
@@ -4165,7 +4324,7 @@
       })();
 
       /* =========================================================
-         8. 計時核心（時間戳計算、心流延展、暫停輕喚、標題閃爍、跨午夜）
+         8. 計時核心（時間戳計算、與光波解耦之輕量時間更新、心流延展、暫停輕喚）
          ========================================================= */
       let tickInterval = null;
       let breakGuideInterval = null;
@@ -4175,6 +4334,8 @@
       let titleFlashToggle = false;
       let renderedPausePhase = null;
       let lastPausedElapsedSec = -1;
+      let lastRenderedRunningSec = -1;
+      let lastRenderedFlowSec = -1;
 
       function stopTitleFlash() {
         if (titleFlashInterval) {
@@ -4276,7 +4437,10 @@
           chip.type = "button";
           chip.className = `reason-chip${state.pauseReason === reason ? " active" : ""}`;
           chip.dataset.reason = reason;
-          chip.textContent = reason;
+          const lbl = document.createElement("span");
+          lbl.className = "btn-label";
+          lbl.textContent = reason;
+          chip.appendChild(lbl);
           chip.addEventListener("click", () => {
             if (state.pauseReason === reason) return;
             state.pauseReason = reason;
@@ -4306,36 +4470,68 @@
         }
       }
 
+      /* 倒數進行中專屬輕量刷新：僅更新時間與圓環進度，絕不覆寫 #startBtn 類別、結構或內層元素 */
+      function updateRunningTimerOnly() {
+        if (state.status !== "running") return;
+        const sec = getCurrentDisplaySeconds();
+        if (sec === lastRenderedRunningSec) return;
+        lastRenderedRunningSec = sec;
+
+        const formatted = formatClock(sec);
+        els.timerDisplay.textContent = formatted;
+
+        const total = Math.max(1, state.totalDurationSec);
+        const progress = Math.max(0, Math.min(1, 1 - sec / total));
+        els.ringProgress.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - progress));
+
+        if (!titleFlashInterval) {
+          const isBreak = state.phase === "break";
+          document.title = `${formatted} ${isBreak ? "小憩中" : "專注中"} · 靜謐時光`;
+        }
+      }
+
+      /* 心流延展專屬輕量刷新：僅更新正向累加時間與標題，絕不干擾按鍵光波層 */
+      function updateFlowTimerOnly() {
+        if (state.status !== "flow") return;
+        const sec = getCurrentDisplaySeconds();
+        if (sec === lastRenderedFlowSec) return;
+        lastRenderedFlowSec = sec;
+
+        const formatted = `+${formatClock(sec)}`;
+        els.timerDisplay.textContent = formatted;
+        if (!titleFlashInterval) {
+          document.title = `${formatted} 心流延展 · 靜謐時光`;
+        }
+      }
+
       function renderTimerUI() {
         const modeLabel = MODE_CONFIGS[state.mode].label;
         const sec = getCurrentDisplaySeconds();
+        const isBreak = state.phase === "break";
+        const isFlow = state.status === "flow";
 
-        els.ringProgress.classList.remove("is-break", "is-flow");
-        els.timerBadge.classList.remove("is-break", "is-flow");
-        els.startBtn.classList.remove("is-break-btn", "is-flow-btn");
+        els.ringProgress.classList.toggle("is-break", !isFlow && isBreak);
+        els.ringProgress.classList.toggle("is-flow", isFlow);
+        els.timerBadge.classList.toggle("is-break", !isFlow && isBreak);
+        els.timerBadge.classList.toggle("is-flow", isFlow);
+        els.startBtn.classList.toggle("is-break-btn", !isFlow && isBreak);
+        els.startBtn.classList.toggle("is-flow-btn", isFlow);
 
-        if (state.status === "flow") {
+        if (isFlow) {
+          lastRenderedFlowSec = sec;
+          lastRenderedRunningSec = -1;
           els.timerBadge.textContent = "心流延展 · 餘韻累加";
-          els.timerBadge.classList.add("is-flow");
-          els.ringProgress.classList.add("is-flow");
           els.ringProgress.style.strokeDashoffset = "0";
           const formatted = `+${formatClock(sec)}`;
           els.timerDisplay.textContent = formatted;
           els.statusText.textContent = "思緒清澈流動，從容延續";
           if (!titleFlashInterval) document.title = `${formatted} 心流延展 · 靜謐時光`;
-          els.startBtn.textContent = "結束心流 · 進入小憩";
-          els.startBtn.classList.add("is-flow-btn");
+          setButtonLabel(els.startBtn, "結束心流 · 進入小憩");
           els.startBtn.disabled = false;
           els.resetBtn.disabled = false;
         } else {
-          const isBreak = state.phase === "break";
+          lastRenderedFlowSec = -1;
           els.timerBadge.textContent = `${modeLabel} · ${isBreak ? "小憩" : "專注"}`;
-          if (isBreak) {
-            els.timerBadge.classList.add("is-break");
-            els.ringProgress.classList.add("is-break");
-            els.startBtn.classList.add("is-break-btn");
-          }
-
           const formatted = formatClock(sec);
           els.timerDisplay.textContent = formatted;
 
@@ -4344,12 +4540,14 @@
           els.ringProgress.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - progress));
 
           if (state.status === "running") {
+            lastRenderedRunningSec = sec;
             els.statusText.textContent = isBreak ? "放慢呼吸，輕輕舒展身心" : "此刻安靜前行，不必急躁";
             if (!titleFlashInterval) document.title = `${formatted} ${isBreak ? "小憩中" : "專注中"} · 靜謐時光`;
-            els.startBtn.textContent = "暫停";
+            setButtonLabel(els.startBtn, "暫停");
             els.startBtn.disabled = false;
             els.resetBtn.disabled = false;
           } else if (state.status === "paused") {
+            lastRenderedRunningSec = -1;
             const pausedSec = state.pauseStartTimestamp
               ? Math.max(0, Math.floor((Date.now() - state.pauseStartTimestamp) / 1000))
               : 0;
@@ -4367,19 +4565,21 @@
                 document.title = `${formatted} 已暫停 · 靜謐時光`;
               }
             }
-            els.startBtn.textContent = "繼續計時";
+            setButtonLabel(els.startBtn, "繼續計時");
             els.startBtn.disabled = false;
             els.resetBtn.disabled = false;
           } else if (state.status === "awaitingChoice") {
+            lastRenderedRunningSec = -1;
             els.statusText.textContent = "本輪專注已圓滿落地";
             if (!titleFlashInterval) document.title = "專注完成 · 靜謐時光";
-            els.startBtn.textContent = "重新開始";
+            setButtonLabel(els.startBtn, "重新開始");
             els.startBtn.disabled = false;
             els.resetBtn.disabled = false;
           } else {
+            lastRenderedRunningSec = -1;
             els.statusText.textContent = isBreak ? "放慢呼吸，迎接小憩" : "靜心準備，隨時啟程";
             if (!titleFlashInterval) document.title = `${formatted} · 靜謐時光`;
-            els.startBtn.textContent = isBreak ? "開始小憩" : "開始專注";
+            setButtonLabel(els.startBtn, isBreak ? "開始小憩" : "開始專注");
             els.startBtn.disabled = false;
             els.resetBtn.disabled = true;
           }
@@ -4400,8 +4600,8 @@
           stopBreakGuideRotation();
         }
 
-        els.phaseFocusBtn.className = `phase-pill${state.phase === "focus" ? " active-focus" : ""}`;
-        els.phaseBreakBtn.className = `phase-pill${state.phase === "break" ? " active-break" : ""}`;
+        els.phaseFocusBtn.classList.toggle("active-focus", state.phase === "focus");
+        els.phaseBreakBtn.classList.toggle("active-break", state.phase === "break");
         els.modeTabs.forEach((tab) => {
           const active = tab.dataset.mode === state.mode;
           tab.classList.toggle("active", active);
@@ -4452,9 +4652,9 @@
             return;
           }
           state.remainingSec = Math.ceil(diffMs / 1000);
-          renderTimerUI();
+          updateRunningTimerOnly();
         } else if (state.status === "flow" && state.flowStartTimestamp) {
-          renderTimerUI();
+          updateFlowTimerOnly();
         } else if (state.status === "paused" && state.pauseStartTimestamp) {
           const pausedSec = Math.floor((Date.now() - state.pauseStartTimestamp) / 1000);
           if (pausedSec >= 180 && !state.pauseNudgeTriggered) {
@@ -4718,6 +4918,10 @@
         stopTitleFlash();
         if (state.status === "paused") {
           updatePausedElapsedOnly();
+        } else if (state.status === "running") {
+          updateRunningTimerOnly();
+        } else if (state.status === "flow") {
+          updateFlowTimerOnly();
         } else {
           renderTimerUI();
         }
@@ -4781,8 +4985,8 @@
       function renderThoughts() {
         const count = state.thoughts.length;
         els.thoughtCountText.textContent = count > 0 ? `已寄存 ${count} 則思緒，休息時再從容處理` : "目前無寄存思緒";
-        els.toggleThoughtListBtn.style.display = count > 0 ? "inline-block" : "none";
-        els.toggleThoughtListBtn.textContent = thoughtsOpen ? "收起清單" : "展開檢視";
+        els.toggleThoughtListBtn.style.display = count > 0 ? "inline-flex" : "none";
+        setButtonLabel(els.toggleThoughtListBtn, thoughtsOpen ? "收起清單" : "展開檢視");
         els.thoughtList.classList.toggle("is-open", thoughtsOpen && count > 0);
         els.thoughtList.textContent = "";
 
@@ -5590,7 +5794,7 @@
           clearTimeout(resetConfirmTimer);
           resetConfirmTimer = null;
         }
-        els.fullResetBtn.textContent = "重製所有紀錄";
+        setButtonLabel(els.fullResetBtn, "重製所有紀錄");
         els.fullResetBtn.classList.remove("is-confirming");
       }
 
@@ -5609,6 +5813,8 @@
         thoughtsOpen = false;
         renderedPausePhase = null;
         lastPausedElapsedSec = -1;
+        lastRenderedRunningSec = -1;
+        lastRenderedFlowSec = -1;
         els.thoughtInput.value = "";
         updateThoughtCharCounter();
         saveState();
@@ -5619,7 +5825,7 @@
       els.fullResetBtn.addEventListener("click", () => {
         if (!resetConfirmPending) {
           resetConfirmPending = true;
-          els.fullResetBtn.textContent = "再次點擊確認清空所有紀錄";
+          setButtonLabel(els.fullResetBtn, "再次點擊確認清空所有紀錄");
           els.fullResetBtn.classList.add("is-confirming");
           resetConfirmTimer = setTimeout(revertResetBtn, 3000);
         } else {
