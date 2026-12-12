@@ -60,6 +60,8 @@
       --card-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.72) 0%, rgba(242, 247, 253, 0.64) 100%);
       --card-bg-color: rgba(255, 255, 255, 0.68);
       --card-bg-fallback: rgba(248, 251, 255, 0.94);
+      --mobile-card-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.95) 0%, rgba(246, 250, 255, 0.93) 100%);
+      --mobile-card-bg-color: rgba(255, 255, 255, 0.93);
       --card-border: rgba(255, 255, 255, 0.84);
       --card-shadow: 0 20px 50px rgba(42, 68, 102, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.92);
 
@@ -89,6 +91,8 @@
         linear-gradient(145deg, #e8eff7 0%, #f5f8fc 50%, #e4ebf5 100%);
       --page-bg-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%;
       --page-bg-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
+      --mobile-card-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.95) 0%, rgba(246, 250, 255, 0.93) 100%);
+      --mobile-card-bg-color: rgba(255, 255, 255, 0.93);
     }
 
     /* 主題二：手帳紙 (Japanese Planner) — 焦糖暖棕（專注）／奶茶杏仁暖（小憩） */
@@ -137,6 +141,8 @@
       --card-bg: linear-gradient(155deg, rgba(255, 252, 246, 0.86) 0%, rgba(248, 240, 228, 0.78) 100%);
       --card-bg-color: rgba(255, 251, 244, 0.82);
       --card-bg-fallback: #fbf6ee;
+      --mobile-card-bg: linear-gradient(155deg, rgba(253, 249, 242, 0.95) 0%, rgba(249, 243, 232, 0.93) 100%);
+      --mobile-card-bg-color: rgba(253, 249, 242, 0.93);
       --card-border: rgba(188, 168, 145, 0.44);
       --card-shadow: 0 16px 40px rgba(96, 75, 54, 0.1), inset 0 1px 0 rgba(255, 253, 248, 0.86);
 
@@ -201,6 +207,8 @@
       --card-bg: linear-gradient(155deg, rgba(26, 37, 64, 0.78) 0%, rgba(15, 23, 42, 0.72) 100%);
       --card-bg-color: rgba(21, 30, 52, 0.76);
       --card-bg-fallback: rgba(19, 28, 48, 0.96);
+      --mobile-card-bg: linear-gradient(155deg, rgba(24, 36, 64, 0.95) 0%, rgba(20, 31, 56, 0.93) 100%);
+      --mobile-card-bg-color: rgba(20, 31, 56, 0.93);
       --card-border: rgba(162, 188, 236, 0.2);
       --card-shadow: 0 22px 56px rgba(2, 6, 18, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.1);
 
@@ -266,6 +274,8 @@
       --card-bg: linear-gradient(155deg, rgba(249, 253, 250, 0.84) 0%, rgba(235, 245, 238, 0.74) 100%);
       --card-bg-color: rgba(244, 250, 246, 0.8);
       --card-bg-fallback: rgba(244, 249, 245, 0.96);
+      --mobile-card-bg: linear-gradient(155deg, rgba(247, 252, 248, 0.95) 0%, rgba(244, 250, 246, 0.93) 100%);
+      --mobile-card-bg-color: rgba(244, 250, 246, 0.93);
       --card-border: rgba(139, 168, 149, 0.36);
       --card-shadow: 0 18px 44px rgba(44, 70, 54, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.84);
 
@@ -318,9 +328,12 @@
       touch-action: manipulation;
     }
 
-    body.drawer-open {
-      overflow: hidden;
-      overscroll-behavior: contain;
+    /* 僅小螢幕（< 768px 無佔位捲動軸）鎖定底層捲動，桌面端保留捲動軸徹底杜絕水平跳動 */
+    @media (max-width: 767px) {
+      body.drawer-open {
+        overflow: hidden;
+        overscroll-behavior: contain;
+      }
     }
 
     /* 獨立 GPU 合成漸層底層（上下 120px 出血，完全避免 background-attachment: fixed 降級與回彈露白） */
@@ -672,7 +685,7 @@
     }
 
     /* ---------------------------------------------------------
-       主題三：月夜（midnight）— 立體弦月雙層光環 ＋ 十字閃星 (3.6s / 4.6s / 5.5s) ＋ 三道錯落十字星芒流星 (11.5s)
+       主題三：月夜（midnight）— 立體弦月雙層光環 ＋ 十字閃星 (3.6s / 4.6s / 5.5s) ＋ 三道錯落十字星芒流星 (2.4s～3.2s 減速軌跡)
        --------------------------------------------------------- */
     .moon-anchor {
       position: absolute;
@@ -727,14 +740,13 @@
       50%      { transform: translate3d(-3px, 4px, 0) rotate(2.5deg); opacity: 1; }
     }
 
-    /* 三道有先後順序的「十字星芒流星」（11.5s 週期錯落依序劃過，飛行斜率 35°～42°） */
+    /* 三道先後錯落的「十字星芒流星」（14s 週期依序劃過，單次飛行 2.4s～3.2s，平順減速曲線） */
     .shooting-star {
       position: absolute;
       pointer-events: none;
       opacity: 0;
       will-change: transform, opacity;
-      filter: drop-shadow(0 0 8px rgba(214, 234, 255, 0.72));
-      animation: meteorStarburstGlide 11.5s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+      filter: drop-shadow(0 0 6px rgba(186, 220, 255, 0.9)) drop-shadow(0 0 12px rgba(132, 182, 255, 0.46));
     }
 
     .shooting-star svg {
@@ -744,54 +756,91 @@
       overflow: visible;
     }
 
-    /* 第 1 道（主流星）：1.5s 率先從右上可視天際劃過（37°） */
+    /* 第 1 道（主流星）：1.0s 率先劃過右上可視天際，飛行時間 3.2s（14s × 22.85%） */
     .shooting-star-1 {
       --meteor-angle: -37deg;
       --meteor-dist: -108vmax;
       --meteor-peak: 1;
       top: 7%;
-      right: -250px;
-      width: clamp(168px, 28vw, 256px);
-      height: 36px;
-      animation-delay: 1.5s;
+      right: -275px;
+      width: clamp(190px, 30vw, 286px);
+      height: 40px;
+      animation: meteorGlideLong 14s cubic-bezier(0.22, 0.85, 0.45, 1) 1.0s infinite;
     }
 
-    /* 第 2 道（次流星）：5.0s 從另一條平行偏下軌跡跟進劃過（41°） */
+    /* 第 2 道（次流星）：5.5s 平行偏下軌跡跟進劃過，飛行時間 2.75s（14s × 19.65%） */
     .shooting-star-2 {
       --meteor-angle: -41deg;
       --meteor-dist: -102vmax;
-      --meteor-peak: 0.92;
+      --meteor-peak: 0.94;
       top: 25%;
-      right: -230px;
-      width: clamp(146px, 23vw, 218px);
-      height: 32px;
-      animation-delay: 5.0s;
+      right: -255px;
+      width: clamp(168px, 26vw, 252px);
+      height: 36px;
+      animation: meteorGlideMid 14s cubic-bezier(0.22, 0.85, 0.45, 1) 5.5s infinite;
     }
 
-    /* 第 3 道（遠景流星）：8.8s 於底部 蔡 · 077 兩側可視夜空輕掠而過（35°） */
+    /* 第 3 道（遠景流星）：9.8s 於底部 蔡 · 077 兩側可視夜空輕掠而過，飛行時間 2.4s（14s × 17.15%） */
     .shooting-star-3 {
       --meteor-angle: -35deg;
       --meteor-dist: -88vmax;
-      --meteor-peak: 0.84;
+      --meteor-peak: 0.88;
       bottom: 18%;
-      right: -190px;
-      width: clamp(132px, 20vw, 192px);
-      height: 28px;
-      animation-delay: 8.8s;
+      right: -215px;
+      width: clamp(152px, 23vw, 224px);
+      height: 32px;
+      animation: meteorGlideShort 14s cubic-bezier(0.22, 0.85, 0.45, 1) 9.8s infinite;
     }
 
-    @keyframes meteorStarburstGlide {
+    @keyframes meteorGlideLong {
       0% {
         transform: rotate(var(--meteor-angle)) translate3d(0, 0, 0);
         opacity: 0;
+        animation-timing-function: cubic-bezier(0.22, 0.85, 0.45, 1);
       }
-      2.2% {
+      2.4% {
         opacity: var(--meteor-peak, 1);
       }
-      10.5% {
-        opacity: calc(var(--meteor-peak, 1) * 0.82);
+      16.8% {
+        opacity: calc(var(--meteor-peak, 1) * 0.86);
       }
-      15.5%, 100% {
+      22.85%, 100% {
+        transform: rotate(var(--meteor-angle)) translate3d(var(--meteor-dist), 0, 0);
+        opacity: 0;
+      }
+    }
+
+    @keyframes meteorGlideMid {
+      0% {
+        transform: rotate(var(--meteor-angle)) translate3d(0, 0, 0);
+        opacity: 0;
+        animation-timing-function: cubic-bezier(0.22, 0.85, 0.45, 1);
+      }
+      2.2% {
+        opacity: var(--meteor-peak, 0.94);
+      }
+      14.5% {
+        opacity: calc(var(--meteor-peak, 0.94) * 0.86);
+      }
+      19.65%, 100% {
+        transform: rotate(var(--meteor-angle)) translate3d(var(--meteor-dist), 0, 0);
+        opacity: 0;
+      }
+    }
+
+    @keyframes meteorGlideShort {
+      0% {
+        transform: rotate(var(--meteor-angle)) translate3d(0, 0, 0);
+        opacity: 0;
+        animation-timing-function: cubic-bezier(0.22, 0.85, 0.45, 1);
+      }
+      2.0% {
+        opacity: var(--meteor-peak, 0.88);
+      }
+      12.6% {
+        opacity: calc(var(--meteor-peak, 0.88) * 0.85);
+      }
+      17.15%, 100% {
         transform: rotate(var(--meteor-angle)) translate3d(var(--meteor-dist), 0, 0);
         opacity: 0;
       }
@@ -1786,7 +1835,7 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
     }
 
-    /* 思緒寄存處（零擠壓 60 字計數與微震防呆） */
+    /* 思緒寄存處（零擠壓 60 字計數、微震防呆、快速切換主題零色階殘留） */
     .thought-box {
       width: 100%;
       display: flex;
@@ -1836,27 +1885,34 @@
       gap: 8px;
       width: 100%;
       min-width: 0;
+      isolation: isolate;
     }
 
-    .thought-form input {
+    .thought-form input,
+    .thought-input {
       flex: 1;
       padding: 10px 13px;
       min-height: 44px;
+      transition: transform 0.2s ease;
+      transform: translateZ(0);
+      isolation: isolate;
     }
 
-    .thought-form input.is-limit-shake {
+    .thought-form input.is-limit-shake,
+    .thought-input.is-limit-shake {
       border-color: var(--limit-coral);
       animation: thoughtShake 0.24s ease;
     }
 
     @keyframes thoughtShake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-3px); }
-      50% { transform: translateX(3px); }
-      75% { transform: translateX(-2px); }
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      25% { transform: translate3d(-3px, 0, 0); }
+      50% { transform: translate3d(3px, 0, 0); }
+      75% { transform: translate3d(-2px, 0, 0); }
     }
 
-    .thought-submit {
+    .thought-submit,
+    #addThoughtBtn {
       padding: 0 14px;
       min-height: 44px;
       border-radius: 12px;
@@ -1866,6 +1922,9 @@
       font-weight: 700;
       white-space: nowrap;
       flex-shrink: 0;
+      transition: transform 0.34s var(--ease-spring);
+      transform: translateZ(0);
+      isolation: isolate;
     }
 
     .thought-toggle-row {
@@ -1960,7 +2019,7 @@
     }
 
     /* =========================================================
-7. 層級 B：側滑漢堡抽屜層（通透毛玻璃霧化背景遮罩）
+7. 層級 B：側滑漢堡抽屜層（通透毛玻璃霧化背景遮罩 ＋ 零畫面水平晃動）
        ========================================================= */
     .drawer-backdrop {
       position: fixed;
@@ -2000,6 +2059,7 @@
       display: flex;
       flex-direction: column;
       min-width: 0;
+      overscroll-behavior: contain;
     }
 
     .drawer-panel.is-open {
@@ -2380,6 +2440,19 @@
       box-shadow: 0 5px 14px -4px var(--accent-soft), inset 0 1px 0 rgba(255, 255, 255, 0.32);
     }
 
+    .sound-status-text {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.25;
+      min-height: 1.25em;
+      margin-top: -4px;
+      margin-bottom: -4px;
+      padding: 0 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .volume-row {
       display: flex;
       align-items: center;
@@ -2493,7 +2566,8 @@
       }
 
       .btn-drawer-soft:hover:not(:disabled),
-      .thought-submit:hover:not(:disabled) {
+      .thought-submit:hover:not(:disabled),
+      #addThoughtBtn:hover:not(:disabled) {
         background: var(--accent-grad);
         color: var(--accent-text);
       }
@@ -2507,8 +2581,8 @@
     /* =========================================================
 8. 三端專屬響應式版面設計（手機小 / 平板中雙欄寬景 / 電腦全螢幕）
        ========================================================= */
-    /* 僅在手機（< 768px）與觸控裝置（pointer: coarse）微調模糊減壓，電腦版維持原有高模糊質感 */
-    @media (pointer: coarse), (max-width: 767px) {
+    /* 觸控平板微調模糊減壓，電腦版維持原有高模糊質感 */
+    @media (pointer: coarse) and (min-width: 768px) {
       :root,
       [data-theme="glass"],
       [data-theme="paper"],
@@ -2682,12 +2756,17 @@
     }
 
     /* =========================================================
-       手機版（< 768px）：天際留白帶 ＋ 地景寬闊區 ＋ 四款主題 Edge-Peek 專屬構圖與對比強化
+       手機版（< 768px）：無模糊極速合成 ＋ 首屏一屏收束 ＋ 四款主題 Edge-Peek 專屬構圖
        ========================================================= */
     @media (max-width: 767px) {
+      .ambient-stage,
+      .glass-wave-wrap {
+        will-change: auto;
+      }
+
       .app-shell {
         padding:
-          calc(10px + env(safe-area-inset-top, 0px))
+          calc(8px + env(safe-area-inset-top, 0px))
           calc(12px + env(safe-area-inset-right, 0px))
           0
           calc(12px + env(safe-area-inset-left, 0px));
@@ -2695,12 +2774,12 @@
       }
 
       .top-bar {
-        gap: 8px;
+        gap: 6px;
       }
 
       .date-badge {
-        font-size: 0.82rem;
-        padding: 7px 11px;
+        font-size: 0.8rem;
+        padding: 6px 11px;
       }
 
       .top-actions {
@@ -2709,24 +2788,99 @@
       }
 
       .theme-pill {
-        padding: 6px 9px;
+        padding: 5px 9px;
         font-size: 0.78rem;
       }
 
-      /* 頂部 18px 天際留白帶與底部開放地景呼吸間距 */
-      .stage {
-        padding-top: 18px;
-        padding-bottom: 18px;
+      .hamburger-btn {
+        width: 40px;
+        height: 40px;
       }
 
+      /* 首屏一屏收束：緊湊留白讓主卡片與 蔡 · 077 完整落於首屏 */
+      .stage {
+        padding-top: 10px;
+        padding-bottom: 8px;
+      }
+
+      /* 卸除手機端即時毛玻璃重繪負擔，改以高質感半透明微漸層霧面底色 */
       .main-card {
-        padding: 20px 16px 18px;
+        padding: 14px 14px 13px;
         border-radius: 24px;
-        gap: 14px;
+        gap: 10px;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background-color: var(--mobile-card-bg-color);
+        background-image: var(--mobile-card-bg);
+      }
+
+      .custom-panel,
+      .pause-panel,
+      .flow-choice-box,
+      .thought-box,
+      .drawer-section,
+      .confirm-dialog {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+
+      .current-focus-bar {
+        padding: 6px 12px;
+        font-size: 0.84rem;
+      }
+
+      .mode-tab {
+        padding: 7px 4px;
+      }
+
+      .phase-pill {
+        padding: 5px 12px;
+        font-size: 0.8rem;
+      }
+
+      .timer-ring-wrap {
+        width: min(232px, 60vw);
+        height: min(232px, 60vw);
+        margin: 0;
+      }
+
+      .timer-display {
+        font-size: clamp(2.45rem, 10vw, 3.25rem);
+      }
+
+      .status-text {
+        margin-top: 5px;
+      }
+
+      .ctrl-btn {
+        padding: 11px 14px;
+        min-height: 44px;
+        font-size: 0.92rem;
+      }
+
+      .thought-box {
+        padding-top: 8px;
+        gap: 6px;
+      }
+
+      .thought-form input,
+      .thought-input {
+        padding: 8px 12px;
+        min-height: 42px;
+      }
+
+      .thought-submit,
+      #addThoughtBtn {
+        min-height: 42px;
       }
 
       .app-footer {
-        padding: 16px 0 calc(22px + env(safe-area-inset-bottom, 0px));
+        padding: 6px 0 calc(12px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .identity-tag {
+        padding: 5px 14px;
+        font-size: 0.84rem;
       }
 
       /* --- 手機專屬 1：晨霧（glass）可視區強化 --- */
@@ -2802,7 +2956,6 @@
         );
       }
 
-      /* 左上錨定於日期列下方天際帶、右上避開漢堡鍵、左右貼齊 -4px 跨邊界探出 */
       .paper-botanical-tl {
         top: 52px;
         left: -4px;
@@ -2817,7 +2970,6 @@
         height: 162px;
       }
 
-      /* 底部地景寬闊區：左右飽滿展開於頁尾 蔡 · 077 兩側 */
       .paper-botanical-bl {
         bottom: 6px;
         left: -4px;
@@ -2832,7 +2984,6 @@
         height: 168px;
       }
 
-      /* 提高手機端鋼筆筆觸粗細與明暗對比度 */
       [data-ambient="paper"] .paper-botanical svg use:nth-of-type(1) {
         stroke: rgba(102, 58, 30, 0.28);
         stroke-width: 2.7;
@@ -2863,11 +3014,11 @@
 
       /* --- 手機專屬 3：月夜（midnight）右上漢堡鍵正下方弦月 ＋ Edge-Peek 十字閃星 ＋ 三道錯落十字星芒流星 --- */
       .moon-anchor {
-        top: 96px;
+        top: 90px;
         right: 14px;
         left: auto;
-        width: 86px;
-        height: 86px;
+        width: 82px;
+        height: 82px;
       }
 
       .moon-halo-outer {
@@ -2884,32 +3035,32 @@
         filter: drop-shadow(0 0 18px rgba(206, 230, 255, 0.78));
       }
 
-      /* 手機端三道十字流星軌道：避開中央主卡片後方，於頂部天際帶與底部留白區清晰掠過 */
+      /* 手機端三道十字流星軌道：於頂部天際帶與底部留白區從容劃過 */
       .shooting-star-1 {
         --meteor-angle: -37deg;
         --meteor-dist: -145vw;
         top: 6%;
-        right: -165px;
-        width: 168px;
-        height: 32px;
+        right: -185px;
+        width: 186px;
+        height: 36px;
       }
 
       .shooting-star-2 {
         --meteor-angle: -40deg;
         --meteor-dist: -140vw;
         top: 14%;
-        right: -155px;
-        width: 148px;
-        height: 28px;
+        right: -170px;
+        width: 168px;
+        height: 32px;
       }
 
       .shooting-star-3 {
         --meteor-angle: -35deg;
         --meteor-dist: -136vw;
-        bottom: 12%;
-        right: -140px;
-        width: 138px;
-        height: 26px;
+        bottom: 10%;
+        right: -155px;
+        width: 152px;
+        height: 30px;
       }
 
       .night-star {
@@ -2920,7 +3071,6 @@
         filter: drop-shadow(0 0 9px rgba(226, 240, 255, 0.94));
       }
 
-      /* 頂部天際帶、左右窄縫 Edge-Peek 與底部地景區星辰佈局 */
       .st-1  { width: 5.5px; height: 5.5px; top: 8%;    left: 34%; }
       .st-2  { width: 4.5px; height: 4.5px; top: 12%;   right: 26%; }
       .st-3  { width: 5px;   height: 5px;   top: 10%;   right: 16%; }
@@ -2950,7 +3100,6 @@
         filter: drop-shadow(0 6px 12px rgba(28, 62, 40, 0.3)) contrast(1.16) saturate(1.14);
       }
 
-      /* 左上錨定於日期列下方天際帶並貼齊左緣 */
       .bamboo-branch-tl {
         top: 50px;
         left: -4px;
@@ -2959,7 +3108,6 @@
         opacity: 0.96;
       }
 
-      /* 右上避開漢堡鍵，於右側邊緣探出卡片外緣 */
       .bamboo-branch-tr {
         top: 106px;
         right: -4px;
@@ -2974,7 +3122,6 @@
         height: 218px;
       }
 
-      /* 底部地景寬闊區：大幅展開於頁尾左側 */
       .bamboo-branch-bl {
         bottom: 4px;
         left: -4px;
@@ -3014,7 +3161,7 @@
     @media (max-width: 479px) {
       .app-shell {
         padding:
-          calc(8px + env(safe-area-inset-top, 0px))
+          calc(6px + env(safe-area-inset-top, 0px))
           calc(10px + env(safe-area-inset-right, 0px))
           0
           calc(10px + env(safe-area-inset-left, 0px));
@@ -3022,19 +3169,19 @@
       }
 
       .stage {
-        padding-top: 16px;
-        padding-bottom: 16px;
+        padding-top: 8px;
+        padding-bottom: 6px;
       }
 
       .main-card {
-        padding: 18px 14px 16px;
+        padding: 13px 12px 12px;
         border-radius: 22px;
-        gap: 12px;
+        gap: 9px;
       }
 
       .timer-ring-wrap {
-        width: min(236px, 68vw);
-        height: min(236px, 68vw);
+        width: min(232px, 60vw);
+        height: min(232px, 60vw);
       }
 
       .flow-choice-actions {
@@ -3287,91 +3434,100 @@
         </svg>
       </div>
 
-      <!-- 第 1 道（主流星）：1.5s 率先劃過右上可視天際 -->
+      <!-- 第 1 道（主流星）：14px 十字星芒光核 ＋ 2.5px 亮銀藍核心 ＋ 6px 柔和外發光光尾 -->
       <div class="shooting-star shooting-star-1">
-        <svg viewBox="0 0 260 36">
+        <svg viewBox="0 0 280 40">
           <defs>
-            <linearGradient id="meteorTail1" x1="0%" y1="50%" x2="100%" y2="50%">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98" />
-              <stop offset="16%" stop-color="#dcebff" stop-opacity="0.78" />
-              <stop offset="52%" stop-color="#93b8f4" stop-opacity="0.32" />
-              <stop offset="100%" stop-color="#93b8f4" stop-opacity="0" />
+            <linearGradient id="meteorAura1" x1="0%" y1="50%" x2="100%" y2="50%">
+              <stop offset="0%" stop-color="#e4f1ff" stop-opacity="0.88" />
+              <stop offset="22%" stop-color="#a8ceff" stop-opacity="0.58" />
+              <stop offset="62%" stop-color="#7aa9f5" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="#7aa9f5" stop-opacity="0" />
             </linearGradient>
             <linearGradient id="meteorCore1" x1="0%" y1="50%" x2="100%" y2="50%">
               <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
-              <stop offset="35%" stop-color="#eef5ff" stop-opacity="0.65" />
-              <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+              <stop offset="28%" stop-color="#dcecff" stop-opacity="0.92" />
+              <stop offset="72%" stop-color="#9dc3fb" stop-opacity="0.34" />
+              <stop offset="100%" stop-color="#9dc3fb" stop-opacity="0" />
             </linearGradient>
             <radialGradient id="meteorHalo1" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.88" />
-              <stop offset="45%" stop-color="#c4ddff" stop-opacity="0.38" />
-              <stop offset="100%" stop-color="#8fb4f0" stop-opacity="0" />
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98" />
+              <stop offset="42%" stop-color="#cfe4ff" stop-opacity="0.62" />
+              <stop offset="100%" stop-color="#8bb4f5" stop-opacity="0" />
             </radialGradient>
           </defs>
-          <polygon points="18,15.2 256,18 18,20.8" fill="url(#meteorTail1)" />
-          <polygon points="18,16.9 182,18 18,19.1" fill="url(#meteorCore1)" />
-          <circle cx="18" cy="18" r="10.5" fill="url(#meteorHalo1)" />
-          <path d="M18,3.5 L19.4,16.6 L32.5,18 L19.4,19.4 L18,32.5 L16.6,19.4 L3.5,18 L16.6,16.6 Z" fill="#ffffff" />
-          <path d="M18,10.5 L18.8,17.2 L25.5,18 L18.8,18.8 L18,25.5 L17.2,18.8 L10.5,18 L17.2,17.2 Z" fill="#dbeafe" opacity="0.85" />
-          <circle cx="18" cy="18" r="2.6" fill="#ffffff" />
+          <!-- 6px 柔和外發光光暈尾跡 -->
+          <polygon points="20,17 276,20 20,23" fill="url(#meteorAura1)" />
+          <!-- 2.5px 亮銀藍核心光尾 -->
+          <polygon points="20,18.75 232,20 20,21.25" fill="url(#meteorCore1)" />
+          <!-- 14px 十字星芒光核 -->
+          <circle cx="20" cy="20" r="13" fill="url(#meteorHalo1)" />
+          <path d="M20,2 L21.8,18.2 L38,20 L21.8,21.8 L20,38 L18.2,21.8 L2,20 L18.2,18.2 Z" fill="#ffffff" />
+          <path d="M20,10 L21.1,18.9 L30,20 L21.1,21.1 L20,30 L18.9,21.1 L10,20 L18.9,18.9 Z" fill="#dbeafe" opacity="0.92" />
+          <circle cx="20" cy="20" r="7" fill="url(#meteorHalo1)" />
+          <circle cx="20" cy="20" r="3.2" fill="#ffffff" />
         </svg>
       </div>
 
-      <!-- 第 2 道（次流星）：5.0s 平行偏下軌跡跟進劃過 -->
+      <!-- 第 2 道（次流星）：5.5s 平行偏下軌跡跟進劃過 -->
       <div class="shooting-star shooting-star-2">
-        <svg viewBox="0 0 260 36">
+        <svg viewBox="0 0 280 40">
           <defs>
-            <linearGradient id="meteorTail2" x1="0%" y1="50%" x2="100%" y2="50%">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.94" />
-              <stop offset="18%" stop-color="#d4e6ff" stop-opacity="0.72" />
-              <stop offset="56%" stop-color="#8bb1ef" stop-opacity="0.28" />
-              <stop offset="100%" stop-color="#8bb1ef" stop-opacity="0" />
+            <linearGradient id="meteorAura2" x1="0%" y1="50%" x2="100%" y2="50%">
+              <stop offset="0%" stop-color="#e0eeff" stop-opacity="0.84" />
+              <stop offset="24%" stop-color="#9ec6fc" stop-opacity="0.54" />
+              <stop offset="64%" stop-color="#76a5f0" stop-opacity="0.2" />
+              <stop offset="100%" stop-color="#76a5f0" stop-opacity="0" />
             </linearGradient>
             <linearGradient id="meteorCore2" x1="0%" y1="50%" x2="100%" y2="50%">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96" />
-              <stop offset="38%" stop-color="#e8f2ff" stop-opacity="0.58" />
-              <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98" />
+              <stop offset="30%" stop-color="#d8e9ff" stop-opacity="0.88" />
+              <stop offset="74%" stop-color="#94bcf6" stop-opacity="0.3" />
+              <stop offset="100%" stop-color="#94bcf6" stop-opacity="0" />
             </linearGradient>
             <radialGradient id="meteorHalo2" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.82" />
-              <stop offset="48%" stop-color="#bed9ff" stop-opacity="0.34" />
-              <stop offset="100%" stop-color="#8fb4f0" stop-opacity="0" />
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96" />
+              <stop offset="44%" stop-color="#c6dfff" stop-opacity="0.56" />
+              <stop offset="100%" stop-color="#8bb4f5" stop-opacity="0" />
             </radialGradient>
           </defs>
-          <polygon points="18,15.5 254,18 18,20.5" fill="url(#meteorTail2)" />
-          <polygon points="18,17 174,18 18,19" fill="url(#meteorCore2)" />
-          <circle cx="18" cy="18" r="9.5" fill="url(#meteorHalo2)" />
-          <path d="M18,4.5 L19.3,16.7 L31.5,18 L19.3,19.3 L18,31.5 L16.7,19.3 L4.5,18 L16.7,16.7 Z" fill="#ffffff" />
-          <circle cx="18" cy="18" r="2.3" fill="#ffffff" />
+          <polygon points="20,17 272,20 20,23" fill="url(#meteorAura2)" />
+          <polygon points="20,18.75 224,20 20,21.25" fill="url(#meteorCore2)" />
+          <circle cx="20" cy="20" r="12.5" fill="url(#meteorHalo2)" />
+          <path d="M20,3 L21.7,18.3 L37,20 L21.7,21.7 L20,37 L18.3,21.7 L3,20 L18.3,18.3 Z" fill="#ffffff" />
+          <circle cx="20" cy="20" r="7" fill="url(#meteorHalo2)" />
+          <circle cx="20" cy="20" r="3" fill="#ffffff" />
         </svg>
       </div>
 
-      <!-- 第 3 道（遠景流星）：8.8s 於底部 蔡 · 077 兩側可視夜空輕掠而過 -->
+      <!-- 第 3 道（遠景流星）：9.8s 於底部 蔡 · 077 兩側可視夜空輕掠而過 -->
       <div class="shooting-star shooting-star-3">
-        <svg viewBox="0 0 260 36">
+        <svg viewBox="0 0 280 40">
           <defs>
-            <linearGradient id="meteorTail3" x1="0%" y1="50%" x2="100%" y2="50%">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9" />
-              <stop offset="20%" stop-color="#cfe2ff" stop-opacity="0.66" />
-              <stop offset="58%" stop-color="#84aae8" stop-opacity="0.24" />
-              <stop offset="100%" stop-color="#84aae8" stop-opacity="0" />
+            <linearGradient id="meteorAura3" x1="0%" y1="50%" x2="100%" y2="50%">
+              <stop offset="0%" stop-color="#dcebff" stop-opacity="0.82" />
+              <stop offset="25%" stop-color="#96c0f8" stop-opacity="0.5" />
+              <stop offset="65%" stop-color="#72a0ec" stop-opacity="0.18" />
+              <stop offset="100%" stop-color="#72a0ec" stop-opacity="0" />
             </linearGradient>
             <linearGradient id="meteorCore3" x1="0%" y1="50%" x2="100%" y2="50%">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92" />
-              <stop offset="40%" stop-color="#e2efff" stop-opacity="0.52" />
-              <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96" />
+              <stop offset="32%" stop-color="#d2e5ff" stop-opacity="0.84" />
+              <stop offset="76%" stop-color="#8fb6f2" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="#8fb6f2" stop-opacity="0" />
             </linearGradient>
             <radialGradient id="meteorHalo3" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.78" />
-              <stop offset="50%" stop-color="#b8d4ff" stop-opacity="0.3" />
-              <stop offset="100%" stop-color="#8fb4f0" stop-opacity="0" />
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.94" />
+              <stop offset="46%" stop-color="#bed9ff" stop-opacity="0.52" />
+              <stop offset="100%" stop-color="#8bb4f5" stop-opacity="0" />
             </radialGradient>
           </defs>
-          <polygon points="18,15.8 250,18 18,20.2" fill="url(#meteorTail3)" />
-          <polygon points="18,17.1 166,18 18,18.9" fill="url(#meteorCore3)" />
-          <circle cx="18" cy="18" r="8.8" fill="url(#meteorHalo3)" />
-          <path d="M18,5.5 L19.2,16.8 L30.5,18 L19.2,19.2 L18,30.5 L16.8,19.2 L5.5,18 L16.8,16.8 Z" fill="#ffffff" />
-          <circle cx="18" cy="18" r="2.1" fill="#ffffff" />
+          <polygon points="20,17 268,20 20,23" fill="url(#meteorAura3)" />
+          <polygon points="20,18.75 216,20 20,21.25" fill="url(#meteorCore3)" />
+          <circle cx="20" cy="20" r="12" fill="url(#meteorHalo3)" />
+          <path d="M20,4 L21.6,18.4 L36,20 L21.6,21.6 L20,36 L18.4,21.6 L4,20 L18.4,18.4 Z" fill="#ffffff" />
+          <circle cx="20" cy="20" r="7" fill="url(#meteorHalo3)" />
+          <circle cx="20" cy="20" r="2.8" fill="#ffffff" />
         </svg>
       </div>
 
@@ -3644,8 +3800,8 @@
               <span id="thoughtCharCount" class="thought-char-count" aria-live="polite">0 / 60</span>
             </div>
             <form class="thought-form" id="thoughtForm">
-              <input type="text" id="thoughtInput" maxlength="60" placeholder="記下忽然飄過的念頭…" autocomplete="off" aria-label="思緒寄存處輸入框" />
-              <button type="submit" class="thought-submit">寄存</button>
+              <input type="text" id="thoughtInput" class="thought-input" maxlength="60" placeholder="記下忽然飄過的念頭…" autocomplete="off" aria-label="思緒寄存處輸入框" />
+              <button type="submit" id="addThoughtBtn" class="thought-submit">寄存</button>
             </form>
             <div class="thought-toggle-row">
               <span id="thoughtCountText">目前無寄存思緒</span>
@@ -3796,6 +3952,7 @@
             <span>檐下細雨</span>
           </button>
         </div>
+        <div class="sound-status-text" id="soundStatusText" aria-live="polite"></div>
         <div class="volume-row">
           <span>音量</span>
           <input type="range" id="volumeSlider" min="0" max="100" value="45" aria-label="環境聲景音量" />
@@ -4193,6 +4350,7 @@
         ledgerSummaryBadge: document.getElementById("ledgerSummaryBadge"),
         ledgerTree: document.getElementById("ledgerTree"),
         soundBtns: document.querySelectorAll("[data-sound]"),
+        soundStatusText: document.getElementById("soundStatusText"),
         volumeSlider: document.getElementById("volumeSlider"),
         volumeValue: document.getElementById("volumeValue"),
         testChimeBtn: document.getElementById("testChimeBtn"),
@@ -4585,13 +4743,27 @@
       });
 
       /* =========================================================
-7. Web Audio API 純淨聲學合成引擎（暖爐穩定餘燼＋木質劈啪 ／ 細雨悶柔雨幕＋純淨屋簷水滴 ＋ iOS Safari 解鎖）
+7. 雙軌環境聲景引擎（AudioEngine：真實 MP3 無縫硬體循環 ＋ 4000ms 逾時保護 ＋ 顆粒化白噪音離線自動備援）
          ========================================================= */
       const AudioEngine = (() => {
+        const TRACK_URLS = {
+          hearth: "./hearth.mp3",
+          rain: "./rain.mp3"
+        };
+        const LOAD_TIMEOUT_MS = 4000;
+
         let ctx = null;
         let currentNodes = null;
-        let soundGenId = 0;
-        let cachedBuffers = null;
+        let playToken = 0;
+        let activeFetchController = null;
+        let cachedNoiseBuffers = null;
+        const bufferCache = new Map();
+
+        function setStatusText(msg) {
+          if (els.soundStatusText) {
+            els.soundStatusText.textContent = msg || "";
+          }
+        }
 
         function ensureContext() {
           if (!ctx) {
@@ -4636,12 +4808,12 @@
         }
 
         function getNoiseBuffers(audioCtx) {
-          if (cachedBuffers && cachedBuffers.sampleRate === audioCtx.sampleRate) {
-            return cachedBuffers;
+          if (cachedNoiseBuffers && cachedNoiseBuffers.sampleRate === audioCtx.sampleRate) {
+            return cachedNoiseBuffers;
           }
           const sampleRate = audioCtx.sampleRate;
 
-          /* 4 秒布朗噪音緩衝（暖爐穩定厚實餘燼暖底） */
+          /* 4 秒布朗噪音緩衝（暖爐 95Hz 餘燼低頻暖底） */
           const brownLen = sampleRate * 4;
           const brown = audioCtx.createBuffer(1, brownLen, sampleRate);
           const bData = brown.getChannelData(0);
@@ -4652,7 +4824,7 @@
             bData[i] = lastOut * 3.1;
           }
 
-          /* 4 秒粉紅噪音緩衝（檐下遠景低頻悶柔雨幕） */
+          /* 4 秒粉紅噪音緩衝（雨聲 650Hz 低通柔雨幕 ＋ 隨機濾波雨滴顆粒） */
           const pinkLen = sampleRate * 4;
           const pink = audioCtx.createBuffer(1, pinkLen, sampleRate);
           const pData = pink.getChannelData(0);
@@ -4665,11 +4837,11 @@
             b3 = 0.86650 * b3 + white * 0.3104856;
             b4 = 0.55000 * b4 + white * 0.5329522;
             b5 = -0.7616 * b5 - white * 0.0168980;
-            pData[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.045;
+            pData[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.055;
             b6 = white * 0.115926;
           }
 
-          /* 1.5 秒白噪音緩衝（專供暖爐溫潤木質劈啪瞬態使用） */
+          /* 1.5 秒白噪音緩衝（暖爐 3200Hz～7500Hz 高頻瞬態火星劈啪） */
           const whiteLen = Math.floor(sampleRate * 1.5);
           const whiteBuf = audioCtx.createBuffer(1, whiteLen, sampleRate);
           const wData = whiteBuf.getChannelData(0);
@@ -4677,8 +4849,8 @@
             wData[i] = Math.random() * 2 - 1;
           }
 
-          cachedBuffers = { sampleRate, brown, pink, white: whiteBuf };
-          return cachedBuffers;
+          cachedNoiseBuffers = { sampleRate, brown, pink, white: whiteBuf };
+          return cachedNoiseBuffers;
         }
 
         function createPanner(audioCtx, panValue) {
@@ -4697,11 +4869,18 @@
         function registerTimer(session, fn, delayMs) {
           const id = setTimeout(() => {
             session.timers.delete(id);
-            if (session.genId !== soundGenId || !currentNodes || currentNodes.genId !== session.genId) return;
+            if (session.token !== playToken || !currentNodes || currentNodes.token !== session.token) return;
             fn();
           }, delayMs);
           session.timers.add(id);
           return id;
+        }
+
+        function cancelInFlightFetch() {
+          if (activeFetchController) {
+            try { activeFetchController.abort(); } catch (e) {}
+            activeFetchController = null;
+          }
         }
 
         function stopCurrent(fadeSec) {
@@ -4712,7 +4891,7 @@
           const dying = currentNodes;
           currentNodes = null;
 
-          /* 立即清除所有動態聲景定時器，確保切換或停止時零殘留噪音與洩漏 */
+          /* 完整清理所有顆粒定時器與音源節點 */
           dying.timers.forEach((id) => clearTimeout(id));
           dying.timers.clear();
 
@@ -4737,14 +4916,105 @@
           }, Math.ceil(fade * 1000) + 45);
         }
 
-        /* 暖爐低語：溫潤木質劈啪聲（450Hz~1200Hz 木質中低頻帶通、3ms 柔和起音、立體聲 -0.6~+0.6） */
-        function triggerWoodCrackle(audioCtx, buffers, masterGain) {
+        function decodeAudioDataCompat(audioCtx, arrayBuffer) {
+          return new Promise((resolve, reject) => {
+            try {
+              const maybePromise = audioCtx.decodeAudioData(
+                arrayBuffer,
+                (decoded) => resolve(decoded),
+                (err) => reject(err || new Error("decodeAudioData failed"))
+              );
+              if (maybePromise && typeof maybePromise.then === "function") {
+                maybePromise.then(resolve, reject);
+              }
+            } catch (err) {
+              reject(err);
+            }
+          });
+        }
+
+        async function loadTrackBuffer(audioCtx, mode) {
+          if (bufferCache.has(mode)) {
+            return bufferCache.get(mode);
+          }
+          const url = TRACK_URLS[mode];
+          if (!url) throw new Error("Unknown track");
+
+          cancelInFlightFetch();
+          const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+          activeFetchController = controller;
+
+          let timeoutId = null;
+          const timeoutPromise = new Promise((_, reject) => {
+            timeoutId = setTimeout(() => {
+              if (controller) {
+                try { controller.abort(); } catch (e) {}
+              }
+              reject(new Error("Audio load timeout"));
+            }, LOAD_TIMEOUT_MS);
+          });
+
+          try {
+            const fetchPromise = (async () => {
+              const res = await fetch(url, controller ? { signal: controller.signal } : undefined);
+              if (!res.ok) throw new Error(`HTTP ${res.status}`);
+              const arrBuf = await res.arrayBuffer();
+              if (!arrBuf || arrBuf.byteLength === 0) throw new Error("Empty audio buffer");
+              return await decodeAudioDataCompat(audioCtx, arrBuf);
+            })();
+
+            const decoded = await Promise.race([fetchPromise, timeoutPromise]);
+            bufferCache.set(mode, decoded);
+            return decoded;
+          } finally {
+            if (timeoutId) clearTimeout(timeoutId);
+            if (activeFetchController === controller) {
+              activeFetchController = null;
+            }
+          }
+        }
+
+        /* 軌一：真實 MP3 AudioBufferSourceNode 零接縫硬體循環播放 */
+        function startRealAudioLoop(audioCtx, mode, audioBuffer, volPercent, myToken) {
+          if (myToken !== playToken) return;
+          stopCurrent(0.18);
+
+          const masterGain = audioCtx.createGain();
+          const gainScale = 0.88;
+          const targetVol = volPercent <= 0 ? 0.0001 : Math.max(0.0001, (volPercent / 100) * gainScale);
           const now = audioCtx.currentTime;
-          const dur = randRange(0.015, 0.034);
-          const centerFreq = randRange(450, 1200);
-          const qVal = randRange(1.8, 3.6);
-          const peakAmp = Math.pow(Math.random(), 1.35) * 0.62 + 0.16;
-          const pan = randRange(-0.6, 0.6);
+
+          masterGain.gain.setValueAtTime(0.0001, now);
+          masterGain.gain.linearRampToValueAtTime(targetVol, now + 0.25);
+          masterGain.connect(audioCtx.destination);
+
+          const source = audioCtx.createBufferSource();
+          source.buffer = audioBuffer;
+          source.loop = true;
+          source.connect(masterGain);
+          source.start(now);
+
+          currentNodes = {
+            token: myToken,
+            mode,
+            isSynth: false,
+            gainScale,
+            masterGain,
+            sources: [source],
+            nodes: [],
+            timers: new Set()
+          };
+          setStatusText("真實環境音循環播放中");
+        }
+
+        /* 備援顆粒 1：暖爐高頻瞬態火星劈啪（3200Hz～7500Hz 瞬態帶通，嚴禁正弦波與連續嘶嘶聲） */
+        function triggerSparkCrackle(audioCtx, buffers, masterGain) {
+          const now = audioCtx.currentTime;
+          const dur = randRange(0.004, 0.016);
+          const centerFreq = randRange(3200, 7500);
+          const qVal = randRange(1.6, 3.8);
+          const peakAmp = Math.pow(Math.random(), 1.5) * 0.42 + 0.09;
+          const pan = randRange(-0.65, 0.65);
 
           const src = audioCtx.createBufferSource();
           src.buffer = buffers.white;
@@ -4755,9 +5025,49 @@
           bp.frequency.setValueAtTime(centerFreq, now);
           bp.Q.setValueAtTime(qVal, now);
 
+          const env = audioCtx.createGain();
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.linearRampToValueAtTime(peakAmp, now + 0.0015);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+          const panner = createPanner(audioCtx, pan);
+
+          src.connect(bp);
+          bp.connect(env);
+          env.connect(panner);
+          panner.connect(masterGain);
+
+          src.onended = () => {
+            try { src.disconnect(); } catch (e) {}
+            try { bp.disconnect(); } catch (e) {}
+            try { env.disconnect(); } catch (e) {}
+            try { panner.disconnect(); } catch (e) {}
+          };
+
+          src.start(now, offset, dur + 0.005);
+        }
+
+        /* 備援顆粒 2：雨聲隨機濾波粉紅噪音顆粒（嚴禁正弦波音高滑音與高頻嘶嘶白噪音） */
+        function triggerRainPinkGrain(audioCtx, buffers, masterGain) {
+          const now = audioCtx.currentTime;
+          const dur = randRange(0.014, 0.036);
+          const centerFreq = randRange(820, 2150);
+          const qVal = randRange(1.3, 2.8);
+          const peakAmp = randRange(0.08, 0.24);
+          const pan = randRange(-0.75, 0.75);
+
+          const src = audioCtx.createBufferSource();
+          src.buffer = buffers.pink;
+          const offset = randRange(0, Math.max(0.05, buffers.pink.duration - dur - 0.02));
+
+          const bp = audioCtx.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.setValueAtTime(centerFreq, now);
+          bp.Q.setValueAtTime(qVal, now);
+
           const lp = audioCtx.createBiquadFilter();
           lp.type = "lowpass";
-          lp.frequency.setValueAtTime(1600, now);
+          lp.frequency.setValueAtTime(2600, now);
           lp.Q.setValueAtTime(0.6, now);
 
           const env = audioCtx.createGain();
@@ -4784,61 +5094,15 @@
           src.start(now, offset, dur + 0.006);
         }
 
-        /* 檐下細雨：純淨屋簷水滴正弦波（5ms 無爆音起音 ＋ 音高上滑包絡 ＋ 自然指數衰減，立體聲 -0.75~+0.75） */
-        function triggerPureRainDrop(audioCtx, masterGain, isEaveDrop) {
-          const now = audioCtx.currentTime;
-          const startFreq = isEaveDrop ? randRange(680, 780) : randRange(1100, 1260);
-          const endFreq = isEaveDrop ? randRange(1060, 1200) : randRange(1580, 1780);
-          const glideDur = isEaveDrop ? randRange(0.032, 0.048) : randRange(0.022, 0.036);
-          const tailDur = isEaveDrop ? randRange(0.088, 0.138) : randRange(0.055, 0.095);
-          const peakAmp = isEaveDrop ? randRange(0.085, 0.165) : randRange(0.042, 0.105);
-          const pan = randRange(-0.75, 0.75);
-
-          const osc = audioCtx.createOscillator();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(startFreq, now);
-          osc.frequency.exponentialRampToValueAtTime(endFreq, now + glideDur);
-
-          const env = audioCtx.createGain();
-          env.gain.setValueAtTime(0.0001, now);
-          env.gain.linearRampToValueAtTime(peakAmp, now + 0.005);
-          env.gain.exponentialRampToValueAtTime(0.0001, now + tailDur);
-
-          const panner = createPanner(audioCtx, pan);
-
-          osc.connect(env);
-          env.connect(panner);
-          panner.connect(masterGain);
-
-          osc.onended = () => {
-            try { osc.disconnect(); } catch (e) {}
-            try { env.disconnect(); } catch (e) {}
-            try { panner.disconnect(); } catch (e) {}
-          };
-
-          osc.start(now);
-          osc.stop(now + tailDur + 0.012);
-        }
-
-        function setSoundscape(mode, volPercent) {
-          soundGenId += 1;
-          const myGen = soundGenId;
-
-          if (mode === "silent") {
-            stopCurrent(0.2);
-            return;
-          }
-
-          const audioCtx = ensureContext();
-          if (!audioCtx) return;
-
-          stopCurrent(0.2);
-          if (myGen !== soundGenId) return;
+        /* 軌二：離線／缺檔自動備援（純噪音顆粒化白噪音合成器） */
+        function startGranularFallback(audioCtx, mode, volPercent, myToken) {
+          if (myToken !== playToken) return;
+          stopCurrent(0.18);
 
           const buffers = getNoiseBuffers(audioCtx);
           const masterGain = audioCtx.createGain();
-          const scale = mode === "hearth" ? 0.56 : 0.54;
-          const targetVol = volPercent <= 0 ? 0.0001 : Math.max(0.0001, (volPercent / 100) * scale);
+          const gainScale = mode === "hearth" ? 0.58 : 0.56;
+          const targetVol = volPercent <= 0 ? 0.0001 : Math.max(0.0001, (volPercent / 100) * gainScale);
           const now = audioCtx.currentTime;
 
           masterGain.gain.setValueAtTime(0.0001, now);
@@ -4846,8 +5110,10 @@
           masterGain.connect(audioCtx.destination);
 
           const session = {
-            genId: myGen,
+            token: myToken,
             mode,
+            isSynth: true,
+            gainScale,
             masterGain,
             sources: [],
             nodes: [],
@@ -4856,24 +5122,24 @@
           currentNodes = session;
 
           if (mode === "hearth") {
-            /* 層 1：恆定溫暖餘燼底層（穩定 140Hz 低通 ＋ 100Hz 溫暖低頻共鳴，零 LFO 掃頻與呼呼風聲） */
+            /* 暖爐備援：95Hz 餘燼低頻穩態暖底 ＋ 3200Hz～7500Hz 高頻瞬態火星劈啪 */
             const emberSrc = audioCtx.createBufferSource();
             emberSrc.buffer = buffers.brown;
             emberSrc.loop = true;
 
             const emberLp = audioCtx.createBiquadFilter();
             emberLp.type = "lowpass";
-            emberLp.frequency.setValueAtTime(140, now);
-            emberLp.Q.setValueAtTime(0.7, now);
+            emberLp.frequency.setValueAtTime(95, now);
+            emberLp.Q.setValueAtTime(0.75, now);
 
             const emberWarm = audioCtx.createBiquadFilter();
             emberWarm.type = "peaking";
-            emberWarm.frequency.setValueAtTime(100, now);
+            emberWarm.frequency.setValueAtTime(80, now);
             emberWarm.Q.setValueAtTime(0.9, now);
-            emberWarm.gain.setValueAtTime(4.2, now);
+            emberWarm.gain.setValueAtTime(3.6, now);
 
             const emberGain = audioCtx.createGain();
-            emberGain.gain.setValueAtTime(0.46, now);
+            emberGain.gain.setValueAtTime(0.54, now);
 
             emberSrc.connect(emberLp);
             emberLp.connect(emberWarm);
@@ -4883,80 +5149,107 @@
             session.sources.push(emberSrc);
             session.nodes.push(emberLp, emberWarm, emberGain);
 
-            /* 層 2：溫潤木質劈啪聲（平均每秒 1~3 次、大小錯落、450Hz~1200Hz 帶通、-0.6~+0.6 聲場） */
-            const scheduleCrackle = () => {
-              triggerWoodCrackle(audioCtx, buffers, masterGain);
-              if (Math.random() < 0.22) {
+            const scheduleSpark = () => {
+              triggerSparkCrackle(audioCtx, buffers, masterGain);
+              if (Math.random() < 0.28) {
                 registerTimer(session, () => {
-                  triggerWoodCrackle(audioCtx, buffers, masterGain);
-                }, randRange(42, 95));
+                  triggerSparkCrackle(audioCtx, buffers, masterGain);
+                }, randRange(28, 86));
               }
-              registerTimer(session, scheduleCrackle, randRange(330, 960));
+              registerTimer(session, scheduleSpark, randRange(240, 860));
             };
-            registerTimer(session, scheduleCrackle, randRange(140, 360));
+            registerTimer(session, scheduleSpark, randRange(110, 300));
           } else if (mode === "rain") {
-            /* 層 1：遠處悶柔雨幕背景（低音量粉紅噪音，雙級低通嚴格壓制於 600Hz 以下，徹底切斷 1kHz~3kHz 雜訊） */
-            const washSrc = audioCtx.createBufferSource();
-            washSrc.buffer = buffers.pink;
-            washSrc.loop = true;
+            /* 雨聲備援：650Hz 低通柔雨幕 ＋ 隨機濾波粉紅噪音顆粒 */
+            const curtainSrc = audioCtx.createBufferSource();
+            curtainSrc.buffer = buffers.pink;
+            curtainSrc.loop = true;
 
-            const washHp = audioCtx.createBiquadFilter();
-            washHp.type = "highpass";
-            washHp.frequency.setValueAtTime(90, now);
-            washHp.Q.setValueAtTime(0.5, now);
+            const curtainHp = audioCtx.createBiquadFilter();
+            curtainHp.type = "highpass";
+            curtainHp.frequency.setValueAtTime(85, now);
+            curtainHp.Q.setValueAtTime(0.5, now);
 
-            const washLp1 = audioCtx.createBiquadFilter();
-            washLp1.type = "lowpass";
-            washLp1.frequency.setValueAtTime(540, now);
-            washLp1.Q.setValueAtTime(0.55, now);
+            const curtainLp = audioCtx.createBiquadFilter();
+            curtainLp.type = "lowpass";
+            curtainLp.frequency.setValueAtTime(650, now);
+            curtainLp.Q.setValueAtTime(0.6, now);
 
-            const washLp2 = audioCtx.createBiquadFilter();
-            washLp2.type = "lowpass";
-            washLp2.frequency.setValueAtTime(580, now);
-            washLp2.Q.setValueAtTime(0.55, now);
+            const curtainGain = audioCtx.createGain();
+            curtainGain.gain.setValueAtTime(0.32, now);
 
-            const washGain = audioCtx.createGain();
-            washGain.gain.setValueAtTime(0.16, now);
+            curtainSrc.connect(curtainHp);
+            curtainHp.connect(curtainLp);
+            curtainLp.connect(curtainGain);
+            curtainGain.connect(masterGain);
+            curtainSrc.start(now);
+            session.sources.push(curtainSrc);
+            session.nodes.push(curtainHp, curtainLp, curtainGain);
 
-            washSrc.connect(washHp);
-            washHp.connect(washLp1);
-            washLp1.connect(washLp2);
-            washLp2.connect(washGain);
-            washGain.connect(masterGain);
-            washSrc.start(now);
-            session.sources.push(washSrc);
-            session.nodes.push(washHp, washLp1, washLp2, washGain);
-
-            /* 層 2：屋簷大水滴正弦波（~720Hz → 1120Hz，零噪音突波，寬幅立體聲場） */
-            const scheduleEaveDrops = () => {
-              triggerPureRainDrop(audioCtx, masterGain, true);
-              if (Math.random() < 0.24) {
+            const scheduleRainGrain = () => {
+              triggerRainPinkGrain(audioCtx, buffers, masterGain);
+              if (Math.random() < 0.32) {
                 registerTimer(session, () => {
-                  triggerPureRainDrop(audioCtx, masterGain, true);
-                }, randRange(140, 280));
+                  triggerRainPinkGrain(audioCtx, buffers, masterGain);
+                }, randRange(32, 95));
               }
-              registerTimer(session, scheduleEaveDrops, randRange(380, 1250));
+              registerTimer(session, scheduleRainGrain, randRange(75, 230));
             };
-            registerTimer(session, scheduleEaveDrops, randRange(120, 340));
+            registerTimer(session, scheduleRainGrain, randRange(40, 140));
+          }
 
-            /* 層 3：細雨滴清澈氣泡正弦波（~1150Hz → 1680Hz，自然錯落密度） */
-            const scheduleFineRaindrops = () => {
-              triggerPureRainDrop(audioCtx, masterGain, false);
-              if (Math.random() < 0.25) {
-                registerTimer(session, () => {
-                  triggerPureRainDrop(audioCtx, masterGain, false);
-                }, randRange(65, 160));
-              }
-              registerTimer(session, scheduleFineRaindrops, randRange(140, 460));
-            };
-            registerTimer(session, scheduleFineRaindrops, randRange(60, 200));
+          setStatusText("已啟用離線合成聲景");
+        }
+
+        async function setSoundscape(mode, volPercent) {
+          playToken += 1;
+          const myToken = playToken;
+          cancelInFlightFetch();
+
+          if (mode === "silent") {
+            stopCurrent(0.2);
+            setStatusText("");
+            return;
+          }
+
+          const audioCtx = ensureContext();
+          if (!audioCtx) {
+            setStatusText("");
+            return;
+          }
+
+          if (audioCtx.state === "suspended") {
+            try {
+              await audioCtx.resume();
+            } catch (e) {
+              // Ignore resume error; still attempt playback
+            }
+          }
+          if (myToken !== playToken) return;
+
+          stopCurrent(0.18);
+
+          if (bufferCache.has(mode)) {
+            startRealAudioLoop(audioCtx, mode, bufferCache.get(mode), state.volume, myToken);
+            return;
+          }
+
+          setStatusText("正在載入真實環境音…");
+
+          try {
+            const decodedBuffer = await loadTrackBuffer(audioCtx, mode);
+            if (myToken !== playToken) return;
+            startRealAudioLoop(audioCtx, mode, decodedBuffer, state.volume, myToken);
+          } catch (err) {
+            if (myToken !== playToken) return;
+            startGranularFallback(audioCtx, mode, state.volume, myToken);
           }
         }
 
         function updateVolume(volPercent) {
           if (!currentNodes || !ctx) return;
           const now = ctx.currentTime;
-          const scale = currentNodes.mode === "hearth" ? 0.56 : 0.54;
+          const scale = currentNodes.gainScale || 0.6;
           const targetVol = volPercent <= 0 ? 0.0001 : Math.max(0.0001, (volPercent / 100) * scale);
           currentNodes.masterGain.gain.cancelScheduledValues(now);
           currentNodes.masterGain.gain.setTargetAtTime(targetVol, now, 0.05);
@@ -4997,8 +5290,10 @@
           updateVolume,
           playChime,
           stopAll: () => {
-            soundGenId += 1;
+            playToken += 1;
+            cancelInFlightFetch();
             stopCurrent(0.1);
+            setStatusText("");
           }
         };
       })();
@@ -5712,16 +6007,10 @@
       });
 
       /* =========================================================
-10. 側滑抽屜開關與底層捲動鎖定（動態補償捲動軸寬度，消除水平跳動）
+10. 側滑抽屜開關（桌面端保留捲動軸、零 paddingRight 補償、零畫面水平跳動）
          ========================================================= */
       function openDrawer() {
-        if (!document.body.classList.contains("drawer-open")) {
-          const sbWidth = window.innerWidth - document.documentElement.clientWidth;
-          if (sbWidth > 0) {
-            document.body.style.paddingRight = `${sbWidth}px`;
-          }
-          document.body.classList.add("drawer-open");
-        }
+        document.body.classList.add("drawer-open");
         els.drawerBackdrop.classList.add("is-open");
         els.sideDrawer.classList.add("is-open");
         els.sideDrawer.setAttribute("aria-hidden", "false");
@@ -5730,7 +6019,6 @@
 
       function closeDrawer() {
         document.body.classList.remove("drawer-open");
-        document.body.style.paddingRight = "";
         els.drawerBackdrop.classList.remove("is-open");
         els.sideDrawer.classList.remove("is-open");
         els.sideDrawer.setAttribute("aria-hidden", "true");
