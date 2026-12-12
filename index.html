@@ -8,7 +8,7 @@
   <title>靜謐時光 · 個人化番茄鐘</title>
   <style>
     /* =========================================================
-       1. 核心變數與四款唯美主題配色（根畫布無縫多層漸層 ＋ 底色兜底）
+       1. 核心變數與四款唯美主題配色（獨立 GPU 合成底層 ＋ 底色兜底）
        ========================================================= */
     :root {
       color-scheme: only light;
@@ -286,7 +286,7 @@
     }
 
     /* =========================================================
-       2. 全域基礎、無縫根畫布防露白與卡片外部立體景深動態架構
+       2. 全域基礎、獨立 GPU 合成底層防露白與卡片外部立體景深動態架構
        ========================================================= */
     *, *::before, *::after {
       box-sizing: border-box;
@@ -300,29 +300,45 @@
       -webkit-text-size-adjust: 100%;
       min-height: 100%;
       background-color: var(--page-base-color);
-      background-image: var(--page-bg-image);
-      background-size: var(--page-bg-size);
-      background-repeat: var(--page-bg-repeat);
       transition: background-color 0.5s ease;
     }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", Roboto, sans-serif;
       color: var(--text-primary);
-      background-color: transparent;
+      background-color: var(--page-base-color);
       min-height: 100%;
-      min-height: 100dvh;
+      min-height: 100svh;
       display: flex;
       flex-direction: column;
       position: relative;
       overflow-x: hidden;
-      transition: color 0.5s ease;
+      transition: background-color 0.5s ease, color 0.5s ease;
       touch-action: manipulation;
     }
 
     body.drawer-open {
       overflow: hidden;
       overscroll-behavior: contain;
+    }
+
+    /* 獨立 GPU 合成漸層底層（上下 120px 出血，完全避免 background-attachment: fixed 降級與回彈露白） */
+    .page-bg-layer {
+      position: fixed;
+      top: -120px;
+      bottom: -120px;
+      left: 0;
+      right: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-color: var(--page-base-color);
+      background-image: var(--page-bg-image);
+      background-size: var(--page-bg-size);
+      background-repeat: var(--page-bg-repeat);
+      transform: translate3d(0, 0, 0);
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      transition: background-color 0.5s ease;
     }
 
     /* 卡片外部立體景深動態畫布層（上下 120px 出血延伸，防橡皮筋回彈露白與裁剪） */
@@ -332,9 +348,12 @@
       bottom: -120px;
       left: 0;
       right: 0;
-      z-index: 0;
+      z-index: 1;
       pointer-events: none;
       overflow: hidden;
+      transform: translate3d(0, 0, 0);
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
     }
 
     .ambient-scene {
@@ -1066,7 +1085,7 @@
        ========================================================= */
     .app-shell {
       position: relative;
-      z-index: 1;
+      z-index: 2;
       width: 100%;
       max-width: 960px;
       margin: 0 auto;
@@ -2451,7 +2470,8 @@
     /* =========================================================
        8. 三端專屬響應式版面設計（手機小 / 平板中雙欄寬景 / 電腦全螢幕）
        ========================================================= */
-    @media (pointer: coarse), (max-width: 1024px) {
+    /* 僅在手機（< 768px）與觸控裝置（pointer: coarse）微調模糊減壓，電腦版維持原有高模糊質感 */
+    @media (pointer: coarse), (max-width: 767px) {
       :root,
       [data-theme="glass"],
       [data-theme="paper"],
@@ -2624,7 +2644,9 @@
       }
     }
 
-    /* 手機版（< 768px）：單欄緊湊卡片 */
+    /* =========================================================
+       手機版（< 768px）：天際留白帶 ＋ 地景寬闊區 ＋ 四款主題 Edge-Peek 專屬構圖與對比強化
+       ========================================================= */
     @media (max-width: 767px) {
       .app-shell {
         padding:
@@ -2632,7 +2654,7 @@
           calc(12px + env(safe-area-inset-right, 0px))
           0
           calc(12px + env(safe-area-inset-left, 0px));
-        gap: 12px;
+        gap: 0;
       }
 
       .top-bar {
@@ -2654,22 +2676,281 @@
         font-size: 0.78rem;
       }
 
+      /* 頂部 18px 天際留白帶與底部開放地景呼吸間距 */
+      .stage {
+        padding-top: 18px;
+        padding-bottom: 18px;
+      }
+
       .main-card {
         padding: 20px 16px 18px;
         border-radius: 24px;
         gap: 14px;
       }
 
-      .moon-anchor {
-        top: 68px;
-        right: 16px;
-        width: 78px;
-        height: 78px;
+      .app-footer {
+        padding: 16px 0 calc(22px + env(safe-area-inset-bottom, 0px));
       }
 
-      .bamboo-branch-tl {
-        opacity: 0.55;
+      /* --- 手機專屬 1：晨霧（glass）可視區強化 --- */
+      .glass-wave-top {
+        top: -4px;
+        height: 152px;
       }
+
+      .glass-wave-bottom {
+        bottom: 2px;
+        height: 156px;
+      }
+
+      .gdew-1 { top: 10%; right: 6%; width: 22px; height: 22px; }
+      .gdew-2 { top: 9%; left: 3%; width: 20px; height: 20px; }
+      .gdew-4 { top: 40%; left: -2px; width: 22px; height: 22px; }
+      .gdew-5 { top: 56%; right: -2px; width: 24px; height: 24px; }
+      .gdew-6 { bottom: 8%; left: 4%; width: 20px; height: 20px; }
+      .gdew-7 { bottom: 6%; right: 5%; width: 24px; height: 24px; }
+
+      /* --- 手機專屬 2：手帳紙（paper）Edge-Peek 植物線稿 ＋ 飽滿無邊界水彩墨暈 ＋ 清晰花瓣 --- */
+      .paper-wash-tl {
+        top: -72px;
+        left: -76px;
+        width: 310px;
+        height: 310px;
+        background: radial-gradient(
+          circle at 50% 50%,
+          rgba(222, 148, 90, 0.52) 0%,
+          rgba(232, 174, 124, 0.28) 42%,
+          rgba(242, 202, 164, 0.08) 64%,
+          transparent 76%
+        );
+      }
+
+      .paper-wash-tr {
+        top: -54px;
+        right: -72px;
+        width: 260px;
+        height: 260px;
+        background: radial-gradient(
+          circle at 50% 50%,
+          rgba(198, 120, 110, 0.44) 0%,
+          rgba(222, 162, 146, 0.22) 44%,
+          transparent 74%
+        );
+      }
+
+      .paper-wash-bl {
+        bottom: -64px;
+        left: -62px;
+        width: 290px;
+        height: 290px;
+        background: radial-gradient(
+          circle at 50% 50%,
+          rgba(216, 144, 92, 0.46) 0%,
+          rgba(228, 174, 130, 0.22) 45%,
+          transparent 74%
+        );
+      }
+
+      .paper-wash-br {
+        bottom: -74px;
+        right: -68px;
+        width: 320px;
+        height: 320px;
+        background: radial-gradient(
+          circle at 50% 50%,
+          rgba(198, 118, 108, 0.5) 0%,
+          rgba(220, 156, 138, 0.26) 44%,
+          rgba(238, 194, 176, 0.08) 64%,
+          transparent 76%
+        );
+      }
+
+      /* 左上錨定於日期列下方天際帶、右上避開漢堡鍵、左右貼齊 -4px 跨邊界探出 */
+      .paper-botanical-tl {
+        top: 52px;
+        left: -4px;
+        width: 178px;
+        height: 178px;
+      }
+
+      .paper-botanical-tr {
+        top: 112px;
+        right: -4px;
+        width: 162px;
+        height: 162px;
+      }
+
+      /* 底部地景寬闊區：左右飽滿展開於頁尾 蔡 · 077 兩側 */
+      .paper-botanical-bl {
+        bottom: 6px;
+        left: -4px;
+        width: 174px;
+        height: 158px;
+      }
+
+      .paper-botanical-br {
+        bottom: 6px;
+        right: -4px;
+        width: 192px;
+        height: 168px;
+      }
+
+      /* 提高手機端鋼筆筆觸粗細與明暗對比度 */
+      [data-ambient="paper"] .paper-botanical svg use:nth-of-type(1) {
+        stroke: rgba(102, 58, 30, 0.28);
+        stroke-width: 2.7;
+      }
+
+      [data-ambient="paper"] .paper-botanical svg use:nth-of-type(2) {
+        stroke: rgba(255, 252, 244, 0.9);
+        stroke-width: 1.65;
+      }
+
+      [data-ambient="paper"] .paper-botanical svg use:nth-of-type(3) {
+        stroke: rgba(132, 74, 42, 0.72);
+        stroke-width: 2.15;
+      }
+
+      .paper-petal {
+        filter: drop-shadow(0 2px 4px rgba(108, 62, 34, 0.34));
+      }
+
+      .pp-1 { left: 1.5%;  width: 19px; height: 15px; }
+      .pp-2 { left: 6%;    width: 16px; height: 13px; }
+      .pp-3 { right: 1.5%; width: 19px; height: 15px; }
+      .pp-4 { right: 6.5%; width: 16px; height: 13px; }
+      .pp-5 { left: 12%;   width: 17px; height: 13px; }
+      .pp-6 { right: 12%;  width: 17px; height: 13px; }
+      .pp-7 { left: 3%;    width: 15px; height: 12px; }
+      .pp-8 { right: 3%;   width: 16px; height: 13px; }
+
+      /* --- 手機專屬 3：月夜（midnight）左上天際弦月避開漢堡鍵 ＋ Edge-Peek 十字閃星 ＋ 高清流星 --- */
+      .moon-anchor {
+        top: 52px;
+        left: 10px;
+        right: auto;
+        width: 92px;
+        height: 92px;
+      }
+
+      .moon-halo-outer {
+        inset: -62%;
+        background: radial-gradient(circle, rgba(176, 212, 255, 0.42) 0%, rgba(132, 174, 242, 0.2) 46%, rgba(126, 166, 234, 0) 74%);
+      }
+
+      .moon-halo-inner {
+        inset: -28%;
+        background: radial-gradient(circle, rgba(236, 246, 255, 0.58) 0%, rgba(182, 214, 255, 0.28) 50%, rgba(176, 208, 252, 0) 76%);
+      }
+
+      .moon-crescent-svg {
+        filter: drop-shadow(0 0 18px rgba(206, 230, 255, 0.78));
+      }
+
+      .shooting-star {
+        top: 9%;
+        right: -130px;
+        width: 186px;
+        height: 32px;
+        animation-delay: -7.9s;
+      }
+
+      .night-star {
+        box-shadow: 0 0 11px rgba(214, 234, 255, 0.85);
+      }
+
+      .night-sparkle {
+        filter: drop-shadow(0 0 9px rgba(226, 240, 255, 0.94));
+      }
+
+      /* 頂部天際帶、左右窄縫 Edge-Peek 與底部地景區星辰佈局 */
+      .st-1  { width: 5.5px; height: 5.5px; top: 8%;    left: 34%; }
+      .st-2  { width: 4.5px; height: 4.5px; top: 12%;   right: 26%; }
+      .st-3  { width: 5px;   height: 5px;   top: 10%;   right: 16%; }
+      .st-4  { width: 4.5px; height: 4.5px; top: 24%;   right: 2px; }
+      .st-5  { width: 5px;   height: 5px;   top: 32%;   left: 2px; }
+      .st-6  { width: 4.5px; height: 4.5px; top: 44%;   right: 3px; }
+      .st-7  { width: 5px;   height: 5px;   top: 56%;   left: 3px; }
+      .st-8  { width: 4.5px; height: 4.5px; top: 68%;   right: 2px; }
+      .st-9  { width: 5px;   height: 5px;   bottom: 14%; left: 10%; }
+      .st-10 { width: 5.5px; height: 5.5px; bottom: 13%; right: 10%; }
+      .st-11 { width: 4.5px; height: 4.5px; bottom: 6%;  left: 24%; }
+      .st-12 { width: 5px;   height: 5px;   bottom: 6%;  right: 24%; }
+      .st-15 { width: 20px;  height: 20px;  top: 11%;   right: 6%; }
+      .st-16 { width: 20px;  height: 20px;  bottom: 7%; left: 4%; }
+      .st-17 { width: 22px;  height: 22px;  bottom: 6%; right: 4%; }
+      .st-18 { width: 18px;  height: 18px;  top: 38%;   left: -2px; }
+      .st-19 { width: 18px;  height: 18px;  top: 52%;   right: -2px; }
+      .st-20 { width: 17px;  height: 17px;  top: 13%;   left: 52%; }
+
+      /* --- 手機專屬 4：京都薄霧綠（matcha）雙層立體竹葉 Edge-Peek ＋ 翻轉落葉 ＋ 明亮微螢 --- */
+      .bamboo-layer-back {
+        opacity: 0.94;
+        filter: blur(0.6px);
+      }
+
+      .bamboo-layer-front {
+        filter: drop-shadow(0 6px 12px rgba(28, 62, 40, 0.3)) contrast(1.16) saturate(1.14);
+      }
+
+      /* 左上錨定於日期列下方天際帶並貼齊左緣 */
+      .bamboo-branch-tl {
+        top: 50px;
+        left: -4px;
+        width: 178px;
+        height: 198px;
+        opacity: 0.96;
+      }
+
+      /* 右上避開漢堡鍵，於右側邊緣探出卡片外緣 */
+      .bamboo-branch-tr {
+        top: 106px;
+        right: -4px;
+        width: 194px;
+        height: 238px;
+      }
+
+      .bamboo-branch-tr-back {
+        top: 118px;
+        right: -4px;
+        width: 180px;
+        height: 218px;
+      }
+
+      /* 底部地景寬闊區：大幅展開於頁尾左側 */
+      .bamboo-branch-bl {
+        bottom: 4px;
+        left: -4px;
+        width: 204px;
+        height: 228px;
+      }
+
+      [data-ambient="matcha"] .bamboo-branch svg path {
+        opacity: 0.64;
+      }
+
+      .falling-leaf {
+        width: 38px;
+        height: 19px;
+        filter: drop-shadow(0 3px 6px rgba(30, 66, 44, 0.32));
+      }
+
+      .fleaf-1 { right: 3%; }
+      .fleaf-2 { right: 12%; }
+      .fleaf-3 { left: 3%; right: auto; }
+
+      .matcha-firefly {
+        box-shadow: 0 0 13px rgba(132, 218, 164, 0.88);
+      }
+
+      .ff-1 { width: 15px; height: 15px; left: 4%;    bottom: 14%; }
+      .ff-2 { width: 14px; height: 14px; right: 4%;   bottom: 16%; }
+      .ff-3 { width: 14px; height: 14px; left: 16%;   bottom: 6%; }
+      .ff-4 { width: 16px; height: 16px; right: 15%;  bottom: 6%; }
+      .ff-5 { width: 13px; height: 13px; left: 1%;    top: 42%; }
+      .ff-6 { width: 14px; height: 14px; right: 1%;   top: 48%; }
+      .ff-7 { width: 13px; height: 13px; left: 34%;   top: 12%; }
+      .ff-8 { width: 13px; height: 13px; right: 24%;  top: 13%; }
     }
 
     /* 平板分割畫面（1/3 或 1/2 Split View < 480px）與窄手機（< 420px）緊湊佈局 */
@@ -2680,7 +2961,12 @@
           calc(10px + env(safe-area-inset-right, 0px))
           0
           calc(10px + env(safe-area-inset-left, 0px));
-        gap: 10px;
+        gap: 0;
+      }
+
+      .stage {
+        padding-top: 16px;
+        padding-bottom: 16px;
       }
 
       .main-card {
@@ -2715,7 +3001,10 @@
   </style>
 </head>
 <body data-theme="glass">
-  <!-- 四款主題專屬「卡片外部可視區」三層立體景深動態畫布層（上下 120px 出血延伸，z-index: 0） -->
+  <!-- 獨立 GPU 合成漸層底層（z-index: 0，取代 background-attachment: fixed，杜絕回彈切割線與露白） -->
+  <div class="page-bg-layer" aria-hidden="true"></div>
+
+  <!-- 四款主題專屬「卡片外部可視區」三層立體景深動態畫布層（上下 120px 出血延伸，z-index: 1） -->
   <div id="ambientStage" class="ambient-stage" aria-hidden="true">
     <!-- 1. 晨霧（glass）：遠・中・近三層立體水波 (8.5s / 6.8s / 5.5s) ＋ 光學高光露珠泡泡 -->
     <div class="ambient-scene is-active" data-ambient="glass">
@@ -2898,14 +3187,14 @@
       </div>
 
       <!-- 8 片立體和紙金箔與乾燥花瓣碎屑 -->
-      <span class="paper-petal pp-1"><svg viewBox="0 0 18 14"><path d="M2,8 C5,2 13,1 16,6 C14,12 6,13 2,8 Z" fill="rgba(202, 134, 86, 0.56)" /><path d="M5,6 C8,4 12,4 14,6" fill="none" stroke="rgba(255, 246, 224, 0.72)" stroke-width="1" /></svg></span>
-      <span class="paper-petal pp-2"><svg viewBox="0 0 16 14"><path d="M3,3 L14,4 L12,12 L2,10 Z" fill="rgba(218, 174, 102, 0.58)" /><path d="M4,4 L12,5" fill="none" stroke="rgba(255, 250, 230, 0.8)" stroke-width="1" /></svg></span>
-      <span class="paper-petal pp-3"><svg viewBox="0 0 18 14"><path d="M1,7 C6,1 14,2 17,8 C13,13 5,12 1,7 Z" fill="rgba(196, 126, 114, 0.54)" /><path d="M4,6 C8,4 12,5 15,7" fill="none" stroke="rgba(255, 242, 236, 0.68)" stroke-width="1" /></svg></span>
-      <span class="paper-petal pp-4"><svg viewBox="0 0 16 14"><path d="M2,5 C7,1 13,3 14,9 C10,13 4,11 2,5 Z" fill="rgba(216, 158, 102, 0.56)" /></svg></span>
-      <span class="paper-petal pp-5"><svg viewBox="0 0 16 14"><path d="M2,4 L13,2 L15,10 L4,12 Z" fill="rgba(222, 182, 114, 0.56)" /><path d="M3,5 L12,3.5" fill="none" stroke="rgba(255, 252, 232, 0.82)" stroke-width="1" /></svg></span>
-      <span class="paper-petal pp-6"><svg viewBox="0 0 18 14"><path d="M2,9 C5,3 12,2 16,7 C13,12 6,13 2,9 Z" fill="rgba(204, 136, 120, 0.54)" /></svg></span>
-      <span class="paper-petal pp-7"><svg viewBox="0 0 14 12"><path d="M2,3 L11,2 L12,9 L3,10 Z" fill="rgba(226, 186, 112, 0.62)" /></svg></span>
-      <span class="paper-petal pp-8"><svg viewBox="0 0 16 14"><path d="M2,7 C6,2 12,2 15,7 C11,12 5,12 2,7 Z" fill="rgba(198, 134, 92, 0.54)" /></svg></span>
+      <span class="paper-petal pp-1"><svg viewBox="0 0 18 14"><path d="M2,8 C5,2 13,1 16,6 C14,12 6,13 2,8 Z" fill="rgba(202, 134, 86, 0.64)" /><path d="M5,6 C8,4 12,4 14,6" fill="none" stroke="rgba(255, 246, 224, 0.78)" stroke-width="1" /></svg></span>
+      <span class="paper-petal pp-2"><svg viewBox="0 0 16 14"><path d="M3,3 L14,4 L12,12 L2,10 Z" fill="rgba(218, 174, 102, 0.66)" /><path d="M4,4 L12,5" fill="none" stroke="rgba(255, 250, 230, 0.84)" stroke-width="1" /></svg></span>
+      <span class="paper-petal pp-3"><svg viewBox="0 0 18 14"><path d="M1,7 C6,1 14,2 17,8 C13,13 5,12 1,7 Z" fill="rgba(196, 126, 114, 0.62)" /><path d="M4,6 C8,4 12,5 15,7" fill="none" stroke="rgba(255, 242, 236, 0.74)" stroke-width="1" /></svg></span>
+      <span class="paper-petal pp-4"><svg viewBox="0 0 16 14"><path d="M2,5 C7,1 13,3 14,9 C10,13 4,11 2,5 Z" fill="rgba(216, 158, 102, 0.64)" /></svg></span>
+      <span class="paper-petal pp-5"><svg viewBox="0 0 16 14"><path d="M2,4 L13,2 L15,10 L4,12 Z" fill="rgba(222, 182, 114, 0.64)" /><path d="M3,5 L12,3.5" fill="none" stroke="rgba(255, 252, 232, 0.86)" stroke-width="1" /></svg></span>
+      <span class="paper-petal pp-6"><svg viewBox="0 0 18 14"><path d="M2,9 C5,3 12,2 16,7 C13,12 6,13 2,9 Z" fill="rgba(204, 136, 120, 0.62)" /></svg></span>
+      <span class="paper-petal pp-7"><svg viewBox="0 0 14 12"><path d="M2,3 L11,2 L12,9 L3,10 Z" fill="rgba(226, 186, 112, 0.68)" /></svg></span>
+      <span class="paper-petal pp-8"><svg viewBox="0 0 16 14"><path d="M2,7 C6,2 12,2 15,7 C11,12 5,12 2,7 Z" fill="rgba(198, 134, 92, 0.62)" /></svg></span>
     </div>
 
     <!-- 3. 月夜（midnight）：立體弦月雙層銀藍光環 ＋ 20 顆三段十字閃星 (3.6s / 4.6s / 5.5s) ＋ 每 10s 流星 -->
@@ -3020,7 +3309,7 @@
         </svg>
       </div>
 
-      <!-- 左上淺煎茶綠枝葉（平板／電腦左翼景深） -->
+      <!-- 左上淺煎茶綠枝葉（手機天際帶 ＋ 平板／電腦左翼景深） -->
       <div class="bamboo-branch bamboo-branch-tl bamboo-layer-back">
         <svg viewBox="0 0 220 240">
           <g fill="#5c8c6b">
@@ -3786,9 +4075,11 @@
       };
 
       /* =========================================================
-         5. 獨立常駐光波層 (.ripple-host) 兩段式光波推演 & 長按防系統選字
+         5. 獨立常駐光波層 (.ripple-host) 兩段式光波推演、45ms/6px 捲動分離與長按防選字
          ========================================================= */
       (() => {
+        const SCROLL_DEFER_MS = 45;
+        const SCROLL_THRESHOLD_PX = 6;
         const QUICK_TAP_THRESHOLD_MS = 140;
         const QUICK_TAP_PUSH_MS = 600;
         const QUICK_TAP_TOTAL_MS = 950;
@@ -3842,10 +4133,89 @@
           };
         }
 
+        function spawnWaveForEntry(entry) {
+          if (entry.spawned) return true;
+          const { btn, clientX, clientY, pointerId, pointerType } = entry;
+          if (!btn || !btn.isConnected || btn.disabled) return false;
+
+          const rect = btn.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return false;
+
+          const x = clientX - rect.left;
+          const y = clientY - rect.top;
+          const coverRadius = Math.hypot(Math.max(x, rect.width - x), Math.max(y, rect.height - y));
+          const diameter = Math.max(coverRadius * 2, 24);
+
+          const host = ensureRippleHost(btn);
+          const wave = document.createElement("span");
+          wave.className = "btn-glow-wave";
+          wave.style.width = `${diameter}px`;
+          wave.style.height = `${diameter}px`;
+          wave.style.left = `${x - diameter / 2}px`;
+          wave.style.top = `${y - diameter / 2}px`;
+          host.appendChild(wave);
+
+          entry.wave = wave;
+          entry.spawned = true;
+          entry.waveStartTime = performance.now();
+
+          if (typeof wave.animate !== "function") {
+            setTimeout(() => removeWaveNode(wave), QUICK_TAP_TOTAL_MS);
+            return true;
+          }
+
+          /* 蓄力階段（最長 1600ms）：沉穩推開至 88%，透明度由 0.16 凝聚至 0.44 */
+          entry.chargeAnim = wave.animate(
+            [
+              { transform: "scale(0)", opacity: 0.16 },
+              { transform: "scale(0.88)", opacity: 0.44 }
+            ],
+            {
+              duration: HOLD_CHARGE_DURATION_MS,
+              easing: "cubic-bezier(0.22, 0.61, 0.36, 1)",
+              fill: "forwards"
+            }
+          );
+
+          const elapsed = performance.now() - entry.downTime;
+          const remainHold = Math.max(0, QUICK_TAP_THRESHOLD_MS - elapsed);
+          entry.holdTimer = setTimeout(() => {
+            if (activeRipples.has(pointerId)) {
+              btn.classList.add("is-holding");
+            }
+          }, remainHold);
+
+          if (pointerType === "touch" || pointerType === "pen") {
+            const remainGuard = Math.max(0, 150 - elapsed);
+            entry.touchGuardTimer = setTimeout(() => {
+              if (activeRipples.has(pointerId)) {
+                entry.isTouchGuarded = true;
+                activeTouchHoldCount += 1;
+                try {
+                  const sel = window.getSelection && window.getSelection();
+                  if (sel && sel.rangeCount > 0) sel.removeAllRanges();
+                } catch (err) {}
+              }
+            }, remainGuard);
+          }
+
+          entry.onLeave = (leaveEvt) => {
+            if (leaveEvt.pointerId !== pointerId) return;
+            const item = detachEntry(pointerId);
+            if (item && item.spawned) finishWithAnimation(item, "cancel");
+          };
+          btn.addEventListener("pointerleave", entry.onLeave, { passive: true });
+          return true;
+        }
+
         function detachEntry(pointerId) {
           const entry = activeRipples.get(pointerId);
           if (!entry) return null;
           activeRipples.delete(pointerId);
+          if (entry.deferTimer) {
+            clearTimeout(entry.deferTimer);
+            entry.deferTimer = null;
+          }
           if (entry.holdTimer) {
             clearTimeout(entry.holdTimer);
             entry.holdTimer = null;
@@ -3859,14 +4229,19 @@
             activeTouchHoldCount = Math.max(0, activeTouchHoldCount - 1);
           }
           entry.btn.classList.remove("is-holding");
-          entry.btn.removeEventListener("pointerleave", entry.onLeave);
+          if (entry.onLeave) {
+            entry.btn.removeEventListener("pointerleave", entry.onLeave);
+          }
           return entry;
         }
 
         function finishWithAnimation(entry, mode) {
-          const { wave, downTime, chargeAnim } = entry;
-          const elapsed = performance.now() - downTime;
-          const progressRatio = Math.min(1, elapsed / HOLD_CHARGE_DURATION_MS);
+          const { wave, downTime, waveStartTime, chargeAnim } = entry;
+          if (!wave) return;
+
+          const totalElapsed = performance.now() - downTime;
+          const animElapsed = performance.now() - (waveStartTime || downTime);
+          const progressRatio = Math.min(1, animElapsed / HOLD_CHARGE_DURATION_MS);
           const approxScale = progressRatio * 0.88;
           const approxOpacity = 0.16 + progressRatio * (0.44 - 0.16);
           const live = readLiveVisualState(wave, approxScale, approxOpacity);
@@ -3893,7 +4268,7 @@
                 fill: "forwards"
               }
             );
-          } else if (elapsed < QUICK_TAP_THRESHOLD_MS) {
+          } else if (totalElapsed < QUICK_TAP_THRESHOLD_MS) {
             /* 快速輕點 (< 140ms)：0ms→600ms 維持 0.38 高辨識推滿 100%，600ms→950ms 柔和淡出 */
             const pushOffset = QUICK_TAP_PUSH_MS / QUICK_TAP_TOTAL_MS;
             finalAnim = wave.animate(
@@ -3945,90 +4320,72 @@
           const btn = e.target.closest(TOUCH_GUARD_SELECTOR);
           if (!btn || btn.disabled || btn.getAttribute("aria-disabled") === "true") return;
 
-          const rect = btn.getBoundingClientRect();
-          if (rect.width <= 0 || rect.height <= 0) return;
-
-          const x = e.clientX - rect.left;
-          const y = e.clientY - rect.top;
-          const coverRadius = Math.hypot(Math.max(x, rect.width - x), Math.max(y, rect.height - y));
-          const diameter = Math.max(coverRadius * 2, 24);
-
-          const host = ensureRippleHost(btn);
-          const wave = document.createElement("span");
-          wave.className = "btn-glow-wave";
-          wave.style.width = `${diameter}px`;
-          wave.style.height = `${diameter}px`;
-          wave.style.left = `${x - diameter / 2}px`;
-          wave.style.top = `${y - diameter / 2}px`;
-          host.appendChild(wave);
-
-          if (typeof wave.animate !== "function") {
-            setTimeout(() => removeWaveNode(wave), QUICK_TAP_TOTAL_MS);
-            return;
-          }
-
-          /* 蓄力階段（最長 1600ms）：沉穩推開至 88%，透明度由 0.16 凝聚至 0.44 */
-          const chargeAnim = wave.animate(
-            [
-              { transform: "scale(0)", opacity: 0.16 },
-              { transform: "scale(0.88)", opacity: 0.44 }
-            ],
-            {
-              duration: HOLD_CHARGE_DURATION_MS,
-              easing: "cubic-bezier(0.22, 0.61, 0.36, 1)",
-              fill: "forwards"
-            }
-          );
-
           const pointerId = e.pointerId;
+          const isTouchLike = e.pointerType === "touch" || e.pointerType === "pen";
           const entry = {
             btn,
-            wave,
+            pointerId,
+            pointerType: e.pointerType || "mouse",
+            clientX: e.clientX,
+            clientY: e.clientY,
             downTime: performance.now(),
-            chargeAnim,
+            waveStartTime: 0,
+            spawned: false,
+            wave: null,
+            chargeAnim: null,
+            deferTimer: null,
             holdTimer: null,
             touchGuardTimer: null,
             isTouchGuarded: false,
             onLeave: null
           };
 
-          entry.holdTimer = setTimeout(() => {
-            if (activeRipples.has(pointerId)) {
-              btn.classList.add("is-holding");
-            }
-          }, QUICK_TAP_THRESHOLD_MS);
-
-          if (e.pointerType === "touch" || e.pointerType === "pen") {
-            entry.touchGuardTimer = setTimeout(() => {
-              if (activeRipples.has(pointerId)) {
-                entry.isTouchGuarded = true;
-                activeTouchHoldCount += 1;
-                try {
-                  const sel = window.getSelection && window.getSelection();
-                  if (sel && sel.rangeCount > 0) sel.removeAllRanges();
-                } catch (err) {}
-              }
-            }, 150);
-          }
-
-          entry.onLeave = (leaveEvt) => {
-            if (leaveEvt.pointerId !== pointerId) return;
-            const item = detachEntry(pointerId);
-            if (item) finishWithAnimation(item, "cancel");
-          };
-
-          btn.addEventListener("pointerleave", entry.onLeave, { passive: true });
           activeRipples.set(pointerId, entry);
+
+          if (isTouchLike) {
+            /* 觸控裝置延遲 45ms 才建立光波與呼叫 getBoundingClientRect()，滑動起手零阻力跟手 */
+            entry.deferTimer = setTimeout(() => {
+              entry.deferTimer = null;
+              if (!activeRipples.has(pointerId)) return;
+              spawnWaveForEntry(entry);
+            }, SCROLL_DEFER_MS);
+          } else {
+            spawnWaveForEntry(entry);
+          }
+        }, { passive: true });
+
+        document.addEventListener("pointermove", (e) => {
+          const entry = activeRipples.get(e.pointerId);
+          if (!entry) return;
+          if (!entry.spawned) {
+            /* 45ms 觀察窗內垂直位移超過 6px：判定為頁面滑動，直接取消光波建立、零同步重排 */
+            if (Math.abs(e.clientY - entry.clientY) > SCROLL_THRESHOLD_PX) {
+              detachEntry(e.pointerId);
+            }
+          } else if ((entry.pointerType === "touch" || entry.pointerType === "pen") && Math.abs(e.clientY - entry.clientY) > 14) {
+            const item = detachEntry(e.pointerId);
+            if (item && item.spawned) finishWithAnimation(item, "cancel");
+          }
         }, { passive: true });
 
         document.addEventListener("pointerup", (e) => {
           const item = detachEntry(e.pointerId);
-          if (item) finishWithAnimation(item, "release");
+          if (!item) return;
+          if (!item.spawned) {
+            /* 45ms 內的乾淨快速輕點（無垂直滑動）：補發完整光波推演 */
+            if (Math.abs(e.clientY - item.clientY) <= SCROLL_THRESHOLD_PX) {
+              if (spawnWaveForEntry(item)) {
+                finishWithAnimation(item, "release");
+              }
+            }
+            return;
+          }
+          finishWithAnimation(item, "release");
         }, { passive: true });
 
         document.addEventListener("pointercancel", (e) => {
           const item = detachEntry(e.pointerId);
-          if (item) finishWithAnimation(item, "cancel");
+          if (item && item.spawned) finishWithAnimation(item, "cancel");
         }, { passive: true });
       })();
 
@@ -4100,12 +4457,13 @@
       });
 
       /* =========================================================
-         7. Web Audio API 聲景合成引擎（含 iOS Safari 靜音緩衝解鎖）
+         7. Web Audio API 多層物理聲學合成引擎（暖爐四層 ／ 細雨四層 ＋ 立體聲場 ＋ iOS Safari 解鎖）
          ========================================================= */
       const AudioEngine = (() => {
         let ctx = null;
         let currentNodes = null;
         let soundGenId = 0;
+        let cachedBuffers = null;
 
         function ensureContext() {
           if (!ctx) {
@@ -4149,35 +4507,73 @@
           window.addEventListener("keydown", handler, { passive: true });
         }
 
-        function createNoiseBuffer(audioCtx, type) {
-          const sampleRate = audioCtx.sampleRate;
-          const length = sampleRate * 4;
-          const buffer = audioCtx.createBuffer(1, length, sampleRate);
-          const data = buffer.getChannelData(0);
-
-          if (type === "brown") {
-            let lastOut = 0;
-            for (let i = 0; i < length; i++) {
-              const white = Math.random() * 2 - 1;
-              data[i] = (lastOut + 0.02 * white) / 1.02;
-              lastOut = data[i];
-              data[i] *= 3.2;
-            }
-          } else {
-            let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-            for (let i = 0; i < length; i++) {
-              const white = Math.random() * 2 - 1;
-              b0 = 0.99886 * b0 + white * 0.0555179;
-              b1 = 0.99332 * b1 + white * 0.0750759;
-              b2 = 0.96900 * b2 + white * 0.1538520;
-              b3 = 0.86650 * b3 + white * 0.3104856;
-              b4 = 0.55000 * b4 + white * 0.5329522;
-              b5 = -0.7616 * b5 - white * 0.0168980;
-              data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.045;
-              b6 = white * 0.115926;
-            }
+        function getNoiseBuffers(audioCtx) {
+          if (cachedBuffers && cachedBuffers.sampleRate === audioCtx.sampleRate) {
+            return cachedBuffers;
           }
-          return buffer;
+          const sampleRate = audioCtx.sampleRate;
+
+          /* 4 秒布朗噪音緩衝（暖爐餘燼暖底與火舌低頻底層） */
+          const brownLen = sampleRate * 4;
+          const brown = audioCtx.createBuffer(1, brownLen, sampleRate);
+          const bData = brown.getChannelData(0);
+          let lastOut = 0;
+          for (let i = 0; i < brownLen; i++) {
+            const white = Math.random() * 2 - 1;
+            lastOut = (lastOut + 0.02 * white) / 1.02;
+            bData[i] = lastOut * 3.1;
+          }
+
+          /* 4 秒粉紅噪音緩衝（遠景細雨沙沙底層） */
+          const pinkLen = sampleRate * 4;
+          const pink = audioCtx.createBuffer(1, pinkLen, sampleRate);
+          const pData = pink.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+          for (let i = 0; i < pinkLen; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.99886 * b0 + white * 0.0555179;
+            b1 = 0.99332 * b1 + white * 0.0750759;
+            b2 = 0.96900 * b2 + white * 0.1538520;
+            b3 = 0.86650 * b3 + white * 0.3104856;
+            b4 = 0.55000 * b4 + white * 0.5329522;
+            b5 = -0.7616 * b5 - white * 0.0168980;
+            pData[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.045;
+            b6 = white * 0.115926;
+          }
+
+          /* 1.5 秒白噪音緩衝（木柴爆裂劈啪與屋簷雨滴顆粒瞬態） */
+          const whiteLen = Math.floor(sampleRate * 1.5);
+          const whiteBuf = audioCtx.createBuffer(1, whiteLen, sampleRate);
+          const wData = whiteBuf.getChannelData(0);
+          for (let i = 0; i < whiteLen; i++) {
+            wData[i] = Math.random() * 2 - 1;
+          }
+
+          cachedBuffers = { sampleRate, brown, pink, white: whiteBuf };
+          return cachedBuffers;
+        }
+
+        function createPanner(audioCtx, panValue) {
+          if (typeof audioCtx.createStereoPanner === "function") {
+            const panner = audioCtx.createStereoPanner();
+            panner.pan.setValueAtTime(Math.max(-1, Math.min(1, panValue)), audioCtx.currentTime);
+            return panner;
+          }
+          return audioCtx.createGain();
+        }
+
+        function randRange(min, max) {
+          return min + Math.random() * (max - min);
+        }
+
+        function registerTimer(session, fn, delayMs) {
+          const id = setTimeout(() => {
+            session.timers.delete(id);
+            if (session.genId !== soundGenId || !currentNodes || currentNodes.genId !== session.genId) return;
+            fn();
+          }, delayMs);
+          session.timers.add(id);
+          return id;
         }
 
         function stopCurrent(fadeSec) {
@@ -4187,11 +4583,16 @@
           }
           const dying = currentNodes;
           currentNodes = null;
+
+          /* 立即清除所有動態聲景定時器，杜絕記憶體與事件洩漏 */
+          dying.timers.forEach((id) => clearTimeout(id));
+          dying.timers.clear();
+
           const now = ctx.currentTime;
           const fade = fadeSec != null ? fadeSec : 0.2;
           try {
             dying.masterGain.gain.cancelScheduledValues(now);
-            dying.masterGain.gain.setValueAtTime(dying.masterGain.gain.value, now);
+            dying.masterGain.gain.setValueAtTime(Math.max(0.0001, dying.masterGain.gain.value), now);
             dying.masterGain.gain.linearRampToValueAtTime(0.0001, now + fade);
           } catch (e) {
             // Ignore
@@ -4201,8 +4602,149 @@
               try { s.stop(); } catch (e) {}
               try { s.disconnect(); } catch (e) {}
             });
+            dying.nodes.forEach((n) => {
+              try { n.disconnect(); } catch (e) {}
+            });
             try { dying.masterGain.disconnect(); } catch (e) {}
-          }, Math.ceil(fade * 1000) + 40);
+          }, Math.ceil(fade * 1000) + 45);
+        }
+
+        /* 暖爐低語：單次木柴爆裂劈啪瞬態（2ms~18ms，1800Hz~4200Hz 帶通，立體聲 -0.6~+0.6） */
+        function triggerWoodCrackle(audioCtx, buffers, masterGain) {
+          const now = audioCtx.currentTime;
+          const dur = randRange(0.002, 0.018);
+          const centerFreq = randRange(1800, 4200);
+          const qVal = randRange(1.8, 4.2);
+          const peakAmp = Math.pow(Math.random(), 1.45) * 0.78 + 0.14;
+          const pan = randRange(-0.6, 0.6);
+
+          const src = audioCtx.createBufferSource();
+          src.buffer = buffers.white;
+          const offset = randRange(0, Math.max(0.05, buffers.white.duration - dur - 0.02));
+
+          const bp = audioCtx.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.setValueAtTime(centerFreq, now);
+          bp.Q.setValueAtTime(qVal, now);
+
+          const env = audioCtx.createGain();
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.linearRampToValueAtTime(peakAmp, now + Math.min(0.0012, dur * 0.25));
+          env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+          const panner = createPanner(audioCtx, pan);
+
+          src.connect(bp);
+          bp.connect(env);
+          env.connect(panner);
+          panner.connect(masterGain);
+
+          src.onended = () => {
+            try { src.disconnect(); } catch (e) {}
+            try { bp.disconnect(); } catch (e) {}
+            try { env.disconnect(); } catch (e) {}
+            try { panner.disconnect(); } catch (e) {}
+          };
+
+          src.start(now, offset, dur + 0.004);
+
+          /* 較大爆裂聲伴隨一絲低中頻木芯共鳴彈跳 */
+          if (peakAmp > 0.52 && Math.random() < 0.45) {
+            const popOsc = audioCtx.createOscillator();
+            const popEnv = audioCtx.createGain();
+            const popPan = createPanner(audioCtx, pan);
+            popOsc.type = "triangle";
+            popOsc.frequency.setValueAtTime(randRange(420, 680), now);
+            popOsc.frequency.exponentialRampToValueAtTime(randRange(140, 220), now + 0.014);
+            popEnv.gain.setValueAtTime(0.0001, now);
+            popEnv.gain.linearRampToValueAtTime(peakAmp * 0.22, now + 0.0015);
+            popEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.016);
+            popOsc.connect(popEnv);
+            popEnv.connect(popPan);
+            popPan.connect(masterGain);
+            popOsc.onended = () => {
+              try { popOsc.disconnect(); } catch (e) {}
+              try { popEnv.disconnect(); } catch (e) {}
+              try { popPan.disconnect(); } catch (e) {}
+            };
+            popOsc.start(now);
+            popOsc.stop(now + 0.02);
+          }
+        }
+
+        /* 檐下細雨：單次雨打雨遮／屋簷顆粒聲（8ms~25ms，1200Hz~2800Hz 共振濾波，立體聲 -0.75~+0.75） */
+        function triggerRainPatter(audioCtx, buffers, masterGain) {
+          const now = audioCtx.currentTime;
+          const dur = randRange(0.008, 0.025);
+          const centerFreq = randRange(1200, 2800);
+          const qVal = randRange(2.4, 5.4);
+          const peakAmp = Math.pow(Math.random(), 1.3) * 0.36 + 0.08;
+          const pan = randRange(-0.75, 0.75);
+
+          const src = audioCtx.createBufferSource();
+          src.buffer = buffers.white;
+          const offset = randRange(0, Math.max(0.05, buffers.white.duration - dur - 0.02));
+
+          const bp = audioCtx.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.setValueAtTime(centerFreq, now);
+          bp.Q.setValueAtTime(qVal, now);
+
+          const env = audioCtx.createGain();
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.linearRampToValueAtTime(peakAmp, now + 0.0018);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+          const panner = createPanner(audioCtx, pan);
+
+          src.connect(bp);
+          bp.connect(env);
+          env.connect(panner);
+          panner.connect(masterGain);
+
+          src.onended = () => {
+            try { src.disconnect(); } catch (e) {}
+            try { bp.disconnect(); } catch (e) {}
+            try { env.disconnect(); } catch (e) {}
+            try { panner.disconnect(); } catch (e) {}
+          };
+
+          src.start(now, offset, dur + 0.005);
+        }
+
+        /* 檐下細雨：單次屋簷滴水共鳴（正弦波 35ms 快速音高上滑 ~900Hz → 1450Hz ＋ 柔和衰減，立體聲 -0.75~+0.75） */
+        function triggerWaterDrip(audioCtx, masterGain) {
+          const now = audioCtx.currentTime;
+          const startFreq = randRange(780, 1080);
+          const endFreq = startFreq * randRange(1.52, 1.72);
+          const tailDur = randRange(0.075, 0.12);
+          const peakAmp = randRange(0.075, 0.19);
+          const pan = randRange(-0.75, 0.75);
+
+          const osc = audioCtx.createOscillator();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(startFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.035);
+
+          const env = audioCtx.createGain();
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.linearRampToValueAtTime(peakAmp, now + 0.003);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + tailDur);
+
+          const panner = createPanner(audioCtx, pan);
+
+          osc.connect(env);
+          env.connect(panner);
+          panner.connect(masterGain);
+
+          osc.onended = () => {
+            try { osc.disconnect(); } catch (e) {}
+            try { env.disconnect(); } catch (e) {}
+            try { panner.disconnect(); } catch (e) {}
+          };
+
+          osc.start(now);
+          osc.stop(now + tailDur + 0.01);
         }
 
         function setSoundscape(mode, volPercent) {
@@ -4220,75 +4762,189 @@
           stopCurrent(0.2);
           if (myGen !== soundGenId) return;
 
+          const buffers = getNoiseBuffers(audioCtx);
           const masterGain = audioCtx.createGain();
-          const targetVol = Math.max(0.001, (volPercent / 100) * (mode === "hearth" ? 0.36 : 0.32));
+          const scale = mode === "hearth" ? 0.56 : 0.54;
+          const targetVol = volPercent <= 0 ? 0.0001 : Math.max(0.0001, (volPercent / 100) * scale);
           const now = audioCtx.currentTime;
+
           masterGain.gain.setValueAtTime(0.0001, now);
-          masterGain.gain.linearRampToValueAtTime(targetVol, now + 0.22);
+          masterGain.gain.linearRampToValueAtTime(targetVol, now + 0.25);
           masterGain.connect(audioCtx.destination);
 
-          const sources = [];
+          const session = {
+            genId: myGen,
+            mode,
+            masterGain,
+            sources: [],
+            nodes: [],
+            timers: new Set()
+          };
+          currentNodes = session;
 
           if (mode === "hearth") {
-            const src = audioCtx.createBufferSource();
-            src.buffer = createNoiseBuffer(audioCtx, "brown");
-            src.loop = true;
+            /* 層 1：餘燼深層暖底（Ember Warmth — 限縮於 140Hz 以下、低比重溫潤底層） */
+            const emberSrc = audioCtx.createBufferSource();
+            emberSrc.buffer = buffers.brown;
+            emberSrc.loop = true;
 
-            const lowpass = audioCtx.createBiquadFilter();
-            lowpass.type = "lowpass";
-            lowpass.frequency.setValueAtTime(240, now);
-            lowpass.Q.setValueAtTime(0.7, now);
+            const emberLp = audioCtx.createBiquadFilter();
+            emberLp.type = "lowpass";
+            emberLp.frequency.setValueAtTime(132, now);
+            emberLp.Q.setValueAtTime(0.7, now);
 
-            const warmth = audioCtx.createBiquadFilter();
-            warmth.type = "peaking";
-            warmth.frequency.setValueAtTime(110, now);
-            warmth.gain.setValueAtTime(3.5, now);
+            const emberWarm = audioCtx.createBiquadFilter();
+            emberWarm.type = "peaking";
+            emberWarm.frequency.setValueAtTime(84, now);
+            emberWarm.gain.setValueAtTime(3.0, now);
 
-            src.connect(lowpass);
-            lowpass.connect(warmth);
-            warmth.connect(masterGain);
-            src.start(now);
-            sources.push(src);
+            const emberGain = audioCtx.createGain();
+            emberGain.gain.setValueAtTime(0.32, now);
+
+            emberSrc.connect(emberLp);
+            emberLp.connect(emberWarm);
+            emberWarm.connect(emberGain);
+            emberGain.connect(masterGain);
+            emberSrc.start(now);
+            session.sources.push(emberSrc);
+            session.nodes.push(emberLp, emberWarm, emberGain);
+
+            /* 層 2：火舌舔舐呼呼聲（Flame Flutter — 不規則低頻動態推拉 180Hz ↔ 480Hz 濾波與增益） */
+            const flameSrc = audioCtx.createBufferSource();
+            flameSrc.buffer = buffers.brown;
+            flameSrc.loop = true;
+
+            const flameHp = audioCtx.createBiquadFilter();
+            flameHp.type = "highpass";
+            flameHp.frequency.setValueAtTime(95, now);
+
+            const flameLp = audioCtx.createBiquadFilter();
+            flameLp.type = "lowpass";
+            flameLp.frequency.setValueAtTime(300, now);
+            flameLp.Q.setValueAtTime(1.5, now);
+
+            const flameGain = audioCtx.createGain();
+            flameGain.gain.setValueAtTime(0.28, now);
+
+            /* 雙非整數倍慢速 LFO 營造有機對流起伏 */
+            const lfoFreqA = audioCtx.createOscillator();
+            lfoFreqA.type = "sine";
+            lfoFreqA.frequency.setValueAtTime(0.27, now);
+            const lfoFreqAGain = audioCtx.createGain();
+            lfoFreqAGain.gain.setValueAtTime(95, now);
+            lfoFreqA.connect(lfoFreqAGain);
+            lfoFreqAGain.connect(flameLp.frequency);
+
+            const lfoFreqB = audioCtx.createOscillator();
+            lfoFreqB.type = "sine";
+            lfoFreqB.frequency.setValueAtTime(0.63, now);
+            const lfoFreqBGain = audioCtx.createGain();
+            lfoFreqBGain.gain.setValueAtTime(48, now);
+            lfoFreqB.connect(lfoFreqBGain);
+            lfoFreqBGain.connect(flameLp.frequency);
+
+            const lfoAmp = audioCtx.createOscillator();
+            lfoAmp.type = "sine";
+            lfoAmp.frequency.setValueAtTime(0.41, now);
+            const lfoAmpGain = audioCtx.createGain();
+            lfoAmpGain.gain.setValueAtTime(0.09, now);
+            lfoAmp.connect(lfoAmpGain);
+            lfoAmpGain.connect(flameGain.gain);
+
+            flameSrc.connect(flameHp);
+            flameHp.connect(flameLp);
+            flameLp.connect(flameGain);
+            flameGain.connect(masterGain);
+
+            flameSrc.start(now, 1.35);
+            lfoFreqA.start(now);
+            lfoFreqB.start(now);
+            lfoAmp.start(now);
+            session.sources.push(flameSrc, lfoFreqA, lfoFreqB, lfoAmp);
+            session.nodes.push(flameHp, flameLp, flameGain, lfoFreqAGain, lfoFreqBGain, lfoAmpGain);
+
+            /* 不規則火舌氣流推拉排程（180Hz ~ 480Hz 範圍內平滑呼吸） */
+            const scheduleFlameBreath = () => {
+              const t = audioCtx.currentTime;
+              const nextCutoff = randRange(210, 420);
+              const nextGain = randRange(0.2, 0.36);
+              flameLp.frequency.setTargetAtTime(nextCutoff, t, randRange(0.18, 0.45));
+              flameGain.gain.setTargetAtTime(nextGain, t, randRange(0.16, 0.4));
+              registerTimer(session, scheduleFlameBreath, randRange(360, 880));
+            };
+            registerTimer(session, scheduleFlameBreath, 180);
+
+            /* 層 3 & 4：木柴爆裂劈啪聲 ＋ 左右立體聲場（平均每秒 1~4 次，大小錯落） */
+            const scheduleCrackle = () => {
+              triggerWoodCrackle(audioCtx, buffers, masterGain);
+              /* 偶發連環小火星爆裂（28ms~72ms 雙響） */
+              if (Math.random() < 0.28) {
+                registerTimer(session, () => {
+                  triggerWoodCrackle(audioCtx, buffers, masterGain);
+                }, randRange(28, 72));
+              }
+              registerTimer(session, scheduleCrackle, randRange(210, 760));
+            };
+            registerTimer(session, scheduleCrackle, randRange(90, 260));
           } else if (mode === "rain") {
-            const src = audioCtx.createBufferSource();
-            src.buffer = createNoiseBuffer(audioCtx, "pink");
-            src.loop = true;
+            /* 層 1：遠景細雨沙沙底層（Soft Rain Wash — 低比重柔霧粉紅噪音，濾除刺耳高頻嘶嘶聲） */
+            const washSrc = audioCtx.createBufferSource();
+            washSrc.buffer = buffers.pink;
+            washSrc.loop = true;
 
-            const hp = audioCtx.createBiquadFilter();
-            hp.type = "highpass";
-            hp.frequency.setValueAtTime(260, now);
+            const washHp = audioCtx.createBiquadFilter();
+            washHp.type = "highpass";
+            washHp.frequency.setValueAtTime(240, now);
 
-            const lp = audioCtx.createBiquadFilter();
-            lp.type = "lowpass";
-            lp.frequency.setValueAtTime(1850, now);
-            lp.Q.setValueAtTime(0.5, now);
+            const washLp = audioCtx.createBiquadFilter();
+            washLp.type = "lowpass";
+            washLp.frequency.setValueAtTime(1120, now);
+            washLp.Q.setValueAtTime(0.5, now);
 
-            const body = audioCtx.createBiquadFilter();
-            body.type = "bandpass";
-            body.frequency.setValueAtTime(860, now);
-            body.Q.setValueAtTime(0.45, now);
+            const washGain = audioCtx.createGain();
+            washGain.gain.setValueAtTime(0.24, now);
 
-            src.connect(hp);
-            hp.connect(lp);
-            lp.connect(masterGain);
+            washSrc.connect(washHp);
+            washHp.connect(washLp);
+            washLp.connect(washGain);
+            washGain.connect(masterGain);
+            washSrc.start(now);
+            session.sources.push(washSrc);
+            session.nodes.push(washHp, washLp, washGain);
 
-            hp.connect(body);
-            body.connect(masterGain);
+            /* 層 2：雨打雨遮／屋簷顆粒聲（Roof & Canopy Patter — 8ms~25ms 微型顆粒，立體聲 -0.75~+0.75） */
+            const schedulePatter = () => {
+              triggerRainPatter(audioCtx, buffers, masterGain);
+              if (Math.random() < 0.32) {
+                registerTimer(session, () => {
+                  triggerRainPatter(audioCtx, buffers, masterGain);
+                }, randRange(18, 48));
+              }
+              registerTimer(session, schedulePatter, randRange(48, 195));
+            };
+            registerTimer(session, schedulePatter, randRange(40, 120));
 
-            src.start(now);
-            sources.push(src);
+            /* 層 3 & 4：屋簷滴水聲（Eave Water Drips — 正弦波 35ms 上滑滴答 ＋ 寬幅立體聲場） */
+            const scheduleDrip = () => {
+              triggerWaterDrip(audioCtx, masterGain);
+              if (Math.random() < 0.22) {
+                registerTimer(session, () => {
+                  triggerWaterDrip(audioCtx, masterGain);
+                }, randRange(150, 290));
+              }
+              registerTimer(session, scheduleDrip, randRange(460, 1550));
+            };
+            registerTimer(session, scheduleDrip, randRange(160, 420));
           }
-
-          currentNodes = { mode, masterGain, sources };
         }
 
         function updateVolume(volPercent) {
           if (!currentNodes || !ctx) return;
           const now = ctx.currentTime;
-          const scale = currentNodes.mode === "hearth" ? 0.36 : 0.32;
-          const targetVol = Math.max(0.0001, (volPercent / 100) * scale);
+          const scale = currentNodes.mode === "hearth" ? 0.56 : 0.54;
+          const targetVol = volPercent <= 0 ? 0.0001 : Math.max(0.0001, (volPercent / 100) * scale);
           currentNodes.masterGain.gain.cancelScheduledValues(now);
-          currentNodes.masterGain.gain.setTargetAtTime(targetVol, now, 0.06);
+          currentNodes.masterGain.gain.setTargetAtTime(targetVol, now, 0.05);
         }
 
         function playChime(gentleSingle) {
@@ -4320,7 +4976,16 @@
         }
 
         unlockOnFirstGesture();
-        return { unlockAudio, setSoundscape, updateVolume, playChime, stopAll: () => stopCurrent(0.1) };
+        return {
+          unlockAudio,
+          setSoundscape,
+          updateVolume,
+          playChime,
+          stopAll: () => {
+            soundGenId += 1;
+            stopCurrent(0.1);
+          }
+        };
       })();
 
       /* =========================================================
@@ -5169,6 +5834,7 @@
 
       els.soundBtns.forEach((btn) => {
         btn.addEventListener("click", () => {
+          AudioEngine.unlockAudio();
           state.soundMode = btn.dataset.sound;
           saveState();
           renderSoundUI();
