@@ -2759,9 +2759,96 @@
        手機版（< 768px）：無模糊極速合成 ＋ 首屏一屏收束 ＋ 四款主題 Edge-Peek 專屬構圖
        ========================================================= */
     @media (max-width: 767px) {
+      /* 修正 3：主題色彩過渡收斂為同步 0.12s linear，杜絕快速連點閃爍與殘影 */
+      :root,
+      [data-theme="glass"],
+      [data-theme="paper"],
+      [data-theme="midnight"],
+      [data-theme="matcha"] {
+        --theme-transition: background-color 0.12s linear, color 0.12s linear, border-color 0.12s linear, box-shadow 0.12s linear, stroke 0.12s linear;
+      }
+
+      /* 修正 2：鎖定 html, body 寬度與實心主題底色，徹底消除手機右側白色垂直邊帶 */
+      html,
+      body {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+        scrollbar-gutter: auto;
+        background-color: var(--page-base-color);
+      }
+
+      html {
+        transition: background-color 0.12s linear;
+      }
+
+      body {
+        transition: background-color 0.12s linear, color 0.12s linear;
+      }
+
+      /* 固定背景與動態畫布改用 inset: 0; width: 100%; height: 100% 取代 100vw，杜絕右側露白 */
+      .page-bg-layer,
+      .ambient-stage {
+        inset: 0;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      .page-bg-layer {
+        transition: background-color 0.12s linear;
+      }
+
       .ambient-stage,
       .glass-wave-wrap {
         will-change: auto;
+      }
+
+      .ambient-scene {
+        inset: 0;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        transition: opacity 0.12s linear, visibility 0.12s linear;
+      }
+
+      button, .spring-btn {
+        transition:
+          transform 0.34s var(--ease-spring),
+          background-color 0.12s linear,
+          background 0.12s linear,
+          color 0.12s linear,
+          border-color 0.12s linear,
+          box-shadow 0.12s linear,
+          opacity 0.12s linear;
+      }
+
+      .date-dot {
+        transition: background 0.12s linear;
+      }
+
+      .ring-track {
+        transition: stroke 0.12s linear;
+      }
+
+      .ring-progress {
+        transition: stroke-dashoffset 0.35s var(--ease-smooth), stroke 0.12s linear;
+      }
+
+      .timer-badge {
+        transition: color 0.12s linear;
+      }
+
+      .drawer-backdrop {
+        transition: opacity 0.35s ease, visibility 0.35s ease, background-color 0.12s linear;
+      }
+
+      .drawer-panel {
+        transition: transform 0.42s var(--ease-smooth), background-color 0.12s linear, border-color 0.12s linear;
       }
 
       .app-shell {
@@ -2803,7 +2890,7 @@
         padding-bottom: 8px;
       }
 
-      /* 卸除手機端即時毛玻璃重繪負擔，改以高質感半透明微漸層霧面底色 */
+      /* 卸除手機端即時毛玻璃重繪負擔，並以 GPU 持久合成圖層防止切換主題瞬間閃沒一幀 */
       .main-card {
         padding: 14px 14px 13px;
         border-radius: 24px;
@@ -2812,6 +2899,10 @@
         backdrop-filter: none;
         background-color: var(--mobile-card-bg-color);
         background-image: var(--mobile-card-bg);
+        -webkit-backface-visibility: hidden;
+        backface-visibility: hidden;
+        transform: translateZ(0);
+        transition: background-color 0.12s linear, color 0.12s linear, border-color 0.12s linear, box-shadow 0.12s linear;
       }
 
       .custom-panel,
@@ -3012,55 +3103,111 @@
       .pp-7 { left: 3%;    width: 15px; height: 12px; }
       .pp-8 { right: 3%;   width: 16px; height: 13px; }
 
-      /* --- 手機專屬 3：月夜（midnight）右上漢堡鍵正下方弦月 ＋ Edge-Peek 十字閃星 ＋ 三道錯落十字星芒流星 --- */
+      /* --- 手機專屬 3：月夜（midnight）右上無遮擋天際弦月 ＋ 上下開放夜空帶三道錯落十字流星 --- */
       .moon-anchor {
-        top: 90px;
-        right: 14px;
+        top: 10px;
+        right: 20px;
         left: auto;
-        width: 82px;
-        height: 82px;
+        width: 26px;
+        height: 26px;
       }
 
       .moon-halo-outer {
-        inset: -62%;
-        background: radial-gradient(circle, rgba(176, 212, 255, 0.42) 0%, rgba(132, 174, 242, 0.2) 46%, rgba(126, 166, 234, 0) 74%);
+        inset: -72%;
+        background: radial-gradient(circle, rgba(176, 212, 255, 0.46) 0%, rgba(132, 174, 242, 0.22) 48%, rgba(126, 166, 234, 0) 74%);
       }
 
       .moon-halo-inner {
-        inset: -28%;
-        background: radial-gradient(circle, rgba(236, 246, 255, 0.58) 0%, rgba(182, 214, 255, 0.28) 50%, rgba(176, 208, 252, 0) 76%);
+        inset: -34%;
+        background: radial-gradient(circle, rgba(236, 246, 255, 0.64) 0%, rgba(182, 214, 255, 0.32) 52%, rgba(176, 208, 252, 0) 76%);
       }
 
       .moon-crescent-svg {
-        filter: drop-shadow(0 0 18px rgba(206, 230, 255, 0.78));
+        filter: drop-shadow(0 0 10px rgba(206, 230, 255, 0.86));
       }
 
-      /* 手機端三道十字流星軌道：於頂部天際帶與底部留白區從容劃過 */
+      /* 第 1 道流星：10° 平緩斜角橫越頂部開放天際帶（全程位於 .main-card 上緣之上） */
       .shooting-star-1 {
-        --meteor-angle: -37deg;
-        --meteor-dist: -145vw;
-        top: 6%;
-        right: -185px;
-        width: 186px;
-        height: 36px;
+        top: 14px;
+        right: -136px;
+        bottom: auto;
+        width: 132px;
+        height: 24px;
+        animation: meteorMobileTop1 14s cubic-bezier(0.22, 0.85, 0.45, 1) 1.0s infinite;
       }
 
+      /* 第 2 道流星：12° 平緩斜角接續橫越頂部開放天際帶（top: 14px ～ 72px 安全可視範圍） */
       .shooting-star-2 {
-        --meteor-angle: -40deg;
-        --meteor-dist: -140vw;
-        top: 14%;
-        right: -170px;
-        width: 168px;
-        height: 32px;
+        top: 22px;
+        right: -124px;
+        bottom: auto;
+        width: 120px;
+        height: 22px;
+        animation: meteorMobileTop2 14s cubic-bezier(0.22, 0.85, 0.45, 1) 5.5s infinite;
       }
 
+      /* 第 3 道流星：劃過 .main-card 下方、頁尾 蔡 · 077 兩側開放夜空帶 */
       .shooting-star-3 {
-        --meteor-angle: -35deg;
-        --meteor-dist: -136vw;
-        bottom: 10%;
-        right: -155px;
-        width: 152px;
-        height: 30px;
+        top: auto;
+        bottom: 52px;
+        right: -122px;
+        width: 118px;
+        height: 22px;
+        animation: meteorMobileBottom3 14s cubic-bezier(0.22, 0.85, 0.45, 1) 9.8s infinite;
+      }
+
+      @keyframes meteorMobileTop1 {
+        0% {
+          transform: rotate(-10deg) translate3d(0, 0, 0);
+          opacity: 0;
+          animation-timing-function: cubic-bezier(0.22, 0.85, 0.45, 1);
+        }
+        2.4% {
+          opacity: 1;
+        }
+        16.8% {
+          opacity: 0.9;
+        }
+        22.85%, 100% {
+          transform: rotate(-10deg) translate3d(-128vw, 0, 0);
+          opacity: 0;
+        }
+      }
+
+      @keyframes meteorMobileTop2 {
+        0% {
+          transform: rotate(-12deg) translate3d(0, 0, 0);
+          opacity: 0;
+          animation-timing-function: cubic-bezier(0.22, 0.85, 0.45, 1);
+        }
+        2.2% {
+          opacity: 0.95;
+        }
+        14.5% {
+          opacity: 0.86;
+        }
+        19.65%, 100% {
+          transform: rotate(-12deg) translate3d(-124vw, 0, 0);
+          opacity: 0;
+        }
+      }
+
+      @keyframes meteorMobileBottom3 {
+        0% {
+          transform: rotate(-10deg) translate3d(0, 0, 0);
+          opacity: 0;
+          animation-timing-function: cubic-bezier(0.22, 0.85, 0.45, 1);
+        }
+        2.0% {
+          opacity: 0.92;
+        }
+        12.6% {
+          opacity: 0.84;
+        }
+        17.15%, 100% {
+          transform: rotate(-10deg) translate3d(-124vw, 0, 0);
+          opacity: 0;
+        }
       }
 
       .night-star {
