@@ -1321,6 +1321,7 @@
     .timer-ring-wrap   { order: 5; }
     .break-guide-box   { order: 6; }
     .flow-choice-box   { order: 7; }
+    .flow-panel        { order: 8; }
     .pause-panel       { order: 8; }
     .controls          { order: 9; }
     .thought-box       { order: 10; }
@@ -1696,7 +1697,7 @@
       display: inline-flex;
     }
 
-    /* 專注完成：心流延展 / 進入小憩 選擇區 */
+    /* 專注完成：保留舊選擇區結構（自動進入心流模式時不顯示） */
     .flow-choice-box {
       width: 100%;
       display: none;
@@ -1723,6 +1724,38 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
+    }
+
+    /* 極簡心流延展狀態框（比照暫停面板，純淨無小憩標籤方框） */
+    .flow-panel {
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--flow-border);
+    }
+
+    .flow-panel.is-open {
+      display: flex;
+    }
+
+    .flow-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+
+    .flow-elapsed {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--flow-accent);
     }
 
     /* 暫停防失聯：小憩回神輕喚（零幾何抖動離席標籤方框） */
@@ -2169,6 +2202,12 @@
       min-height: 44px;
     }
 
+    .field-row-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
     .btn-drawer {
       padding: 9px 14px;
       min-height: 44px;
@@ -2177,6 +2216,9 @@
       font-weight: 700;
       white-space: nowrap;
       flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .btn-drawer-primary {
@@ -2223,18 +2265,29 @@
       overflow-wrap: anywhere;
     }
 
+    .peer-code-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
     .peer-room-code {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
-      margin-top: 6px;
-      padding: 6px 10px;
-      border-radius: 10px;
+      flex: 1;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 12px;
       background-color: var(--accent-soft);
       color: var(--accent);
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       letter-spacing: 0.08em;
+      white-space: nowrap;
     }
 
     .peer-partner-card {
@@ -2906,6 +2959,7 @@
       }
 
       .custom-panel,
+      .flow-panel,
       .pause-panel,
       .flow-choice-box,
       .thought-box,
@@ -3344,9 +3398,17 @@
         flex-direction: column;
       }
 
-      .field-row-stackable input,
-      .field-row-stackable button {
+      .field-row-stackable > input,
+      .field-row-stackable > button {
         width: 100%;
+      }
+
+      .field-row-stackable > .field-row-actions {
+        width: 100%;
+      }
+
+      .field-row-stackable > .field-row-actions > button {
+        flex: 1;
       }
     }
   </style>
@@ -3910,12 +3972,20 @@
             <button type="button" id="applyCustomBtn" class="custom-apply-btn">套用</button>
           </div>
 
-          <!-- 倒數歸零後：心流延展 / 進入小憩 選擇 -->
+          <!-- 保留原有選擇區 DOM（自動心流延展流程下保持隱藏） -->
           <div class="flow-choice-box" id="flowChoiceBox">
             <div class="flow-choice-title">這段專注已圓滿落地，想延續餘韻或歇息片刻？</div>
             <div class="flow-choice-actions">
               <button type="button" id="enterBreakBtn" class="ctrl-btn btn-primary is-break-btn">進入小憩</button>
               <button type="button" id="enterFlowBtn" class="ctrl-btn btn-primary is-flow-btn">開啟心流延展</button>
+            </div>
+          </div>
+
+          <!-- 心流延展純淨狀態框（比照暫停面板位置與視覺，不顯示三個小憩標籤方框） -->
+          <div class="flow-panel" id="flowPanel" aria-live="polite">
+            <div class="flow-header">
+              <span>心流延展中 · 持續專注</span>
+              <span class="flow-elapsed" id="flowElapsedDisplay">00:00</span>
             </div>
           </div>
 
@@ -4016,9 +4086,12 @@
             <button type="button" id="createRoomBtn" class="btn-drawer btn-drawer-primary" style="flex: 1;">建立靜室</button>
             <button type="button" id="leaveRoomBtn" class="btn-drawer btn-drawer-outline" style="display: none;">離開靜室</button>
           </div>
-          <div class="field-row">
+          <div class="field-row field-row-stackable" id="joinRoomRow">
             <input type="text" id="joinCodeInput" maxlength="12" placeholder="輸入夥伴靜室密語" autocomplete="off" aria-label="輸入夥伴靜室密語" />
-            <button type="button" id="joinRoomBtn" class="btn-drawer btn-drawer-outline">加入</button>
+            <div class="field-row-actions">
+              <button type="button" id="pasteJoinCodeBtn" class="btn-drawer btn-drawer-soft">貼上</button>
+              <button type="button" id="joinRoomBtn" class="btn-drawer btn-drawer-outline">加入</button>
+            </div>
           </div>
         </div>
 
@@ -4051,9 +4124,12 @@
         <div class="field-row">
           <button type="button" id="copyMarkBtn" class="btn-drawer btn-drawer-soft" style="flex: 1;">複製我的時光印記</button>
         </div>
-        <div class="field-row field-row-stackable">
+        <div class="field-row field-row-stackable" id="importMarkRow">
           <input type="text" id="importMarkInput" placeholder="貼上夥伴的時光印記…" autocomplete="off" aria-label="貼上夥伴的時光印記" />
-          <button type="button" id="importMarkBtn" class="btn-drawer btn-drawer-primary">匯入</button>
+          <div class="field-row-actions">
+            <button type="button" id="pasteMarkBtn" class="btn-drawer btn-drawer-soft">貼上</button>
+            <button type="button" id="importMarkBtn" class="btn-drawer btn-drawer-primary">匯入</button>
+          </div>
         </div>
         <div class="feedback-msg" id="markFeedback" aria-live="polite"></div>
       </section>
@@ -4214,7 +4290,7 @@
       })();
 
       /* =========================================================
-2. 日期與時間格式化工具
+2. 日期、剪貼簿與時間格式化工具
          ========================================================= */
       function pad2(num) {
         return String(num).padStart(2, "0");
@@ -4306,6 +4382,57 @@
         return (hash >>> 0).toString(36);
       }
 
+      function fallbackCopyExecCommand(text) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.top = "-9999px";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          ta.setSelectionRange(0, text.length);
+          const ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          return Boolean(ok);
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function copyTextToClipboard(text) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          return navigator.clipboard.writeText(text)
+            .then(() => true)
+            .catch(() => fallbackCopyExecCommand(text));
+        }
+        return Promise.resolve(fallbackCopyExecCommand(text));
+      }
+
+      async function pasteToInput(inputEl, onFeedback, normalizeFn) {
+        if (!navigator.clipboard || typeof navigator.clipboard.readText !== "function") {
+          inputEl.focus();
+          onFeedback("請長按輸入框貼上", true);
+          return;
+        }
+        try {
+          const rawText = await navigator.clipboard.readText();
+          if (!rawText || !rawText.trim()) {
+            inputEl.focus();
+            onFeedback("剪貼簿目前無文字，請長按輸入框貼上", true);
+            return;
+          }
+          inputEl.value = typeof normalizeFn === "function" ? normalizeFn(rawText) : rawText.trim();
+          inputEl.focus();
+          onFeedback("已從剪貼簿貼上。", false);
+        } catch (e) {
+          inputEl.focus();
+          onFeedback("請長按輸入框貼上", true);
+        }
+      }
+
       /* 更新按鈕文字而不破壞內建 .ripple-host 層 */
       function setButtonLabel(btn, text) {
         if (!btn) return;
@@ -4365,6 +4492,10 @@
           if (!["light", "deep", "custom"].includes(merged.mode)) merged.mode = "light";
           if (!["focus", "break"].includes(merged.phase)) merged.phase = "focus";
           if (!["idle", "running", "paused", "awaitingChoice", "flow"].includes(merged.status)) merged.status = "idle";
+          if (merged.status === "awaitingChoice") {
+            merged.status = "flow";
+            merged.flowStartTimestamp = Date.now();
+          }
           if (!["silent", "hearth", "rain"].includes(merged.soundMode)) merged.soundMode = "silent";
           merged.customFocus = parsed.customFocus != null ? sanitizeMinutes(parsed.customFocus) : 25;
           merged.customBreak = parsed.customBreak != null ? sanitizeMinutes(parsed.customBreak) : 5;
@@ -4464,6 +4595,8 @@
         flowChoiceBox: document.getElementById("flowChoiceBox"),
         enterBreakBtn: document.getElementById("enterBreakBtn"),
         enterFlowBtn: document.getElementById("enterFlowBtn"),
+        flowPanel: document.getElementById("flowPanel"),
+        flowElapsedDisplay: document.getElementById("flowElapsedDisplay"),
         pausePanel: document.getElementById("pausePanel"),
         pauseElapsedDisplay: document.getElementById("pauseElapsedDisplay"),
         pauseReasonsContainer: document.getElementById("pauseReasonsContainer"),
@@ -4481,7 +4614,9 @@
         peerControls: document.getElementById("peerControls"),
         createRoomBtn: document.getElementById("createRoomBtn"),
         leaveRoomBtn: document.getElementById("leaveRoomBtn"),
+        joinRoomRow: document.getElementById("joinRoomRow"),
         joinCodeInput: document.getElementById("joinCodeInput"),
+        pasteJoinCodeBtn: document.getElementById("pasteJoinCodeBtn"),
         joinRoomBtn: document.getElementById("joinRoomBtn"),
         peerStatusBanner: document.getElementById("peerStatusBanner"),
         peerPartnerCard: document.getElementById("peerPartnerCard"),
@@ -4491,7 +4626,9 @@
         partnerTotalText: document.getElementById("partnerTotalText"),
         leaderboardList: document.getElementById("leaderboardList"),
         copyMarkBtn: document.getElementById("copyMarkBtn"),
+        importMarkRow: document.getElementById("importMarkRow"),
         importMarkInput: document.getElementById("importMarkInput"),
+        pasteMarkBtn: document.getElementById("pasteMarkBtn"),
         importMarkBtn: document.getElementById("importMarkBtn"),
         markFeedback: document.getElementById("markFeedback"),
         ledgerSummaryBadge: document.getElementById("ledgerSummaryBadge"),
@@ -5446,7 +5583,7 @@
       })();
 
       /* =========================================================
-8. 計時核心（時間戳計算、與光波解耦之輕量時間更新、心流延展、暫停輕喚）
+8. 計時核心（時間戳計算、與光波解耦之輕量時間更新、自動心流延展、暫停輕喚）
          ========================================================= */
       let tickInterval = null;
       let breakGuideInterval = null;
@@ -5612,15 +5749,17 @@
         }
       }
 
-      /* 心流延展專屬輕量刷新：僅更新正向累加時間與標題，絕不干擾按鍵光波層 */
+      /* 心流延展專屬輕量刷新：僅更新正向累加時間、純淨心流狀態框與標題，絕不干擾按鍵光波層 */
       function updateFlowTimerOnly() {
         if (state.status !== "flow") return;
         const sec = getCurrentDisplaySeconds();
         if (sec === lastRenderedFlowSec) return;
         lastRenderedFlowSec = sec;
 
-        const formatted = `+${formatClock(sec)}`;
+        const rawClock = formatClock(sec);
+        const formatted = `+${rawClock}`;
         els.timerDisplay.textContent = formatted;
+        els.flowElapsedDisplay.textContent = rawClock;
         if (!titleFlashInterval) {
           document.title = `${formatted} 心流延展 · 靜謐時光`;
         }
@@ -5644,11 +5783,13 @@
           lastRenderedRunningSec = -1;
           els.timerBadge.textContent = "心流延展 · 餘韻累加";
           els.ringProgress.style.strokeDashoffset = "0";
-          const formatted = `+${formatClock(sec)}`;
+          const rawClock = formatClock(sec);
+          const formatted = `+${rawClock}`;
           els.timerDisplay.textContent = formatted;
+          els.flowElapsedDisplay.textContent = rawClock;
           els.statusText.textContent = "思緒清澈流動，從容延續";
           if (!titleFlashInterval) document.title = `${formatted} 心流延展 · 靜謐時光`;
-          setButtonLabel(els.startBtn, "結束心流 · 進入小憩");
+          setButtonLabel(els.startBtn, "結束延展並進入小憩");
           els.startBtn.disabled = false;
           els.resetBtn.disabled = false;
         } else {
@@ -5690,13 +5831,6 @@
             setButtonLabel(els.startBtn, "繼續計時");
             els.startBtn.disabled = false;
             els.resetBtn.disabled = false;
-          } else if (state.status === "awaitingChoice") {
-            lastRenderedRunningSec = -1;
-            els.statusText.textContent = "本輪專注已圓滿落地";
-            if (!titleFlashInterval) document.title = "專注完成 · 靜謐時光";
-            setButtonLabel(els.startBtn, "重新開始");
-            els.startBtn.disabled = false;
-            els.resetBtn.disabled = false;
           } else {
             lastRenderedRunningSec = -1;
             els.statusText.textContent = isBreak ? "放慢呼吸，迎接小憩" : "靜心準備，隨時啟程";
@@ -5707,7 +5841,8 @@
           }
         }
 
-        els.flowChoiceBox.classList.toggle("is-open", state.status === "awaitingChoice");
+        els.flowChoiceBox.classList.toggle("is-open", false);
+        els.flowPanel.classList.toggle("is-open", isFlow);
         els.pausePanel.classList.toggle("is-open", state.status === "paused");
         if (state.status === "paused") {
           renderPauseReasons();
@@ -5749,8 +5884,11 @@
 
         if (finishedPhase === "focus") {
           addFocusRecord(state.totalDurationSec, true);
-          state.status = "awaitingChoice";
-          startTitleFlash("🔔 專注完成 · 靜謐時光", "✨ 時間到 · 靜謐時光");
+          state.status = "flow";
+          state.flowStartTimestamp = Date.now();
+          state.pauseStartTimestamp = null;
+          state.pauseNudgeTriggered = false;
+          startTitleFlash("🔔 專注完成 · 心流延展中", "✨ 持續專注 · 靜謐時光");
         } else {
           state.status = "idle";
           state.phase = "focus";
@@ -6457,8 +6595,12 @@
       }
 
       /* =========================================================
-14. 同行時光錄 & 時光印記（唯一識別碼 + 校驗碼 + 防重複匯入）
+14. 同行時光錄 & 時光印記（唯一識別碼 + 校驗碼 + 前綴正規化 + 防重複匯入）
          ========================================================= */
+      function normalizeTimeMarkInput(rawStr) {
+        return String(rawStr || "").trim().replace(/^tmk1\s*:/i, "TMK1:");
+      }
+
       function encodeTimeMark() {
         const name = (state.nickname || "靜室旅人").trim().slice(0, 16) || "靜室旅人";
         const mins = getTotalSelfMinutes();
@@ -6479,12 +6621,12 @@
       }
 
       function decodeTimeMark(rawStr) {
-        const trimmed = String(rawStr || "").trim();
-        if (!trimmed || !trimmed.startsWith("TMK1:")) {
+        const normalized = normalizeTimeMarkInput(rawStr);
+        if (!normalized || !normalized.startsWith("TMK1:")) {
           return { ok: false, error: "時光印記格式錯誤，請確認是否完整複製（應以 TMK1: 開頭）。" };
         }
         try {
-          const b64 = trimmed.slice(5);
+          const b64 = normalized.slice(5);
           if (!/^[A-Za-z0-9+/=]+$/.test(b64)) {
             return { ok: false, error: "時光印記格式錯誤，包含無效字元。" };
           }
@@ -6595,30 +6737,18 @@
 
       els.copyMarkBtn.addEventListener("click", () => {
         const mark = encodeTimeMark();
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(mark).then(() => {
+        copyTextToClipboard(mark).then((ok) => {
+          if (ok) {
             setMarkFeedback("已複製你的時光印記，快分享給同行夥伴吧。", false);
-          }).catch(() => fallbackCopyText(mark));
-        } else {
-          fallbackCopyText(mark);
-        }
+          } else {
+            setMarkFeedback("瀏覽器限制自動複製，請手動複製印記。", true);
+          }
+        });
       });
 
-      function fallbackCopyText(text) {
-        try {
-          const ta = document.createElement("textarea");
-          ta.value = text;
-          ta.style.position = "fixed";
-          ta.style.opacity = "0";
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand("copy");
-          document.body.removeChild(ta);
-          setMarkFeedback("已複製你的時光印記，快分享給同行夥伴吧。", false);
-        } catch (e) {
-          setMarkFeedback("瀏覽器限制自動複製，請手動複製印記。", true);
-        }
-      }
+      els.pasteMarkBtn.addEventListener("click", () => {
+        pasteToInput(els.importMarkInput, setMarkFeedback, normalizeTimeMarkInput);
+      });
 
       els.importMarkBtn.addEventListener("click", () => {
         const result = decodeTimeMark(els.importMarkInput.value);
@@ -6634,6 +6764,7 @@
 
         const existing = state.companions[incoming.id];
         if (existing && incoming.ts < existing.ts) {
+          els.importMarkInput.value = "";
           setMarkFeedback(`已保留「${existing.name}」較新的時光紀錄，未覆蓋舊印記。`, false);
           return;
         }
@@ -6651,20 +6782,38 @@
       });
 
       /* =========================================================
-15. 靜室共讀（PeerJS P2P 連線與 10 秒逾時熔斷）
+15. 靜室共讀（PeerJS P2P 三態互斥、房主持久化監聽、8000ms 逾時保護、一鍵複製/貼上）
          ========================================================= */
       const PEER_PREFIX = "quiet-pomodoro-room-077-";
+      const PEER_TIMEOUT_MS = 8000;
+      let peerRoomState = "idle"; // "idle" | "hosting" | "joined"
+      let peerBusy = false;
+      let hostedRoomCode = null;
       let peerInstance = null;
       let peerConn = null;
       let peerTimeoutTimer = null;
+      let connOpenTimer = null;
       let peerSyncInterval = null;
       let partnerLive = null;
 
+      function syncPeerControlsUI() {
+        const peerAvailable = typeof Peer !== "undefined";
+        const inRoom = peerRoomState === "hosting" || peerRoomState === "joined";
+
+        els.createRoomBtn.style.display = inRoom ? "none" : "";
+        els.leaveRoomBtn.style.display = inRoom ? "" : "none";
+        els.leaveRoomBtn.style.flex = inRoom ? "1" : "";
+        els.joinRoomRow.style.display = inRoom ? "none" : "";
+
+        els.createRoomBtn.disabled = !peerAvailable || peerBusy;
+        els.joinRoomBtn.disabled = !peerAvailable || peerBusy;
+        els.pasteJoinCodeBtn.disabled = !peerAvailable || peerBusy;
+        els.joinCodeInput.disabled = !peerAvailable || peerBusy;
+      }
+
       function checkPeerAvailability() {
+        syncPeerControlsUI();
         if (typeof Peer === "undefined") {
-          els.createRoomBtn.disabled = true;
-          els.joinRoomBtn.disabled = true;
-          els.joinCodeInput.disabled = true;
           els.peerStatusBanner.textContent = "目前處於離線靜謐狀態或連線元件未能載入，靜室共讀暫時休眠；單機專注與所有紀錄皆可正常使用。";
           return false;
         }
@@ -6678,37 +6827,73 @@
         els.peerStatusBanner.appendChild(msgNode);
 
         if (roomCode) {
+          const codeRow = document.createElement("div");
+          codeRow.className = "peer-code-row";
+
           const badge = document.createElement("div");
           badge.className = "peer-room-code";
           badge.textContent = `靜室密語：${roomCode}`;
-          els.peerStatusBanner.appendChild(badge);
+
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "btn-drawer btn-drawer-soft";
+          copyBtn.setAttribute("aria-label", "複製靜室密語");
+          setButtonLabel(copyBtn, "複製");
+
+          let copyRevertTimer = null;
+          copyBtn.addEventListener("click", () => {
+            copyTextToClipboard(roomCode).then((ok) => {
+              if (copyRevertTimer) clearTimeout(copyRevertTimer);
+              setButtonLabel(copyBtn, ok ? "已複製" : "複製失敗");
+              copyRevertTimer = setTimeout(() => {
+                setButtonLabel(copyBtn, "複製");
+                copyRevertTimer = null;
+              }, 1500);
+            });
+          });
+
+          codeRow.appendChild(badge);
+          codeRow.appendChild(copyBtn);
+          els.peerStatusBanner.appendChild(codeRow);
         }
       }
 
-      function clearPeerResources(keepBannerText) {
-        if (peerTimeoutTimer) {
-          clearTimeout(peerTimeoutTimer);
-          peerTimeoutTimer = null;
+      /* 僅清理單筆 DataConnection，絕不銷毀房主持久化的 Peer 監聽實體 */
+      function clearActiveConnectionOnly(targetConn) {
+        if (targetConn && peerConn && targetConn !== peerConn) return;
+        if (connOpenTimer) {
+          clearTimeout(connOpenTimer);
+          connOpenTimer = null;
         }
         if (peerSyncInterval) {
           clearInterval(peerSyncInterval);
           peerSyncInterval = null;
         }
-        if (peerConn) {
-          try { peerConn.close(); } catch (e) {}
-          peerConn = null;
-        }
-        if (peerInstance) {
-          try { peerInstance.destroy(); } catch (e) {}
-          peerInstance = null;
+        const closingConn = targetConn || peerConn;
+        peerConn = null;
+        if (closingConn) {
+          try { closingConn.close(); } catch (e) {}
         }
         partnerLive = null;
         els.peerPartnerCard.classList.remove("is-open");
-        els.leaveRoomBtn.style.display = "none";
-        if (typeof Peer !== "undefined") {
-          els.createRoomBtn.disabled = false;
-          els.joinRoomBtn.disabled = false;
+      }
+
+      /* 完整釋放連線與 Peer 實體，退回 idle 狀態 */
+      function clearPeerResources(keepBannerText) {
+        if (peerTimeoutTimer) {
+          clearTimeout(peerTimeoutTimer);
+          peerTimeoutTimer = null;
         }
+        clearActiveConnectionOnly(null);
+        if (peerInstance) {
+          const oldPeer = peerInstance;
+          peerInstance = null;
+          try { oldPeer.destroy(); } catch (e) {}
+        }
+        peerRoomState = "idle";
+        peerBusy = false;
+        hostedRoomCode = null;
+        syncPeerControlsUI();
         if (!keepBannerText) {
           setPeerBanner("尚未連線，隨時可建立或加入靜室。", null);
         }
@@ -6758,15 +6943,46 @@
         els.partnerTotalText.textContent = `累積 ${formatDurationZh(partnerLive.totalMinutes)}`;
       }
 
-      function bindConnection(conn) {
+      function bindConnection(conn, role) {
         peerConn = conn;
+        if (connOpenTimer) {
+          clearTimeout(connOpenTimer);
+          connOpenTimer = null;
+        }
+
+        /* 單次 DataConnection 8000ms 逾時保護（房主端僅清理該筆失敗嘗試，不銷毀房主 Peer） */
+        if (role === "host") {
+          connOpenTimer = setTimeout(() => {
+            if (peerConn === conn && !conn.open) {
+              clearActiveConnectionOnly(conn);
+              if (peerRoomState === "hosting" && hostedRoomCode) {
+                setPeerBanner("夥伴連線逾時，靜室仍維持開啟，可再次輸入密語重試：", hostedRoomCode);
+              }
+            }
+          }, PEER_TIMEOUT_MS);
+        }
+
         conn.on("open", () => {
+          if (peerConn !== conn) return;
+          if (connOpenTimer) {
+            clearTimeout(connOpenTimer);
+            connOpenTimer = null;
+          }
           if (peerTimeoutTimer) {
             clearTimeout(peerTimeoutTimer);
             peerTimeoutTimer = null;
           }
-          setPeerBanner("已與夥伴連線共讀，彼此的專注節奏正溫柔同步。", null);
-          els.leaveRoomBtn.style.display = "inline-block";
+
+          if (role === "joiner") {
+            peerBusy = false;
+            peerRoomState = "joined";
+            els.joinCodeInput.value = "";
+            syncPeerControlsUI();
+            setPeerBanner("已與夥伴連線共讀，彼此的專注節奏正溫柔同步。", null);
+          } else {
+            setPeerBanner("已與夥伴連線共讀，彼此的專注節奏正溫柔同步。", hostedRoomCode);
+          }
+
           els.peerPartnerCard.classList.add("is-open");
           sendPeerSync();
           if (peerSyncInterval) clearInterval(peerSyncInterval);
@@ -6774,7 +6990,7 @@
         });
 
         conn.on("data", (data) => {
-          if (!data || data.type !== "sync") return;
+          if (peerConn !== conn || !data || data.type !== "sync") return;
           const name = typeof data.nickname === "string" ? data.nickname.trim().slice(0, 16) : "同行夥伴";
           const mins = typeof data.totalMinutes === "number" && Number.isFinite(data.totalMinutes)
             ? Math.max(0, Math.floor(data.totalMinutes))
@@ -6808,49 +7024,97 @@
         });
 
         conn.on("close", () => {
-          clearPeerResources(true);
-          setPeerBanner("夥伴已離開靜室，期待下次再同行。", null);
+          if (peerConn !== conn) return;
+          if (peerRoomState === "hosting") {
+            clearActiveConnectionOnly(conn);
+            setPeerBanner("夥伴已離開靜室，房間仍持續開放，可再次輸入密語加入：", hostedRoomCode);
+          } else {
+            clearPeerResources(true);
+            setPeerBanner("夥伴已離開靜室，期待下次再同行。", null);
+          }
         });
 
         conn.on("error", () => {
-          clearPeerResources(true);
-          setPeerBanner("共讀連線中斷，已恢復單機專注模式。", null);
+          if (peerConn !== conn) return;
+          if (peerRoomState === "hosting") {
+            clearActiveConnectionOnly(conn);
+            setPeerBanner("夥伴連線中斷，靜室仍維持開啟，可再次輸入密語加入：", hostedRoomCode);
+          } else {
+            clearPeerResources(true);
+            setPeerBanner("共讀連線中斷，已恢復單機專注模式。", null);
+          }
         });
       }
+
+      els.pasteJoinCodeBtn.addEventListener("click", () => {
+        pasteToInput(
+          els.joinCodeInput,
+          (msg) => {
+            if (peerRoomState === "idle") {
+              setPeerBanner(msg, null);
+            }
+          },
+          (raw) => raw.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12)
+        );
+      });
 
       els.createRoomBtn.addEventListener("click", () => {
         if (!checkPeerAvailability()) return;
         clearPeerResources(true);
         const code = generateRoomCode();
-        els.createRoomBtn.disabled = true;
-        els.joinRoomBtn.disabled = true;
-        els.leaveRoomBtn.style.display = "inline-block";
+        peerBusy = true;
+        syncPeerControlsUI();
         setPeerBanner("正在開啟靜室，請稍候⋯⋯", null);
 
         peerTimeoutTimer = setTimeout(() => {
           clearPeerResources(true);
-          setPeerBanner("建立靜室逾時（10 秒），請確認網路狀態後再試。", null);
-        }, 10000);
+          setPeerBanner("建立靜室逾時（8 秒），請確認網路狀態後再試。", null);
+        }, PEER_TIMEOUT_MS);
 
         try {
-          peerInstance = new Peer(PEER_PREFIX + code);
-          peerInstance.on("open", () => {
+          const hostPeer = new Peer(PEER_PREFIX + code);
+          peerInstance = hostPeer;
+
+          hostPeer.on("open", () => {
+            if (peerInstance !== hostPeer) return;
             if (peerTimeoutTimer) {
               clearTimeout(peerTimeoutTimer);
               peerTimeoutTimer = null;
             }
-            setPeerBanner("靜室已備好，將下方密語傳給夥伴即可共讀：", code);
+            peerBusy = false;
+            peerRoomState = "hosting";
+            hostedRoomCode = code;
+            syncPeerControlsUI();
+            setPeerBanner("靜室已備好，將下方密語傳給夥伴即可共讀：", hostedRoomCode);
           });
-          peerInstance.on("connection", (conn) => {
-            if (peerConn && peerConn.open) {
-              conn.close();
+
+          hostPeer.on("connection", (conn) => {
+            if (peerInstance !== hostPeer || peerRoomState !== "hosting") {
+              try { conn.close(); } catch (e) {}
               return;
             }
-            bindConnection(conn);
+            if (peerConn && peerConn.open) {
+              try { conn.close(); } catch (e) {}
+              return;
+            }
+            if (peerConn && !peerConn.open) {
+              clearActiveConnectionOnly(peerConn);
+            }
+            bindConnection(conn, "host");
           });
-          peerInstance.on("error", () => {
-            clearPeerResources(true);
-            setPeerBanner("目前無法連接共讀伺服器，單機專注不受影響。", null);
+
+          hostPeer.on("error", (err) => {
+            if (peerInstance !== hostPeer) return;
+            /* 房主房間尚未建立成功時，才退回 idle；已建立成功則保持房主實體持久化，不踢出房主 */
+            if (peerRoomState !== "hosting") {
+              clearPeerResources(true);
+              setPeerBanner("目前無法連接共讀伺服器，單機專注不受影響。", null);
+              return;
+            }
+            const errType = err && err.type ? err.type : "";
+            if (errType === "network" || errType === "server-error" || errType === "socket-error" || errType === "socket-closed") {
+              setPeerBanner("共讀伺服器短暫波動，靜室密語仍保留，稍候可請夥伴重試：", hostedRoomCode);
+            }
           });
         } catch (e) {
           clearPeerResources(true);
@@ -6866,25 +7130,29 @@
           return;
         }
         clearPeerResources(true);
-        els.createRoomBtn.disabled = true;
-        els.joinRoomBtn.disabled = true;
-        els.leaveRoomBtn.style.display = "inline-block";
+        peerBusy = true;
+        syncPeerControlsUI();
         setPeerBanner(`正在前往靜室 ${code}⋯⋯`, null);
 
         peerTimeoutTimer = setTimeout(() => {
           clearPeerResources(true);
-          setPeerBanner("連線逾時（10 秒），請確認密語是否正確或夥伴是否仍在線。", null);
-        }, 10000);
+          setPeerBanner("連線逾時（8 秒），請確認密語是否正確或夥伴是否仍在線。", null);
+        }, PEER_TIMEOUT_MS);
 
         try {
-          peerInstance = new Peer();
-          peerInstance.on("open", () => {
-            const conn = peerInstance.connect(PEER_PREFIX + code, { reliable: true });
-            bindConnection(conn);
+          const joinerPeer = new Peer();
+          peerInstance = joinerPeer;
+
+          joinerPeer.on("open", () => {
+            if (peerInstance !== joinerPeer) return;
+            const conn = joinerPeer.connect(PEER_PREFIX + code, { reliable: true });
+            bindConnection(conn, "joiner");
           });
-          peerInstance.on("error", () => {
+
+          joinerPeer.on("error", () => {
+            if (peerInstance !== joinerPeer) return;
             clearPeerResources(true);
-            setPeerBanner("未能連上該靜室，請確認密語或網路環境。", null);
+            setPeerBanner("未能連上該靜室，請確認密語或網路環境後再試一次。", null);
           });
         } catch (e) {
           clearPeerResources(true);
@@ -6939,6 +7207,8 @@
         lastRenderedRunningSec = -1;
         lastRenderedFlowSec = -1;
         els.thoughtInput.value = "";
+        els.joinCodeInput.value = "";
+        els.importMarkInput.value = "";
         updateThoughtCharCounter();
         saveState();
         hydrateUI();
