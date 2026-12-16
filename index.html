@@ -1493,10 +1493,13 @@
       border-color: var(--break-accent);
     }
 
-    /* 溫和確認彈窗（同時支援主畫面與抽屜內切換攔截） */
+    /* 全站共用二次確認彈窗（同時支援主畫面與抽屜內操作攔截） */
     .inline-confirm {
       position: fixed;
       inset: 0;
+      min-height: 100dvh;
+      min-height: 100svh;
+      overscroll-behavior: contain;
       z-index: 220;
       display: none;
       align-items: center;
@@ -1556,6 +1559,10 @@
       border-radius: 12px;
       font-size: 0.85rem;
       font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
     }
 
     .btn-mini-cancel {
@@ -1809,7 +1816,7 @@
     }
 
     .reason-chip:active:not(:disabled) {
-      transform: scale(0.97);
+      transform: scale(0.965);
       transition: transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1);
       box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.12);
     }
@@ -2648,7 +2655,8 @@
       .hamburger-btn:hover,
       .drawer-close-btn:hover,
       .btn-secondary:hover:not(:disabled),
-      .btn-drawer-outline:hover:not(:disabled) {
+      .btn-drawer-outline:hover:not(:disabled),
+      .btn-mini-cancel:hover:not(:disabled) {
         background: var(--accent-soft);
         color: var(--text-primary);
       }
@@ -2868,7 +2876,8 @@
       .ambient-stage *,
       .ring-progress.is-flow,
       .main-card.gentle-nudge,
-      .thought-form input.is-limit-shake {
+      .thought-form input.is-limit-shake,
+      .confirm-dialog {
         animation: none !important;
       }
     }
@@ -2962,10 +2971,18 @@
       }
 
       .drawer-backdrop {
+        background-color: var(--drawer-backdrop-fallback);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
         transition: opacity 0.35s ease, visibility 0.35s ease, background-color 0.12s linear;
       }
 
-      .drawer-panel {
+      .drawer-panel,
+      .drawer-panel.is-open {
+        background-color: var(--drawer-bg-fallback);
+        background-image: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
         transition: transform 0.42s var(--ease-smooth), background-color 0.12s linear, border-color 0.12s linear;
       }
 
@@ -3029,6 +3046,7 @@
       .flow-choice-box,
       .thought-box,
       .drawer-section,
+      .inline-confirm,
       .confirm-dialog {
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
@@ -4101,13 +4119,19 @@
     </footer>
   </div>
 
-  <!-- 進行中切換防呆確認視窗 -->
+  <!-- 全站共用二次確認視窗 -->
   <div class="inline-confirm" id="modeConfirmBar" role="dialog" aria-modal="true" aria-labelledby="modeConfirmText">
     <div class="confirm-dialog">
       <p id="modeConfirmText" class="confirm-dialog-text">目前尚有進行中的計時，確定要放棄本次進度並切換嗎？</p>
       <div class="inline-confirm-actions">
-        <button type="button" id="cancelSwitchBtn" class="btn-mini btn-mini-cancel">繼續目前</button>
-        <button type="button" id="confirmSwitchBtn" class="btn-mini btn-mini-danger">確認切換</button>
+        <button type="button" id="cancelSwitchBtn" class="btn-mini btn-mini-cancel">
+          <span class="ripple-host" aria-hidden="true"></span>
+          <span class="btn-label">取消</span>
+        </button>
+        <button type="button" id="confirmSwitchBtn" class="btn-mini btn-mini-danger">
+          <span class="ripple-host" aria-hidden="true"></span>
+          <span class="btn-label">確認</span>
+        </button>
       </div>
     </div>
   </div>
@@ -4582,6 +4606,18 @@
         }
       }
 
+      /* 為動態建立按鈕掛載標準 .ripple-host 與 .btn-label 雙層結構 */
+      function initRippleButtonContent(btn, text) {
+        const host = document.createElement("span");
+        host.className = "ripple-host";
+        host.setAttribute("aria-hidden", "true");
+        const label = document.createElement("span");
+        label.className = "btn-label";
+        label.textContent = text;
+        btn.appendChild(host);
+        btn.appendChild(label);
+      }
+
       /* =========================================================
 3. 應用程式狀態建立與載入
          ========================================================= */
@@ -4613,7 +4649,7 @@
           activeTaskId: null,
           thoughts: [],
           ledger: {}, // { "YYYY/MM/DD": { seconds: number, sessions: number } }
-          companions: {} // { [profileIdOrNameKey]: { profileId, id, name, mins, ts } }
+          companions: {} // { [profileIdOrNameKey]: { profileId, id, name, mins, ts, source: "room" | "manual" } }
         };
       }
 
@@ -4663,7 +4699,16 @@
           if (!Array.isArray(merged.tasks)) merged.tasks = [];
           if (!Array.isArray(merged.thoughts)) merged.thoughts = [];
           if (!merged.ledger || typeof merged.ledger !== "object") merged.ledger = {};
-          if (!merged.companions || typeof merged.companions !== "object") merged.companions = {};
+          if (!merged.companions || typeof merged.companions !== "object") {
+            merged.companions = {};
+          } else {
+            Object.keys(merged.companions).forEach((k) => {
+              const c = merged.companions[k];
+              if (c && typeof c === "object" && c.source !== "room" && c.source !== "manual") {
+                c.source = "manual";
+              }
+            });
+          }
           return merged;
         } catch (e) {
           return fallback;
@@ -5742,12 +5787,41 @@
       })();
 
       /* =========================================================
-8. 計時核心（時間戳計算、與光波解耦之輕量時間更新、自動心流延展、暫停輕喚）
+8. 全站共用「二次確認視窗」狀態機（openConfirmDialog / closeConfirmDialog）
+         ========================================================= */
+      let pendingConfirmCallback = null;
+
+      function closeConfirmDialog() {
+        pendingConfirmCallback = null;
+        els.modeConfirmBar.classList.remove("is-open");
+      }
+
+      function openConfirmDialog(options) {
+        const opts = options || {};
+        closeConfirmDialog();
+        els.modeConfirmText.textContent = opts.message || SWITCH_GUARD_MSG;
+        setButtonLabel(els.cancelSwitchBtn, opts.cancelText || "取消");
+        setButtonLabel(els.confirmSwitchBtn, opts.confirmText || "確認");
+        pendingConfirmCallback = typeof opts.onConfirm === "function" ? opts.onConfirm : null;
+        els.modeConfirmBar.classList.add("is-open");
+      }
+
+      els.cancelSwitchBtn.addEventListener("click", closeConfirmDialog);
+      els.modeConfirmBar.addEventListener("click", (e) => {
+        if (e.target === els.modeConfirmBar) closeConfirmDialog();
+      });
+      els.confirmSwitchBtn.addEventListener("click", () => {
+        const fn = pendingConfirmCallback;
+        closeConfirmDialog();
+        if (typeof fn === "function") fn();
+      });
+
+      /* =========================================================
+9. 計時核心（時間戳計算、與光波解耦之輕量時間更新、自動心流延展、暫停輕喚）
          ========================================================= */
       let tickInterval = null;
       let breakGuideInterval = null;
       let breakGuideIndex = 0;
-      let pendingSwitchAction = null;
       let titleFlashInterval = null;
       let titleFlashToggle = false;
       let renderedPausePhase = null;
@@ -5855,10 +5929,7 @@
           chip.type = "button";
           chip.className = `reason-chip${state.pauseReason === reason ? " active" : ""}`;
           chip.dataset.reason = reason;
-          const lbl = document.createElement("span");
-          lbl.className = "btn-label";
-          lbl.textContent = reason;
-          chip.appendChild(lbl);
+          initRippleButtonContent(chip, reason);
           chip.addEventListener("click", () => {
             if (state.pauseReason === reason) return;
             state.pauseReason = reason;
@@ -6097,7 +6168,7 @@
 
       function startTimer() {
         stopTitleFlash();
-        closeModeConfirm();
+        closeConfirmDialog();
         AudioEngine.unlockAudio();
 
         if (state.status === "flow") {
@@ -6144,7 +6215,7 @@
 
       function resetTimer() {
         stopTitleFlash();
-        closeModeConfirm();
+        closeConfirmDialog();
         if (state.status === "flow" && state.flowStartTimestamp) {
           const extraSec = Math.floor((Date.now() - state.flowStartTimestamp) / 1000);
           if (extraSec >= 10) {
@@ -6213,16 +6284,14 @@
       }
 
       /* 進行中切換防呆確認鎖 */
-      function closeModeConfirm() {
-        pendingSwitchAction = null;
-        els.modeConfirmBar.classList.remove("is-open");
-      }
-
       function requestGuardedSwitch(actionFn) {
         if (isSwitchGuardActive()) {
-          pendingSwitchAction = actionFn;
-          els.modeConfirmText.textContent = SWITCH_GUARD_MSG;
-          els.modeConfirmBar.classList.add("is-open");
+          openConfirmDialog({
+            message: SWITCH_GUARD_MSG,
+            cancelText: "繼續目前",
+            confirmText: "確認切換",
+            onConfirm: actionFn
+          });
         } else {
           actionFn();
         }
@@ -6289,16 +6358,6 @@
         requestGuardedSwitch(() => applyPhase("break"));
       });
 
-      els.cancelSwitchBtn.addEventListener("click", closeModeConfirm);
-      els.modeConfirmBar.addEventListener("click", (e) => {
-        if (e.target === els.modeConfirmBar) closeModeConfirm();
-      });
-      els.confirmSwitchBtn.addEventListener("click", () => {
-        const fn = pendingSwitchAction;
-        closeModeConfirm();
-        if (typeof fn === "function") fn();
-      });
-
       [els.customFocusInput, els.customBreakInput].forEach((inp) => {
         inp.addEventListener("input", () => {
           const cleaned = inp.value.replace(/[^0-9]/g, "");
@@ -6347,7 +6406,7 @@
       });
 
       /* =========================================================
-9. 思緒寄存處（主畫面防分心、60 字即時統計與上限微震防呆）
+10. 思緒寄存處（主畫面防分心、60 字即時統計與上限微震防呆）
          ========================================================= */
       let thoughtsOpen = false;
       let lastShakeAt = 0;
@@ -6421,7 +6480,7 @@
           delBtn.type = "button";
           delBtn.className = "icon-del-btn";
           delBtn.setAttribute("aria-label", "移除此則思緒");
-          delBtn.textContent = "×";
+          initRippleButtonContent(delBtn, "×");
           delBtn.addEventListener("click", () => {
             state.thoughts = state.thoughts.filter((t) => t.id !== item.id);
             saveState();
@@ -6451,7 +6510,7 @@
       });
 
       /* =========================================================
-10. 側滑抽屜開關（桌面端保留捲動軸、零 paddingRight 補償、零畫面水平跳動）
+11. 側滑抽屜開關（桌面端保留捲動軸、零 paddingRight 補償、零畫面水平跳動）
          ========================================================= */
       function openDrawer() {
         document.body.classList.add("drawer-open");
@@ -6477,7 +6536,7 @@
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
           if (els.modeConfirmBar.classList.contains("is-open")) {
-            closeModeConfirm();
+            closeConfirmDialog();
           } else if (els.sideDrawer.classList.contains("is-open")) {
             closeDrawer();
           }
@@ -6485,8 +6544,10 @@
       });
 
       /* =========================================================
-11. 今日心緒手札管理（純 textContent 渲染防 XSS + 切換防呆鎖）
+12. 今日心緒手札管理（純 textContent 渲染防 XSS + 取消完成自動恢復主畫面焦點 + 切換防呆鎖）
          ========================================================= */
+      let lastCompletedActiveTaskId = null;
+
       function renderCurrentFocusBar() {
         const active = state.tasks.find((t) => t.id === state.activeTaskId && !t.done);
         els.currentFocusText.textContent = active ? active.text : "安放思緒，靜享眼前這一刻";
@@ -6511,12 +6572,20 @@
           checkBtn.type = "button";
           checkBtn.className = `task-check${task.done ? " is-done" : ""}`;
           checkBtn.setAttribute("aria-label", task.done ? "標記為未完成" : "標記為已完成");
-          checkBtn.textContent = task.done ? "✓" : "";
+          initRippleButtonContent(checkBtn, task.done ? "✓" : "");
           checkBtn.addEventListener("click", () => {
             task.done = !task.done;
-            if (task.done && state.activeTaskId === task.id) {
-              const next = state.tasks.find((t) => !t.done);
-              state.activeTaskId = next ? next.id : null;
+            if (task.done) {
+              if (state.activeTaskId === task.id) {
+                lastCompletedActiveTaskId = task.id;
+                const next = state.tasks.find((t) => !t.done);
+                state.activeTaskId = next ? next.id : null;
+              }
+            } else {
+              if (lastCompletedActiveTaskId === task.id || !state.activeTaskId) {
+                state.activeTaskId = task.id;
+                lastCompletedActiveTaskId = null;
+              }
             }
             saveState();
             renderTasks();
@@ -6525,16 +6594,18 @@
           const textBtn = document.createElement("button");
           textBtn.type = "button";
           textBtn.className = `task-text-btn${task.done ? " is-done" : ""}`;
-          textBtn.textContent = task.text;
+          initRippleButtonContent(textBtn, task.text);
           textBtn.addEventListener("click", () => {
             if (task.done || state.activeTaskId === task.id) return;
             if (isSwitchGuardActive()) {
               requestGuardedSwitch(() => {
+                lastCompletedActiveTaskId = null;
                 state.activeTaskId = task.id;
                 resetTimer();
                 renderTasks();
               });
             } else {
+              lastCompletedActiveTaskId = null;
               state.activeTaskId = task.id;
               saveState();
               renderTasks();
@@ -6545,9 +6616,12 @@
           delBtn.type = "button";
           delBtn.className = "icon-del-btn";
           delBtn.setAttribute("aria-label", "刪除項目");
-          delBtn.textContent = "×";
+          initRippleButtonContent(delBtn, "×");
           delBtn.addEventListener("click", () => {
             state.tasks = state.tasks.filter((t) => t.id !== task.id);
+            if (lastCompletedActiveTaskId === task.id) {
+              lastCompletedActiveTaskId = null;
+            }
             if (state.activeTaskId === task.id) {
               const next = state.tasks.find((t) => !t.done);
               state.activeTaskId = next ? next.id : null;
@@ -6576,7 +6650,7 @@
       });
 
       /* =========================================================
-12. 環境聲景 UI 綁定
+13. 環境聲景 UI 綁定
          ========================================================= */
       function renderSoundUI() {
         els.soundBtns.forEach((btn) => {
@@ -6609,7 +6683,7 @@
       });
 
       /* =========================================================
-13. 光陰足跡：四層動態懶加載折疊帳本
+14. 光陰足跡：四層動態懶加載折疊帳本
          ========================================================= */
       function buildLedgerHierarchy() {
         const years = {};
@@ -6754,7 +6828,7 @@
       }
 
       /* =========================================================
-14. 同行時光錄 & 時光印記（永久 profileId 去重 + 個別移除 + 折疊收合 + TMK1 前綴正規化）
+15. 同行時光錄 & 時光印記（永久 profileId 去重 + source 分流自動淨空 + 二次確認移除 + 折疊收合 + TMK1 前綴正規化）
          ========================================================= */
       let markExchangeOpen = false;
 
@@ -6853,7 +6927,8 @@
               id: validProfileId || validLegacyId,
               name: cleanName,
               mins: cleanMins,
-              ts: obj.ts
+              ts: obj.ts,
+              source: "manual"
             }
           };
         } catch (e) {
@@ -6861,8 +6936,25 @@
         }
       }
 
-      /* 以 profileId 為主鍵（無 profileId 之舊版資料退回暱稱比對）覆蓋更新夥伴，徹底杜絕重複分身 */
+      /* 清除所有靜室即時連線產生（source === "room"）之夥伴紀錄，完整保留離線手動匯入（source === "manual"） */
+      function purgeRoomCompanions() {
+        let removedAny = false;
+        Object.keys(state.companions).forEach((k) => {
+          const c = state.companions[k];
+          if (c && c.source === "room") {
+            delete state.companions[k];
+            removedAny = true;
+          }
+        });
+        if (removedAny) {
+          saveState();
+          renderLeaderboard();
+        }
+      }
+
+      /* 以 profileId 為主鍵（無 profileId 之舊版資料退回暱稱比對）覆蓋更新夥伴，並依來源分流保留／升級 source */
       function upsertCompanion(incoming, allowOlder) {
+        const incomingSource = incoming.source === "room" ? "room" : "manual";
         const cleanPid = typeof incoming.profileId === "string" && /^[a-zA-Z0-9_-]{4,32}$/.test(incoming.profileId)
           ? incoming.profileId
           : "";
@@ -6883,6 +6975,7 @@
 
         let targetKey = "";
         let existing = null;
+        let hasManualSource = false;
         const duplicateKeys = [];
 
         if (cleanPid) {
@@ -6894,6 +6987,7 @@
             const legacySameId = !c.profileId && cleanLegacyId && (k === cleanLegacyId || c.id === cleanLegacyId);
             const legacySameName = !c.profileId && c.name === cleanName;
             if (samePid || legacySameId || legacySameName) {
+              if (c.source !== "room") hasManualSource = true;
               if (!existing || (Number(c.ts) || 0) >= (Number(existing.ts) || 0)) {
                 existing = c;
               }
@@ -6907,6 +7001,7 @@
             const c = state.companions[k];
             if (!c) return;
             if (c.name === cleanName) {
+              if (c.source !== "room") hasManualSource = true;
               if (!targetKey) {
                 targetKey = k;
                 existing = c;
@@ -6923,7 +7018,21 @@
           }
         }
 
+        const resolvedSource = incomingSource === "manual"
+          ? "manual"
+          : (hasManualSource ? "manual" : "room");
+
         if (!allowOlder && existing && incomingTs < (Number(existing.ts) || 0)) {
+          if (incomingSource === "manual" && existing.source !== "manual") {
+            duplicateKeys.forEach((dupKey) => {
+              delete state.companions[dupKey];
+            });
+            existing.source = "manual";
+            state.companions[targetKey] = existing;
+            saveState();
+            renderLeaderboard();
+            return { status: "upgraded", existing };
+          }
           return { status: "stale", existing };
         }
 
@@ -6936,7 +7045,8 @@
           id: cleanPid || cleanLegacyId || targetKey,
           name: cleanName,
           mins: cleanMins,
-          ts: incomingTs
+          ts: incomingTs,
+          source: resolvedSource
         };
         state.companions[targetKey] = record;
         saveState();
@@ -6948,18 +7058,20 @@
         };
       }
 
+      function isCompanionLiveConnected(entry) {
+        if (!entry || entry.isSelf || !partnerLive) return false;
+        return Boolean(
+          (entry.profileId && partnerLive.profileId && entry.profileId === partnerLive.profileId) ||
+          (!entry.profileId && partnerLive.name === entry.name) ||
+          (entry.key === partnerLive.profileId)
+        );
+      }
+
       function removeCompanionByEntry(entry) {
         if (!entry || entry.isSelf) return;
+        const isConnectedPartner = isCompanionLiveConnected(entry);
         delete state.companions[entry.key];
         saveState();
-
-        const isConnectedPartner = Boolean(
-          partnerLive && (
-            (entry.profileId && partnerLive.profileId && entry.profileId === partnerLive.profileId) ||
-            (!entry.profileId && partnerLive.name === entry.name) ||
-            (entry.key === partnerLive.profileId)
-          )
-        );
 
         if (isConnectedPartner) {
           if (peerRoomState === "hosting") {
@@ -7046,8 +7158,18 @@
             delBtn.className = "lb-del-btn";
             delBtn.setAttribute("aria-label", `移除夥伴 ${entry.name}`);
             delBtn.title = "移除此夥伴";
-            delBtn.textContent = "×";
-            delBtn.addEventListener("click", () => removeCompanionByEntry(entry));
+            initRippleButtonContent(delBtn, "×");
+            delBtn.addEventListener("click", () => {
+              const liveNow = isCompanionLiveConnected(entry);
+              openConfirmDialog({
+                message: liveNow
+                  ? `確定要移除「${entry.name}」的同行時光錄嗎？移除後將一併中斷目前的靜室共讀連線。`
+                  : `確定要移除「${entry.name}」的同行時光錄嗎？移除後若需恢復，須重新連線或交換時光印記。`,
+                cancelText: "取消",
+                confirmText: "確認移除",
+                onConfirm: () => removeCompanionByEntry(entry)
+              });
+            });
             rightWrap.appendChild(delBtn);
           }
 
@@ -7105,6 +7227,11 @@
           setMarkFeedback("這是你自己的時光印記，無需重複匯入", true);
           return;
         }
+        if (outcome.status === "upgraded") {
+          els.importMarkInput.value = "";
+          setMarkFeedback(`已保留「${outcome.existing.name}」較新的時光紀錄，並設為永久離線印記。`, false);
+          return;
+        }
         if (outcome.status === "stale") {
           els.importMarkInput.value = "";
           setMarkFeedback(`已保留「${outcome.existing.name}」較新的時光紀錄，未覆蓋舊印記。`, false);
@@ -7121,7 +7248,7 @@
       });
 
       /* =========================================================
-15. 靜室共讀（PeerJS P2P 三態互斥、瞬間快照同步、房主 sessionStorage 恢復與 10s/25s 心跳偵測）
+16. 靜室共讀（PeerJS P2P 三態互斥、瞬間快照同步、房主 sessionStorage 恢復、二次確認退出與 10s/25s 心跳偵測）
          ========================================================= */
       const PEER_PREFIX = "quiet-pomodoro-room-077-";
       const PEER_TIMEOUT_MS = 8000;
@@ -7212,7 +7339,7 @@
           copyBtn.type = "button";
           copyBtn.className = "btn-drawer btn-drawer-soft";
           copyBtn.setAttribute("aria-label", "複製靜室密語");
-          setButtonLabel(copyBtn, "複製");
+          initRippleButtonContent(copyBtn, "複製");
 
           let copyRevertTimer = null;
           copyBtn.addEventListener("click", () => {
@@ -7276,7 +7403,7 @@
         }, 2000);
       }
 
-      /* 僅清理單筆 DataConnection，絕不銷毀房主持久化的 Peer 監聽實體 */
+      /* 僅清理單筆 DataConnection，絕不銷毀房主持久化的 Peer 監聽實體，並自動淨空即時夥伴印記 */
       function clearActiveConnectionOnly(targetConn) {
         if (targetConn && peerConn && targetConn !== peerConn) return;
         if (connOpenTimer) {
@@ -7295,9 +7422,10 @@
         }
         partnerLive = null;
         els.peerPartnerCard.classList.remove("is-open");
+        purgeRoomCompanions();
       }
 
-      /* 完整釋放連線與 Peer 實體，退回 idle 狀態 */
+      /* 完整釋放連線與 Peer 實體，退回 idle 狀態並自動淨空即時夥伴印記 */
       function clearPeerResources(keepBannerText) {
         if (peerTimeoutTimer) {
           clearTimeout(peerTimeoutTimer);
@@ -7316,6 +7444,7 @@
         peerRoomState = "idle";
         peerBusy = false;
         hostedRoomCode = null;
+        purgeRoomCompanions();
         syncPeerControlsUI();
         if (!keepBannerText) {
           setPeerBanner("尚未連線，隨時可建立或加入靜室。", null);
@@ -7463,7 +7592,8 @@
             id: typeof data.userId === "string" ? data.userId : "",
             name: partnerLive.name,
             mins,
-            ts: Number(data.ts) || Date.now()
+            ts: Number(data.ts) || Date.now(),
+            source: "room"
           }, false);
         });
 
@@ -7613,9 +7743,17 @@
 
       els.disconnectPartnerBtn.addEventListener("click", () => {
         if (peerRoomState !== "hosting") return;
-        clearActiveConnectionOnly(peerConn);
-        syncPeerControlsUI();
-        setPeerBanner("已中斷夥伴連線，靜室仍維持開啟且原密語有效，可等待其他夥伴加入：", hostedRoomCode);
+        openConfirmDialog({
+          message: "確定要中斷與目前夥伴的共讀連線嗎？中斷後靜室仍維持開啟，且本次即時產生的夥伴印記將自動移除。",
+          cancelText: "取消",
+          confirmText: "確認中斷",
+          onConfirm: () => {
+            if (peerRoomState !== "hosting") return;
+            clearActiveConnectionOnly(peerConn);
+            syncPeerControlsUI();
+            setPeerBanner("已中斷夥伴連線，靜室仍維持開啟且原密語有效，可等待其他夥伴加入：", hostedRoomCode);
+          }
+        });
       });
 
       els.joinRoomBtn.addEventListener("click", () => {
@@ -7658,8 +7796,19 @@
       });
 
       els.leaveRoomBtn.addEventListener("click", () => {
-        clearHostedRoomSession();
-        clearPeerResources(false);
+        if (peerRoomState !== "hosting" && peerRoomState !== "joined") return;
+        const isHosting = peerRoomState === "hosting";
+        openConfirmDialog({
+          message: isHosting
+            ? "確定要解散並離開目前的靜室嗎？離開後房間密語將失效，且本次即時共讀夥伴紀錄將一併清除。"
+            : "確定要離開目前的靜室嗎？離開後將中斷共讀連線，且本次即時共讀夥伴紀錄將一併清除。",
+          cancelText: "取消",
+          confirmText: isHosting ? "確認解散並離開" : "確認離開",
+          onConfirm: () => {
+            clearHostedRoomSession();
+            clearPeerResources(false);
+          }
+        });
       });
 
       els.saveNicknameBtn.addEventListener("click", () => {
@@ -7678,7 +7827,7 @@
       });
 
       /* =========================================================
-16. 兩段式全站快速重製管線
+17. 兩段式全站快速重製管線
          ========================================================= */
       let resetConfirmPending = false;
       let resetConfirmTimer = null;
@@ -7698,7 +7847,7 @@
         stopBreakGuideRotation();
         stopTitleFlash();
         revertResetBtn();
-        closeModeConfirm();
+        closeConfirmDialog();
 
         AudioEngine.stopAll();
         clearHostedRoomSession();
@@ -7708,6 +7857,7 @@
         state = createDefaultState();
         state.companions = {};
         thoughtsOpen = false;
+        lastCompletedActiveTaskId = null;
         setMarkPanelOpen(false);
         renderedPausePhase = null;
         lastPausedElapsedSec = -1;
@@ -7734,7 +7884,7 @@
       });
 
       /* =========================================================
-17. 初始化還原與啟動
+18. 初始化還原與啟動
          ========================================================= */
       function hydrateUI() {
         applyThemeImmediate(state.theme);
@@ -7744,6 +7894,9 @@
         els.nicknameInput.value = state.nickname || "靜室旅人";
         els.markFeedback.textContent = "";
         updateThoughtCharCounter();
+
+        /* 啟動時自動清除前次異常重整或關閉分頁殘留的即時靜室夥伴紀錄 */
+        purgeRoomCompanions();
 
         if (state.status === "running" && state.endTimestamp && state.endTimestamp <= Date.now()) {
           handleCountdownFinished();
