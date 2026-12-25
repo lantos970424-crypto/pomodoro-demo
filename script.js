@@ -2416,6 +2416,9 @@
       }
 
       function closeDrawer() {
+        if (document.activeElement && els.sideDrawer.contains(document.activeElement)) {
+          document.activeElement.blur();
+        }
         document.body.classList.remove("drawer-open");
         els.drawerBackdrop.classList.remove("is-open");
         els.sideDrawer.classList.remove("is-open");
