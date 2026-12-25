@@ -1,0 +1,3487 @@
+    /* =========================================================
+1. 核心變數與四款唯美主題配色（獨立 GPU 合成底層 ＋ 底色兜底）
+       ========================================================= */
+    :root {
+      color-scheme: only light;
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --theme-transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease, stroke 0.5s ease;
+
+      /* 主題一：晨霧毛玻璃 (Morning Mist) — 冰川霧藍（零黃色冷中性色階） */
+      --page-base-color: #e8eff7;
+      --page-bg-image:
+        radial-gradient(ellipse at 18% 14%, rgba(255, 255, 255, 0.9) 0%, transparent 52%),
+        radial-gradient(ellipse at 86% 20%, rgba(206, 224, 245, 0.68) 0%, transparent 56%),
+        radial-gradient(ellipse at 50% 90%, rgba(212, 226, 242, 0.64) 0%, transparent 58%),
+        linear-gradient(145deg, #e8eff7 0%, #f5f8fc 50%, #e4ebf5 100%);
+      --page-bg-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+      --page-bg-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
+
+      --text-primary: #223044;
+      --text-secondary: #4e617b;
+      --text-muted: #788ba4;
+
+      --accent: #52769c;
+      --accent-strong: #3e5f83;
+      --accent-soft: rgba(82, 118, 156, 0.14);
+      --accent-text: #ffffff;
+      --accent-grad: linear-gradient(135deg, #648ab3 0%, #46688d 100%);
+      --accent-grad-hover: linear-gradient(135deg, #597fa8 0%, #3b5b7e 100%);
+      --accent-shadow: 0 10px 24px -6px rgba(70, 104, 141, 0.4);
+
+      --break-accent: #6da0cc;
+      --break-soft: rgba(109, 160, 204, 0.16);
+      --break-border: rgba(109, 160, 204, 0.34);
+      --break-text: #ffffff;
+      --break-grad: linear-gradient(135deg, #8cc0e8 0%, #6295c2 100%);
+      --break-grad-hover: linear-gradient(135deg, #7db5e0 0%, #5588b6 100%);
+      --break-shadow: 0 10px 24px -6px rgba(98, 149, 194, 0.38);
+
+      --flow-accent: #7671ad;
+      --flow-soft: rgba(118, 113, 173, 0.16);
+      --flow-border: rgba(118, 113, 173, 0.34);
+      --flow-grad: linear-gradient(135deg, #8c86c4 0%, #655f9c 100%);
+      --flow-shadow: 0 10px 24px -6px rgba(101, 95, 156, 0.36);
+
+      --danger: #c45c5c;
+      --danger-soft: rgba(196, 92, 92, 0.14);
+      --warn-amber: #c97a2b;
+      --limit-coral: #d65a5a;
+
+      --card-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.72) 0%, rgba(242, 247, 253, 0.64) 100%);
+      --card-bg-color: rgba(255, 255, 255, 0.68);
+      --card-bg-fallback: rgba(248, 251, 255, 0.94);
+      --mobile-card-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.95) 0%, rgba(246, 250, 255, 0.93) 100%);
+      --mobile-card-bg-color: rgba(255, 255, 255, 0.93);
+      --card-border: rgba(255, 255, 255, 0.84);
+      --card-shadow: 0 20px 50px rgba(42, 68, 102, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+
+      --drawer-bg: linear-gradient(165deg, rgba(247, 250, 255, 0.9) 0%, rgba(236, 243, 251, 0.84) 100%);
+      --drawer-bg-fallback: rgba(246, 250, 255, 0.97);
+      --drawer-backdrop-bg: rgba(255, 255, 255, 0.18);
+      --drawer-backdrop-fallback: rgba(235, 242, 250, 0.56);
+
+      --surface-subtle: linear-gradient(160deg, rgba(255, 255, 255, 0.68) 0%, rgba(238, 245, 253, 0.52) 100%);
+      --surface-subtle-solid: rgba(255, 255, 255, 0.6);
+      --surface-border: rgba(82, 118, 156, 0.18);
+      --input-bg: rgba(255, 255, 255, 0.84);
+      --pill-bg: rgba(255, 255, 255, 0.68);
+      --ring-track: rgba(82, 118, 156, 0.16);
+      --backdrop-blur: blur(20px);
+      --footer-color: #34465e;
+      --footer-bg: rgba(255, 255, 255, 0.66);
+    }
+
+    [data-theme="glass"] {
+      color-scheme: only light;
+      --page-base-color: #e8eff7;
+      --page-bg-image:
+        radial-gradient(ellipse at 18% 14%, rgba(255, 255, 255, 0.9) 0%, transparent 52%),
+        radial-gradient(ellipse at 86% 20%, rgba(206, 224, 245, 0.68) 0%, transparent 56%),
+        radial-gradient(ellipse at 50% 90%, rgba(212, 226, 242, 0.64) 0%, transparent 58%),
+        linear-gradient(145deg, #e8eff7 0%, #f5f8fc 50%, #e4ebf5 100%);
+      --page-bg-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+      --page-bg-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
+      --mobile-card-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.95) 0%, rgba(246, 250, 255, 0.93) 100%);
+      --mobile-card-bg-color: rgba(255, 255, 255, 0.93);
+    }
+
+    /* 主題二：手帳紙 (Japanese Planner) — 焦糖暖棕（專注）／奶茶杏仁暖（小憩） */
+    [data-theme="paper"] {
+      color-scheme: only light;
+      --page-base-color: #f2e6d4;
+      --page-bg-image:
+        radial-gradient(rgba(143, 121, 98, 0.19) 1px, transparent 1px),
+        radial-gradient(ellipse at 18% 16%, rgba(255, 251, 244, 0.85) 0%, transparent 54%),
+        radial-gradient(ellipse at 84% 84%, rgba(226, 204, 178, 0.52) 0%, transparent 56%),
+        linear-gradient(140deg, #fbf6ee 0%, #f2e6d4 52%, #eadbc5 100%);
+      --page-bg-size: 22px 22px, 100% 100%, 100% 100%, 100% 100%;
+      --page-bg-repeat: repeat, no-repeat, no-repeat, no-repeat;
+
+      --text-primary: #3b3128;
+      --text-secondary: #6c5e52;
+      --text-muted: #938577;
+
+      --accent: #a86446;
+      --accent-strong: #8d4e34;
+      --accent-soft: rgba(168, 100, 70, 0.14);
+      --accent-text: #fffcf7;
+      --accent-grad: linear-gradient(135deg, #be7a58 0%, #965539 100%);
+      --accent-grad-hover: linear-gradient(135deg, #b06e4d 0%, #86492f 100%);
+      --accent-shadow: 0 10px 24px -6px rgba(150, 85, 57, 0.38);
+
+      --break-accent: #c59571;
+      --break-soft: rgba(197, 149, 113, 0.17);
+      --break-border: rgba(197, 149, 113, 0.36);
+      --break-text: #fffdf9;
+      --break-grad: linear-gradient(135deg, #d7ae8d 0%, #b98763 100%);
+      --break-grad-hover: linear-gradient(135deg, #cca07e 0%, #ac7b57 100%);
+      --break-shadow: 0 10px 24px -6px rgba(185, 135, 99, 0.36);
+
+      --flow-accent: #916d7e;
+      --flow-soft: rgba(145, 109, 126, 0.15);
+      --flow-border: rgba(145, 109, 126, 0.34);
+      --flow-grad: linear-gradient(135deg, #a88294 0%, #7d5b6c 100%);
+      --flow-shadow: 0 10px 24px -6px rgba(125, 91, 108, 0.34);
+
+      --danger: #b84a45;
+      --danger-soft: rgba(184, 74, 69, 0.13);
+      --warn-amber: #c77220;
+      --limit-coral: #cc524b;
+
+      --card-bg: linear-gradient(155deg, rgba(255, 252, 246, 0.86) 0%, rgba(248, 240, 228, 0.78) 100%);
+      --card-bg-color: rgba(255, 251, 244, 0.82);
+      --card-bg-fallback: #fbf6ee;
+      --mobile-card-bg: linear-gradient(155deg, rgba(253, 249, 242, 0.95) 0%, rgba(249, 243, 232, 0.93) 100%);
+      --mobile-card-bg-color: rgba(253, 249, 242, 0.93);
+      --card-border: rgba(188, 168, 145, 0.44);
+      --card-shadow: 0 16px 40px rgba(96, 75, 54, 0.1), inset 0 1px 0 rgba(255, 253, 248, 0.86);
+
+      --drawer-bg: linear-gradient(165deg, rgba(253, 249, 241, 0.95) 0%, rgba(245, 237, 224, 0.92) 100%);
+      --drawer-bg-fallback: #faf5eb;
+      --drawer-backdrop-bg: rgba(255, 255, 255, 0.18);
+      --drawer-backdrop-fallback: rgba(242, 230, 212, 0.56);
+
+      --surface-subtle: linear-gradient(160deg, rgba(247, 240, 229, 0.84) 0%, rgba(239, 230, 216, 0.72) 100%);
+      --surface-subtle-solid: rgba(244, 236, 224, 0.8);
+      --surface-border: rgba(176, 155, 132, 0.34);
+      --input-bg: rgba(255, 253, 248, 0.92);
+      --pill-bg: rgba(255, 251, 244, 0.84);
+      --ring-track: rgba(168, 100, 70, 0.16);
+      --backdrop-blur: blur(12px);
+      --footer-color: #4f4236;
+      --footer-bg: rgba(255, 251, 243, 0.8);
+    }
+
+    /* 主題三：月夜 (Midnight Sanctuary) — 星夜靛藍（專注）／月光銀藍（小憩） */
+    [data-theme="midnight"] {
+      color-scheme: only dark;
+      --page-base-color: #0f172a;
+      --page-bg-image:
+        radial-gradient(ellipse at 82% 14%, rgba(148, 184, 232, 0.18) 0%, transparent 48%),
+        radial-gradient(ellipse at 18% 82%, rgba(68, 86, 152, 0.28) 0%, transparent 54%),
+        linear-gradient(148deg, #0f172a 0%, #1e293b 52%, #162038 100%);
+      --page-bg-size: 100% 100%, 100% 100%, 100% 100%;
+      --page-bg-repeat: no-repeat, no-repeat, no-repeat;
+
+      --text-primary: #eaeff9;
+      --text-secondary: #aab8d1;
+      --text-muted: #7f90ad;
+
+      --accent: #8290e4;
+      --accent-strong: #6d7cd6;
+      --accent-soft: rgba(130, 144, 228, 0.18);
+      --accent-text: #f7f9ff;
+      --accent-grad: linear-gradient(135deg, #8b96eb 0%, #5c68c2 100%);
+      --accent-grad-hover: linear-gradient(135deg, #98a2f2 0%, #6874cf 100%);
+      --accent-shadow: 0 12px 28px -6px rgba(92, 104, 194, 0.48);
+
+      --break-accent: #9bb7df;
+      --break-soft: rgba(155, 183, 223, 0.18);
+      --break-border: rgba(155, 183, 223, 0.34);
+      --break-text: #0f182a;
+      --break-grad: linear-gradient(135deg, #b8cef0 0%, #86a6d4 100%);
+      --break-grad-hover: linear-gradient(135deg, #c5d8f6 0%, #94b3df 100%);
+      --break-shadow: 0 12px 26px -6px rgba(134, 166, 212, 0.42);
+
+      --flow-accent: #b79ce6;
+      --flow-soft: rgba(183, 156, 230, 0.18);
+      --flow-border: rgba(183, 156, 230, 0.36);
+      --flow-grad: linear-gradient(135deg, #c6aef0 0%, #9277c4 100%);
+      --flow-shadow: 0 12px 26px -6px rgba(146, 119, 196, 0.44);
+
+      --danger: #e27d7d;
+      --danger-soft: rgba(226, 125, 125, 0.16);
+      --warn-amber: #f2a950;
+      --limit-coral: #f08080;
+
+      --card-bg: linear-gradient(155deg, rgba(26, 37, 64, 0.78) 0%, rgba(15, 23, 42, 0.72) 100%);
+      --card-bg-color: rgba(21, 30, 52, 0.76);
+      --card-bg-fallback: rgba(19, 28, 48, 0.96);
+      --mobile-card-bg: linear-gradient(155deg, rgba(24, 36, 64, 0.95) 0%, rgba(20, 31, 56, 0.93) 100%);
+      --mobile-card-bg-color: rgba(20, 31, 56, 0.93);
+      --card-border: rgba(162, 188, 236, 0.2);
+      --card-shadow: 0 22px 56px rgba(2, 6, 18, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+
+      --drawer-bg: linear-gradient(165deg, rgba(20, 29, 50, 0.92) 0%, rgba(12, 19, 35, 0.9) 100%);
+      --drawer-bg-fallback: rgba(16, 24, 42, 0.98);
+      --drawer-backdrop-bg: rgba(12, 18, 34, 0.24);
+      --drawer-backdrop-fallback: rgba(12, 18, 34, 0.58);
+
+      --surface-subtle: linear-gradient(160deg, rgba(35, 49, 82, 0.66) 0%, rgba(24, 34, 58, 0.56) 100%);
+      --surface-subtle-solid: rgba(31, 44, 72, 0.66);
+      --surface-border: rgba(154, 179, 224, 0.2);
+      --input-bg: rgba(13, 20, 36, 0.84);
+      --pill-bg: rgba(28, 40, 68, 0.76);
+      --ring-track: rgba(140, 169, 223, 0.18);
+      --backdrop-blur: blur(18px);
+      --footer-color: #d4dff2;
+      --footer-bg: rgba(22, 33, 56, 0.74);
+    }
+
+    /* 主題四：京都薄霧綠 (Kyoto Matcha) — 嵐山竹霧煎茶（專注）／嫩葉青瓷（小憩） */
+    [data-theme="matcha"] {
+      color-scheme: only light;
+      --page-base-color: #dcebe0;
+      --page-bg-image:
+        radial-gradient(ellipse at 16% 14%, rgba(248, 253, 249, 0.88) 0%, transparent 52%),
+        radial-gradient(ellipse at 86% 24%, rgba(196, 221, 204, 0.68) 0%, transparent 54%),
+        radial-gradient(ellipse at 48% 90%, rgba(188, 214, 196, 0.58) 0%, transparent 56%),
+        linear-gradient(140deg, #eef5f0 0%, #dcebe0 52%, #cfe3d5 100%);
+      --page-bg-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+      --page-bg-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
+
+      --text-primary: #25362c;
+      --text-secondary: #4e6457;
+      --text-muted: #738a7c;
+
+      --accent: #4c7058;
+      --accent-strong: #3a5a45;
+      --accent-soft: rgba(76, 112, 88, 0.14);
+      --accent-text: #f9fbf7;
+      --accent-grad: linear-gradient(135deg, #5c8268 0%, #3d5d48 100%);
+      --accent-grad-hover: linear-gradient(135deg, #50765c 0%, #33513d 100%);
+      --accent-shadow: 0 10px 24px -6px rgba(61, 93, 72, 0.38);
+
+      --break-accent: #7aa688;
+      --break-soft: rgba(122, 166, 136, 0.17);
+      --break-border: rgba(122, 166, 136, 0.35);
+      --break-text: #ffffff;
+      --break-grad: linear-gradient(135deg, #95be9e 0%, #6d997b 100%);
+      --break-grad-hover: linear-gradient(135deg, #87b391 0%, #5f8c6d 100%);
+      --break-shadow: 0 10px 24px -6px rgba(109, 153, 123, 0.36);
+
+      --flow-accent: #5d7a89;
+      --flow-soft: rgba(93, 122, 137, 0.15);
+      --flow-border: rgba(93, 122, 137, 0.34);
+      --flow-grad: linear-gradient(135deg, #7291a2 0%, #4c6877 100%);
+      --flow-shadow: 0 10px 24px -6px rgba(76, 104, 119, 0.34);
+
+      --danger: #b85d54;
+      --danger-soft: rgba(184, 93, 84, 0.14);
+      --warn-amber: #c77624;
+      --limit-coral: #cc5a52;
+
+      --card-bg: linear-gradient(155deg, rgba(249, 253, 250, 0.84) 0%, rgba(235, 245, 238, 0.74) 100%);
+      --card-bg-color: rgba(244, 250, 246, 0.8);
+      --card-bg-fallback: rgba(244, 249, 245, 0.96);
+      --mobile-card-bg: linear-gradient(155deg, rgba(247, 252, 248, 0.95) 0%, rgba(244, 250, 246, 0.93) 100%);
+      --mobile-card-bg-color: rgba(244, 250, 246, 0.93);
+      --card-border: rgba(139, 168, 149, 0.36);
+      --card-shadow: 0 18px 44px rgba(44, 70, 54, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.84);
+
+      --drawer-bg: linear-gradient(165deg, rgba(245, 250, 246, 0.93) 0%, rgba(233, 242, 236, 0.88) 100%);
+      --drawer-bg-fallback: #f2f7f3;
+      --drawer-backdrop-bg: rgba(255, 255, 255, 0.18);
+      --drawer-backdrop-fallback: rgba(220, 235, 224, 0.56);
+
+      --surface-subtle: linear-gradient(160deg, rgba(236, 245, 239, 0.8) 0%, rgba(224, 236, 228, 0.66) 100%);
+      --surface-subtle-solid: rgba(232, 241, 235, 0.76);
+      --surface-border: rgba(120, 150, 131, 0.3);
+      --input-bg: rgba(255, 255, 253, 0.88);
+      --pill-bg: rgba(246, 251, 247, 0.8);
+      --ring-track: rgba(76, 112, 88, 0.16);
+      --backdrop-blur: blur(16px);
+      --footer-color: #32463a;
+      --footer-bg: rgba(244, 250, 246, 0.78);
+    }
+
+    /* =========================================================
+2. 全域基礎、獨立 GPU 合成底層防露白與卡片外部立體景深動態架構
+       ========================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+      min-height: 100%;
+      background-color: var(--page-base-color);
+      transition: background-color 0.5s ease;
+      scrollbar-gutter: stable;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", Roboto, sans-serif;
+      color: var(--text-primary);
+      background-color: var(--page-base-color);
+      min-height: 100%;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+      transition: background-color 0.5s ease, color 0.5s ease;
+      touch-action: manipulation;
+    }
+
+    /* 僅小螢幕（< 768px 無佔位捲動軸）鎖定底層捲動，桌面端保留捲動軸徹底杜絕水平跳動 */
+    @media (max-width: 767px) {
+      body.drawer-open {
+        overflow: hidden;
+        overscroll-behavior: contain;
+      }
+    }
+
+    /* 獨立 GPU 合成漸層底層（上下 120px 出血，完全避免 background-attachment: fixed 降級與回彈露白） */
+    .page-bg-layer {
+      position: fixed;
+      top: -120px;
+      bottom: -120px;
+      left: 0;
+      right: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-color: var(--page-base-color);
+      background-image: var(--page-bg-image);
+      background-size: var(--page-bg-size);
+      background-repeat: var(--page-bg-repeat);
+      transform: translate3d(0, 0, 0);
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      transition: background-color 0.5s ease;
+    }
+
+    /* 卡片外部立體景深動態畫布層（上下 120px 出血延伸，防橡皮筋回彈露白與裁剪） */
+    .ambient-stage {
+      position: fixed;
+      top: -120px;
+      bottom: -120px;
+      left: 0;
+      right: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+      transform: translate3d(0, 0, 0);
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+    }
+
+    .ambient-scene {
+      position: absolute;
+      top: 120px;
+      bottom: 120px;
+      left: 0;
+      right: 0;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+      pointer-events: none;
+    }
+
+    .ambient-scene.is-active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* 非啟用主題自動暫停所有動畫，節省電力與 GPU 資源 */
+    .ambient-scene:not(.is-active) * {
+      animation-play-state: paused !important;
+    }
+
+    /* ---------------------------------------------------------
+       主題一：晨霧（glass）— 遠・中・近三層立體水波 (5.5s / 6.8s / 8.5s) ＋ 光學高光露珠泡泡
+       --------------------------------------------------------- */
+    .glass-wave-wrap {
+      position: absolute;
+      left: -16%;
+      width: 132%;
+      overflow: visible;
+    }
+
+    .glass-wave-top {
+      top: -6px;
+      height: clamp(128px, 19vh, 210px);
+    }
+
+    .glass-wave-bottom {
+      bottom: 6px;
+      height: clamp(132px, 20vh, 218px);
+    }
+
+    .glass-wave-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      will-change: transform, opacity;
+    }
+
+    /* 遠層霧灰藍：柔和景深模糊 + 8.5s 水平與垂直呼吸 */
+    .glass-wave-far {
+      filter: blur(3px);
+      animation: glassWaveFar 8.5s ease-in-out infinite alternate;
+    }
+
+    /* 中層主水路：1.5px 珍珠白波脊高光 ＋ 波峰下深水藍內陰影，6.8s 反向流動 */
+    .glass-wave-mid {
+      animation: glassWaveMid 6.8s ease-in-out infinite alternate;
+    }
+
+    /* 前層薄紗白霧：5.5s 輕快流動 */
+    .glass-wave-near {
+      animation: glassWaveNear 5.5s ease-in-out infinite alternate;
+    }
+
+    .glass-wave-bottom .glass-wave-far {
+      animation: glassWaveFar 8.5s ease-in-out infinite alternate-reverse;
+    }
+
+    .glass-wave-bottom .glass-wave-mid {
+      animation: glassWaveMid 6.8s ease-in-out infinite alternate-reverse;
+    }
+
+    .glass-wave-bottom .glass-wave-near {
+      animation: glassWaveNear 5.5s ease-in-out infinite alternate-reverse;
+    }
+
+    @keyframes glassWaveFar {
+      0%   { transform: translate3d(-4.5%, -5px, 0); opacity: 0.72; }
+      50%  { transform: translate3d(0.5%, 5px, 0); opacity: 0.92; }
+      100% { transform: translate3d(4.5%, -5px, 0); opacity: 0.78; }
+    }
+
+    @keyframes glassWaveMid {
+      0%   { transform: translate3d(5.2%, 5px, 0); opacity: 0.84; }
+      50%  { transform: translate3d(-0.6%, -5px, 0); opacity: 1; }
+      100% { transform: translate3d(-5.2%, 5px, 0); opacity: 0.86; }
+    }
+
+    @keyframes glassWaveNear {
+      0%   { transform: translate3d(-5.5%, 4px, 0); opacity: 0.78; }
+      50%  { transform: translate3d(0.8%, -5px, 0); opacity: 0.98; }
+      100% { transform: translate3d(5.5%, 4px, 0); opacity: 0.8; }
+    }
+
+    /* 晨露泡泡：同心多層徑向漸層刻畫 3D 球體受光面（左上 28% 28% 白光反射 ＋ 亮邊折射 ＋ 底部同色散射光暈） */
+    .glass-dew-orb {
+      position: absolute;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 28% 28%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.65) 14%, rgba(255, 255, 255, 0) 34%),
+        radial-gradient(circle at 68% 76%, rgba(128, 174, 222, 0.42) 0%, rgba(164, 202, 238, 0.16) 44%, transparent 72%),
+        radial-gradient(circle at 50% 50%, rgba(232, 244, 255, 0.22) 55%, rgba(255, 255, 255, 0.82) 90%, rgba(182, 214, 244, 0.62) 100%);
+      box-shadow:
+        inset 0 1px 2px rgba(255, 255, 255, 0.95),
+        inset -2px -3px 6px rgba(96, 142, 194, 0.32),
+        0 4px 12px rgba(102, 148, 198, 0.28),
+        0 0 10px rgba(255, 255, 255, 0.48);
+      will-change: transform, opacity;
+    }
+
+    .gdew-1  { width: 24px; height: 24px; top: 11%;   right: 14%; animation: dewOrbBreathe 4.2s ease-in-out -0.4s infinite; }
+    .gdew-2  { width: 20px; height: 20px; top: 10%;   left: 5%;   animation: dewOrbBreathe 4.8s ease-in-out -1.8s infinite; }
+    .gdew-3  { width: 16px; height: 16px; top: 24%;   right: 4%;  animation: dewOrbBreathe 3.9s ease-in-out -2.6s infinite; }
+    .gdew-4  { width: 22px; height: 22px; top: 42%;   left: 3.5%; animation: dewOrbBreathe 4.6s ease-in-out -1.1s infinite; }
+    .gdew-5  { width: 26px; height: 26px; top: 58%;   right: 4.5%; animation: dewOrbBreathe 5.2s ease-in-out -3.2s infinite; }
+    .gdew-6  { width: 18px; height: 18px; bottom: 13%; left: 7%;  animation: dewOrbBreathe 3.8s ease-in-out -2.1s infinite; }
+    .gdew-7  { width: 24px; height: 24px; bottom: 8%; right: 9%;  animation: dewOrbBreathe 4.9s ease-in-out -0.7s infinite; }
+    .gdew-8  { width: 15px; height: 15px; bottom: 6%; left: 21%;  animation: dewOrbBreathe 4.4s ease-in-out -2.9s infinite; }
+    .gdew-9  { width: 19px; height: 19px; top: 28%;   left: 11%;  animation: dewOrbBreathe 5.0s ease-in-out -3.8s infinite; }
+    .gdew-10 { width: 17px; height: 17px; bottom: 20%; right: 12%; animation: dewOrbBreathe 4.1s ease-in-out -1.5s infinite; }
+
+    @keyframes dewOrbBreathe {
+      0%, 100% { opacity: 0.36; transform: translate3d(0, 3px, 0) scale(0.86); }
+      50%      { opacity: 1;    transform: translate3d(0, -6px, 0) scale(1.12); }
+    }
+
+    /* ---------------------------------------------------------
+       主題二：手帳紙（paper）— 無邊界雙層暖杏/豆沙水彩墨暈 (4.8s) ＋ 浮雕鋼筆植物線稿 (4.5s) ＋ 立體和紙金箔/乾燥花瓣
+       --------------------------------------------------------- */
+    .paper-ink-wash {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: paperInkBreathe 4.8s ease-in-out infinite;
+    }
+
+    /* 暖杏色墨暈（邊緣完全漸變至 transparent，無矩形邊界） */
+    .paper-wash-tl {
+      top: -110px;
+      left: -115px;
+      width: clamp(320px, 52vw, 560px);
+      height: clamp(320px, 52vw, 560px);
+      background: radial-gradient(
+        circle at 50% 50%,
+        rgba(226, 166, 114, 0.36) 0%,
+        rgba(234, 186, 142, 0.18) 38%,
+        rgba(242, 208, 174, 0.05) 60%,
+        transparent 74%
+      );
+    }
+
+    /* 豆沙粉杏水彩墨暈 */
+    .paper-wash-br {
+      bottom: -120px;
+      right: -110px;
+      width: clamp(340px, 54vw, 600px);
+      height: clamp(340px, 54vw, 600px);
+      background: radial-gradient(
+        circle at 50% 50%,
+        rgba(204, 134, 124, 0.32) 0%,
+        rgba(222, 166, 148, 0.16) 40%,
+        rgba(238, 198, 182, 0.04) 62%,
+        transparent 76%
+      );
+      animation-delay: -2.4s;
+    }
+
+    .paper-wash-bl {
+      bottom: -95px;
+      left: -85px;
+      width: clamp(260px, 42vw, 440px);
+      height: clamp(260px, 42vw, 440px);
+      background: radial-gradient(
+        circle at 50% 50%,
+        rgba(218, 158, 112, 0.28) 0%,
+        rgba(228, 180, 140, 0.12) 44%,
+        transparent 72%
+      );
+      animation-delay: -1.2s;
+    }
+
+    .paper-wash-tr {
+      top: -80px;
+      right: -90px;
+      width: clamp(250px, 38vw, 420px);
+      height: clamp(250px, 38vw, 420px);
+      background: radial-gradient(
+        circle at 50% 50%,
+        rgba(202, 136, 128, 0.26) 0%,
+        rgba(224, 174, 158, 0.11) 42%,
+        transparent 72%
+      );
+      animation-delay: -3.5s;
+    }
+
+    @keyframes paperInkBreathe {
+      0%, 100% { transform: scale(0.94) translate3d(0, 0, 0); opacity: 0.68; }
+      50%      { transform: scale(1.07) translate3d(7px, -5px, 0); opacity: 1; }
+    }
+
+    /* 鋼筆植物線稿：無矩形邊界，帶 1px 淺米白高光偏移與同色系微投影，模擬墨水壓印浮雕立體感 */
+    .paper-botanical {
+      position: absolute;
+      pointer-events: none;
+      overflow: visible;
+      will-change: transform;
+    }
+
+    .paper-botanical svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    .paper-botanical-tl {
+      top: clamp(54px, 7.6vh, 84px);
+      left: clamp(-6px, 1.8vw, 28px);
+      width: clamp(146px, 26vw, 240px);
+      height: clamp(146px, 26vw, 240px);
+      transform-origin: 12% 12%;
+      animation: paperLeafSway 4.5s ease-in-out infinite alternate;
+    }
+
+    .paper-botanical-tr {
+      top: clamp(64px, 8.8vh, 94px);
+      right: clamp(-4px, 1.8vw, 32px);
+      width: clamp(134px, 23vw, 224px);
+      height: clamp(134px, 23vw, 224px);
+      transform-origin: 88% 12%;
+      animation: paperLeafSwayAlt 4.5s ease-in-out -1.8s infinite alternate;
+    }
+
+    .paper-botanical-bl {
+      bottom: clamp(10px, 2vh, 26px);
+      left: clamp(4px, 2.2vw, 34px);
+      width: clamp(132px, 22vw, 210px);
+      height: clamp(120px, 20vh, 190px);
+      transform-origin: 12% 88%;
+      animation: paperLeafSway 4.5s ease-in-out -2.6s infinite alternate;
+    }
+
+    .paper-botanical-br {
+      bottom: clamp(10px, 2vh, 26px);
+      right: clamp(6px, 2.6vw, 38px);
+      width: clamp(148px, 26vw, 246px);
+      height: clamp(134px, 22vh, 214px);
+      transform-origin: 86% 88%;
+      animation: paperLeafSwayAlt 4.5s ease-in-out -0.9s infinite alternate;
+    }
+
+    @keyframes paperLeafSway {
+      0%   { transform: rotate(-2.2deg) translate3d(0, 0, 0); }
+      100% { transform: rotate(2.4deg) translate3d(4px, -3px, 0); }
+    }
+
+    @keyframes paperLeafSwayAlt {
+      0%   { transform: rotate(2.2deg) translate3d(0, 0, 0); }
+      100% { transform: rotate(-2.4deg) translate3d(-4px, -3px, 0); }
+    }
+
+    /* 立體和紙金箔與乾燥花瓣碎屑，沿 S 型軌跡緩慢飄落並帶翻轉高光 */
+    .paper-petal {
+      position: absolute;
+      top: 0;
+      pointer-events: none;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 2px 3px rgba(124, 78, 46, 0.22));
+    }
+
+    .paper-petal svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .pp-1 { left: 5%;   width: 16px; height: 12px; animation: petalFloatLeft 7.4s ease-in-out -1.1s infinite; }
+    .pp-2 { left: 13%;  width: 13px; height: 11px; animation: petalFloatLeft 8.6s ease-in-out -4.2s infinite; }
+    .pp-3 { right: 6%;  width: 16px; height: 12px; animation: petalFloatRight 7.8s ease-in-out -2.0s infinite; }
+    .pp-4 { right: 14%; width: 13px; height: 10px; animation: petalFloatRight 8.8s ease-in-out -5.6s infinite; }
+    .pp-5 { left: 20%;  width: 14px; height: 11px; animation: petalFloatLow 7.2s ease-in-out -2.8s infinite; }
+    .pp-6 { right: 19%; width: 14px; height: 10px; animation: petalFloatLow 8.0s ease-in-out -6.1s infinite; }
+    .pp-7 { left: 8%;   width: 11px; height: 9px;  animation: petalFloatLeft 6.8s ease-in-out -5.2s infinite; }
+    .pp-8 { right: 9%;  width: 12px; height: 10px; animation: petalFloatRight 7.1s ease-in-out -3.5s infinite; }
+
+    @keyframes petalFloatLeft {
+      0%   { transform: translate3d(0, 6vh, 0) rotate(-18deg) rotateY(0deg); opacity: 0; }
+      12%  { opacity: 0.78; }
+      38%  { transform: translate3d(24px, 34vh, 0) rotate(42deg) rotateY(150deg); opacity: 0.72; }
+      70%  { transform: translate3d(-18px, 66vh, 0) rotate(-30deg) rotateY(280deg); opacity: 0.64; }
+      88%  { opacity: 0.28; }
+      100% { transform: translate3d(16px, 90vh, 0) rotate(56deg) rotateY(360deg); opacity: 0; }
+    }
+
+    @keyframes petalFloatRight {
+      0%   { transform: translate3d(0, 10vh, 0) rotate(20deg) rotateY(0deg); opacity: 0; }
+      12%  { opacity: 0.76; }
+      40%  { transform: translate3d(-24px, 38vh, 0) rotate(-36deg) rotateY(-145deg); opacity: 0.7; }
+      72%  { transform: translate3d(18px, 68vh, 0) rotate(38deg) rotateY(-270deg); opacity: 0.62; }
+      88%  { opacity: 0.26; }
+      100% { transform: translate3d(-16px, 90vh, 0) rotate(-50deg) rotateY(-360deg); opacity: 0; }
+    }
+
+    @keyframes petalFloatLow {
+      0%   { transform: translate3d(-12px, 52vh, 0) rotate(-12deg) rotateX(0deg); opacity: 0; }
+      18%  { opacity: 0.68; }
+      52%  { transform: translate3d(20px, 72vh, 0) rotate(32deg) rotateX(160deg); opacity: 0.62; }
+      82%  { transform: translate3d(-10px, 84vh, 0) rotate(-20deg) rotateX(290deg); opacity: 0.36; }
+      100% { transform: translate3d(12px, 92vh, 0) rotate(24deg) rotateX(360deg); opacity: 0; }
+    }
+
+    /* ---------------------------------------------------------
+       主題三：月夜（midnight）— 立體弦月雙層光環 ＋ 十字閃星 (3.6s / 4.6s / 5.5s) ＋ 三道錯落十字星芒流星 (2.4s～3.2s 減速軌跡)
+       --------------------------------------------------------- */
+    .moon-anchor {
+      position: absolute;
+      /* 錨定於右上漢堡鍵 ≡ 正下方可視安全區 */
+      top: clamp(68px, 9.4vh, 98px);
+      right: clamp(16px, 4.2vw, 54px);
+      width: clamp(86px, 15vw, 136px);
+      height: clamp(86px, 15vw, 136px);
+      pointer-events: none;
+    }
+
+    .moon-halo-outer {
+      position: absolute;
+      inset: -56%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(164, 202, 255, 0.28) 0%, rgba(126, 166, 234, 0.12) 44%, rgba(126, 166, 234, 0) 72%);
+      will-change: transform, opacity;
+      animation: moonBreatheOuter 5.0s ease-in-out infinite;
+    }
+
+    .moon-halo-inner {
+      position: absolute;
+      inset: -24%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(226, 240, 255, 0.44) 0%, rgba(176, 208, 252, 0.18) 48%, rgba(176, 208, 252, 0) 74%);
+      will-change: transform, opacity;
+      animation: moonBreatheInner 4.2s ease-in-out -1.1s infinite;
+    }
+
+    .moon-crescent-svg {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 0 14px rgba(196, 224, 255, 0.52));
+      will-change: transform, opacity;
+      animation: moonFloat 4.8s ease-in-out infinite;
+    }
+
+    @keyframes moonBreatheOuter {
+      0%, 100% { transform: scale(0.9); opacity: 0.52; }
+      50%      { transform: scale(1.14); opacity: 0.98; }
+    }
+
+    @keyframes moonBreatheInner {
+      0%, 100% { transform: scale(0.94); opacity: 0.62; }
+      50%      { transform: scale(1.1); opacity: 1; }
+    }
+
+    @keyframes moonFloat {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(-3deg); opacity: 0.88; }
+      50%      { transform: translate3d(-3px, 4px, 0) rotate(2.5deg); opacity: 1; }
+    }
+
+    /* 三道先後錯落的「十字星芒流星」（14s 週期依序劃過，單次飛行 2.4s～3.2s，平順減速曲線） */
+    .shooting-star {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 0 6px rgba(186, 220, 255, 0.9)) drop-shadow(0 0 12px rgba(132, 182, 255, 0.46));
+    }
+
+    .shooting-star svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    /* 第 1 道（主流星）：1.0s 率先劃過右上可視天際，飛行時間 3.2s（14s × 22.85%） */
+    .shooting-star-1 {
+      --meteor-angle: -37deg;
+      --meteor-dist: -108vmax;
+      --meteor-peak: 1;
+      top: 7%;
+      right: -275px;
+      width: clamp(190px, 30vw, 286px);
+      height: 40px;
+      animation: meteorGlideLong 14s cubic-bezier(0.22, 0.85, 0.45, 1) 1.0s infinite;
+    }
+
+    /* 第 2 道（次流星）：5.5s 平行偏下軌跡跟進劃過，飛行時間 2.75s（14s × 19.65%） */
+    .shooting-star-2 {
+      --meteor-angle: -41deg;
+      --meteor-dist: -102vmax;
+      --meteor-peak: 0.94;
+      top: 25%;
+      right: -255px;
+      width: clamp(168px, 26vw, 252px);
+      height: 36px;
+      animation: meteorGlideMid 14s cubic-bezier(0.22, 0.85, 0.45, 1) 5.5s infinite;
+    }
+
+    /* 第 3 道（遠景流星）：9.8s 於底部 蔡 · 077 兩側可視夜空輕掠而過，飛行時間 2.4s（14s × 17.15%） */
+    .shooting-star-3 {
+      --meteor-angle: -35deg;
+      --meteor-dist: -88vmax;
+      --meteor-peak: 0.88;
+      bottom: 18%;
+      right: -215px;
+      width: clamp(152px, 23vw, 224px);
+      height: 32px;
+      animation: meteorGlideShort 14s cubic-bezier(0.22, 0.85, 0.45, 1) 9.8s infinite;
+    }
+
+    @keyframes meteorGlideLong {
+      0% {
+        transform: rotate(var(--meteor-angle)) translate3d(0, 0, 0);
+        opacity: 0;
+        animation-timing-function: cubic-bezier(0.22, 0.85, 0.45, 1);
+      }
+      2.4% {
+        opacity: var(--meteor-peak, 1);
+      }
+      16.8% {
+        opacity: calc(var(--meteor-peak, 1) * 0.86);
+      }
+      22.85%, 100% {
+        transform: rotate(var(--meteor-angle)) translate3d(var(--meteor-dist), 0, 0);
+        opacity: 0;
+      }
+    }
+
+    @keyframes meteorGlideMid {
+      0% {
+        transform: rotate(var(--meteor-angle)) translate3d(0, 0, 0);
+        opacity: 0;
+        animation-timing-function: cubic-bezier(0.22, 0.85, 0.45, 1);
+      }
+      2.2% {
+        opacity: var(--meteor-peak, 0.94);
+      }
+      14.5% {
+        opacity: calc(var(--meteor-peak, 0.94) * 0.86);
+      }
+      19.65%, 100% {
+        transform: rotate(var(--meteor-angle)) translate3d(var(--meteor-dist), 0, 0);
+        opacity: 0;
+      }
+    }
+
+    @keyframes meteorGlideShort {
+      0% {
+        transform: rotate(var(--meteor-angle)) translate3d(0, 0, 0);
+        opacity: 0;
+        animation-timing-function: cubic-bezier(0.22, 0.85, 0.45, 1);
+      }
+      2.0% {
+        opacity: var(--meteor-peak, 0.88);
+      }
+      12.6% {
+        opacity: calc(var(--meteor-peak, 0.88) * 0.85);
+      }
+      17.15%, 100% {
+        transform: rotate(var(--meteor-angle)) translate3d(var(--meteor-dist), 0, 0);
+        opacity: 0;
+      }
+    }
+
+    .night-star {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, rgba(206, 228, 255, 0.85) 50%, rgba(196, 220, 255, 0) 100%);
+      box-shadow: 0 0 8px rgba(196, 222, 255, 0.55);
+      will-change: opacity, transform;
+    }
+
+    .night-sparkle {
+      position: absolute;
+      filter: drop-shadow(0 0 6px rgba(214, 232, 255, 0.75));
+      will-change: opacity, transform;
+    }
+
+    .night-sparkle svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .star-g1 { animation: starTwinkle 3.6s ease-in-out infinite; }
+    .star-g2 { animation: starTwinkle 4.6s ease-in-out infinite; }
+    .star-g3 { animation: starTwinkle 5.5s ease-in-out infinite; }
+
+    .st-1  { width: 4.5px; height: 4.5px; top: 9%;    left: 10%;  animation-delay: -0.4s; }
+    .st-2  { width: 3px;   height: 3px;   top: 14%;   left: 24%;  animation-delay: -1.8s; }
+    .st-3  { width: 4px;   height: 4px;   top: 11%;   right: 26%; animation-delay: -1.1s; }
+    .st-4  { width: 3.5px; height: 3.5px; top: 24%;   right: 7%;  animation-delay: -2.9s; }
+    .st-5  { width: 4px;   height: 4px;   top: 31%;   left: 5%;   animation-delay: -0.7s; }
+    .st-6  { width: 3px;   height: 3px;   top: 38%;   right: 9%;  animation-delay: -2.2s; }
+    .st-7  { width: 4px;   height: 4px;   top: 52%;   left: 8%;   animation-delay: -3.1s; }
+    .st-8  { width: 3.5px; height: 3.5px; top: 58%;   right: 5%;  animation-delay: -1.5s; }
+    .st-9  { width: 3.5px; height: 3.5px; top: 71%;   left: 12%;  animation-delay: -2.7s; }
+    .st-10 { width: 4.5px; height: 4.5px; top: 76%;   right: 11%; animation-delay: -0.5s; }
+    .st-11 { width: 3px;   height: 3px;   bottom: 11%; left: 22%; animation-delay: -3.6s; }
+    .st-12 { width: 4px;   height: 4px;   bottom: 8%; right: 22%; animation-delay: -1.9s; }
+    .st-13 { width: 3px;   height: 3px;   top: 24%;   left: 14%;  animation-delay: -4.1s; }
+    .st-14 { width: 4px;   height: 4px;   top: 44%;   right: 4%;  animation-delay: -1.2s; }
+    .st-15 { width: 16px;  height: 16px;  top: 12%;   left: 5%;   animation-delay: -0.8s; }
+    .st-16 { width: 15px;  height: 15px;  bottom: 9%; left: 7%;   animation-delay: -2.3s; }
+    .st-17 { width: 17px;  height: 17px;  bottom: 7%; right: 7%;  animation-delay: -3.4s; }
+    .st-18 { width: 14px;  height: 14px;  top: 36%;   left: 12%;  animation-delay: -1.6s; }
+    .st-19 { width: 15px;  height: 15px;  top: 50%;   right: 10%; animation-delay: -2.9s; }
+    .st-20 { width: 13px;  height: 13px;  top: 18%;   right: 20%; animation-delay: -0.3s; }
+
+    @keyframes starTwinkle {
+      0%, 100% { opacity: 0.24; transform: scale(0.76); }
+      50%      { opacity: 1;    transform: scale(1.28); }
+    }
+
+    /* ---------------------------------------------------------
+       主題四：京都薄霧綠（matcha）— 雙層立體竹葉剪影 (#3d6b4c / #5c8c6b, 4.4s) ＋ 翻轉飄落竹葉 ＋ 林間微螢
+       --------------------------------------------------------- */
+    .bamboo-branch {
+      position: absolute;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .bamboo-branch svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    /* 遠景淺葉層（微景深模糊）與近景深煎茶綠層交錯 */
+    .bamboo-layer-back {
+      filter: blur(1.2px);
+      opacity: 0.85;
+    }
+
+    .bamboo-layer-front {
+      filter: drop-shadow(0 6px 10px rgba(38, 72, 50, 0.18));
+    }
+
+    /* 右上漢堡鍵正下方可視區 */
+    .bamboo-branch-tr {
+      top: clamp(54px, 7.2vh, 80px);
+      right: -12px;
+      width: clamp(154px, 30vw, 290px);
+      height: clamp(190px, 36vh, 356px);
+      transform-origin: 94% 6%;
+      animation: bambooSwayA 4.4s ease-in-out infinite alternate;
+    }
+
+    .bamboo-branch-tr-back {
+      top: clamp(66px, 8.6vh, 96px);
+      right: -8px;
+      width: clamp(144px, 27vw, 264px);
+      height: clamp(176px, 32vh, 322px);
+      transform-origin: 94% 8%;
+      animation: bambooSwayBack 5.2s ease-in-out -1.4s infinite alternate;
+    }
+
+    /* 左下底部開放區（頁尾左側） */
+    .bamboo-branch-bl {
+      bottom: 8px;
+      left: -12px;
+      width: clamp(146px, 28vw, 270px);
+      height: clamp(172px, 30vh, 304px);
+      transform-origin: 6% 94%;
+      animation: bambooSwayB 4.4s ease-in-out -1.8s infinite alternate;
+    }
+
+    /* 左上日期列下方（中大螢幕展開左翼景深） */
+    .bamboo-branch-tl {
+      top: clamp(62px, 8.4vh, 92px);
+      left: -14px;
+      width: clamp(118px, 20vw, 224px);
+      height: clamp(140px, 24vh, 250px);
+      transform-origin: 8% 8%;
+      animation: bambooSwayB 4.8s ease-in-out -0.9s infinite alternate;
+    }
+
+    @keyframes bambooSwayA {
+      0%   { transform: rotate(-2.8deg) translate3d(0, 0, 0); }
+      100% { transform: rotate(3.4deg) translate3d(-6px, 4px, 0); }
+    }
+
+    @keyframes bambooSwayBack {
+      0%   { transform: rotate(2.2deg) translate3d(2px, -2px, 0); }
+      100% { transform: rotate(-2.8deg) translate3d(-4px, 4px, 0); }
+    }
+
+    @keyframes bambooSwayB {
+      0%   { transform: rotate(3.2deg) translate3d(0, 0, 0); }
+      100% { transform: rotate(-2.6deg) translate3d(5px, -4px, 0); }
+    }
+
+    /* 立體翻轉飄落的單片竹葉 */
+    .falling-leaf {
+      position: absolute;
+      top: 8%;
+      right: 8%;
+      width: clamp(30px, 5.5vw, 44px);
+      height: clamp(16px, 3vw, 22px);
+      filter: drop-shadow(0 3px 5px rgba(42, 76, 54, 0.22));
+      will-change: transform, opacity;
+    }
+
+    .falling-leaf svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .fleaf-1 {
+      right: 9%;
+      animation: leafFallPathA 7.4s ease-in-out -1.4s infinite;
+    }
+
+    .fleaf-2 {
+      right: 17%;
+      animation: leafFallPathB 8.2s ease-in-out -4.8s infinite;
+    }
+
+    .fleaf-3 {
+      left: 8%;
+      right: auto;
+      animation: leafFallPathC 7.8s ease-in-out -3.1s infinite;
+    }
+
+    @keyframes leafFallPathA {
+      0%   { transform: translate3d(10px, -16px, 0) rotate(-18deg) rotateY(0deg); opacity: 0; }
+      12%  { opacity: 0.62; }
+      44%  { transform: translate3d(-24px, 36vh, 0) rotate(56deg) rotateY(165deg); opacity: 0.56; }
+      78%  { transform: translate3d(10px, 68vh, 0) rotate(134deg) rotateY(290deg); opacity: 0.44; }
+      100% { transform: translate3d(-34px, 88vh, 0) rotate(202deg) rotateY(360deg); opacity: 0; }
+    }
+
+    @keyframes leafFallPathB {
+      0%   { transform: translate3d(18px, -12px, 0) rotate(14deg) rotateX(0deg) scale(0.9); opacity: 0; }
+      14%  { opacity: 0.56; }
+      48%  { transform: translate3d(-10px, 42vh, 0) rotate(-46deg) rotateX(155deg) scale(1); opacity: 0.5; }
+      80%  { transform: translate3d(-28px, 72vh, 0) rotate(-118deg) rotateX(275deg) scale(0.92); opacity: 0.36; }
+      100% { transform: translate3d(-44px, 88vh, 0) rotate(-176deg) rotateX(360deg) scale(0.84); opacity: 0; }
+    }
+
+    @keyframes leafFallPathC {
+      0%   { transform: translate3d(-8px, -12px, 0) rotate(22deg) rotateY(0deg) scale(0.86); opacity: 0; }
+      14%  { opacity: 0.54; }
+      48%  { transform: translate3d(26px, 40vh, 0) rotate(72deg) rotateY(-150deg) scale(0.96); opacity: 0.48; }
+      80%  { transform: translate3d(-8px, 72vh, 0) rotate(142deg) rotateY(-280deg) scale(0.9); opacity: 0.34; }
+      100% { transform: translate3d(22px, 88vh, 0) rotate(198deg) rotateY(-360deg) scale(0.82); opacity: 0; }
+    }
+
+    /* 林間微螢光點 (3.8s ~ 5.2s 呼吸上浮) */
+    .matcha-firefly {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(242, 255, 240, 0.98) 0%, rgba(144, 218, 174, 0.72) 42%, rgba(120, 206, 164, 0) 100%);
+      box-shadow: 0 0 10px rgba(164, 232, 186, 0.65);
+      will-change: transform, opacity;
+    }
+
+    .ff-1 { width: 12px; height: 12px; left: 7%;   bottom: 22%; animation: fireflyRise 4.2s ease-in-out -0.8s infinite; }
+    .ff-2 { width: 10px; height: 10px; right: 7%;  bottom: 26%; animation: fireflyRise 4.8s ease-in-out -2.1s infinite; }
+    .ff-3 { width: 11px; height: 11px; left: 15%;  bottom: 10%; animation: fireflyRise 5.1s ease-in-out -1.4s infinite; }
+    .ff-4 { width: 13px; height: 13px; right: 15%; bottom: 9%;  animation: fireflyRise 4.5s ease-in-out -3.0s infinite; }
+    .ff-5 { width: 10px; height: 10px; left: 4.5%; top: 44%;    animation: fireflyRise 3.9s ease-in-out -1.9s infinite; }
+    .ff-6 { width: 11px; height: 11px; right: 5%;  top: 48%;    animation: fireflyRise 4.6s ease-in-out -0.5s infinite; }
+    .ff-7 { width: 9px;  height: 9px;  left: 11%;  top: 26%;    animation: fireflyRise 5.2s ease-in-out -2.7s infinite; }
+    .ff-8 { width: 10px; height: 10px; right: 12%; top: 30%;    animation: fireflyRise 4.0s ease-in-out -3.4s infinite; }
+
+    @keyframes fireflyRise {
+      0%   { transform: translate3d(0, 10px, 0) scale(0.78); opacity: 0.16; }
+      35%  { opacity: 0.98; }
+      65%  { transform: translate3d(8px, -16px, 0) scale(1.2); opacity: 0.72; }
+      100% { transform: translate3d(-5px, -36px, 0) scale(0.88); opacity: 0.14; }
+    }
+
+    /* =========================================================
+3. 物理彈性按鍵系統、獨立常駐光波層 (.ripple-host) 與長按防選字
+       ========================================================= */
+    button, .spring-btn, .mode-tab, .theme-pill, .reason-chip {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    button, .spring-btn {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      touch-action: manipulation;
+      position: relative;
+      overflow: hidden;
+      transition:
+        transform 0.34s var(--ease-spring),
+        background-color 0.45s ease,
+        background 0.45s ease,
+        color 0.45s ease,
+        border-color 0.45s ease,
+        box-shadow 0.34s var(--ease-smooth),
+        opacity 0.25s ease;
+    }
+
+    button:active:not(:disabled),
+    .spring-btn:active:not(:disabled) {
+      transform: scale(0.965);
+      transition: transform 0.12s var(--ease-smooth), box-shadow 0.14s ease;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.14);
+    }
+
+    /* 長按蓄力（>= 140ms）沉穩下沉與柔和內發光 */
+    button.is-holding:not(:disabled),
+    .spring-btn.is-holding:not(:disabled) {
+      transform: scale(0.965);
+      transition: transform 0.22s var(--ease-smooth), box-shadow 0.28s ease;
+      box-shadow:
+        inset 0 0 18px rgba(255, 255, 255, 0.34),
+        inset 0 2px 10px rgba(0, 0, 0, 0.14);
+    }
+
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* 獨立常駐光波層，與按鈕文字/計時刷新完全解耦 */
+    .ripple-host {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    button > *:not(.ripple-host),
+    .spring-btn > *:not(.ripple-host) {
+      position: relative;
+      z-index: 1;
+    }
+
+    .btn-label {
+      pointer-events: none;
+    }
+
+    .btn-glow-wave {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.38);
+      background: radial-gradient(
+        circle,
+        color-mix(in srgb, currentColor 14%, rgba(255, 255, 255, 0.58)) 0%,
+        color-mix(in srgb, currentColor 10%, rgba(255, 255, 255, 0.4)) 68%,
+        rgba(255, 255, 255, 0.1) 100%
+      );
+      transform: scale(0);
+      opacity: 0;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    input, textarea {
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--text-primary);
+      background-color: var(--input-bg);
+      border: 1px solid var(--surface-border);
+      border-radius: 12px;
+      outline: none;
+      min-width: 0;
+      transition: var(--theme-transition);
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    input::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* =========================================================
+4. 頂部導覽列與應用程式主容器
+       ========================================================= */
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding:
+        calc(14px + env(safe-area-inset-top, 0px))
+        calc(16px + env(safe-area-inset-right, 0px))
+        0
+        calc(16px + env(safe-area-inset-left, 0px));
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .date-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background-color: var(--pill-bg);
+      border: 1px solid var(--surface-border);
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+      transition: var(--theme-transition);
+      white-space: nowrap;
+    }
+
+    .date-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-grad);
+      flex-shrink: 0;
+      transition: background 0.5s ease;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
+      min-width: 0;
+    }
+
+    .theme-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background-color: var(--pill-bg);
+      border: 1px solid var(--surface-border);
+      transition: var(--theme-transition);
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .theme-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .theme-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .theme-pill.active {
+      background: var(--accent-grad);
+      color: var(--accent-text);
+      box-shadow: 0 4px 12px var(--accent-soft), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .hamburger-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--pill-bg);
+      border: 1px solid var(--surface-border);
+      color: var(--text-primary);
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+
+    /* =========================================================
+5. 層級 A：純淨毛玻璃主專注卡片（支援單欄與平板雙欄寬景切換）
+       ========================================================= */
+    .stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .main-card {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      max-width: 500px;
+      border-radius: 30px;
+      padding: 28px 24px 24px;
+      background-color: var(--card-bg-fallback);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      transition: var(--theme-transition);
+      min-width: 0;
+    }
+
+    /* 單欄模式（手機、直向窄平板、電腦版）以 display: contents 維持原生直向閱讀順序 */
+    .card-col-left,
+    .card-col-right {
+      display: contents;
+    }
+
+    .current-focus-bar { order: 1; }
+    .mode-switcher     { order: 2; }
+    .custom-panel      { order: 3; }
+    .phase-pills       { order: 4; }
+    .timer-ring-wrap   { order: 5; }
+    .break-guide-box   { order: 6; }
+    .flow-choice-box   { order: 7; }
+    .flow-panel        { order: 8; }
+    .pause-panel       { order: 8; }
+    .controls          { order: 9; }
+    .thought-box       { order: 10; }
+
+    @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .main-card {
+        background-color: var(--card-bg-color);
+        background-image: var(--card-bg);
+        -webkit-backdrop-filter: var(--backdrop-blur);
+        backdrop-filter: var(--backdrop-blur);
+      }
+    }
+
+    .main-card.gentle-nudge {
+      animation: gentleNudge 1.6s ease-in-out 2;
+    }
+
+    @keyframes gentleNudge {
+      0%, 100% { box-shadow: var(--card-shadow); }
+      50% { box-shadow: 0 0 0 6px var(--accent-soft), var(--card-shadow); }
+    }
+
+    /* 當前焦點手札條 */
+    .current-focus-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--surface-border);
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      min-width: 0;
+      text-align: center;
+      transition: var(--theme-transition);
+    }
+
+    .current-focus-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .current-focus-text {
+      overflow-wrap: anywhere;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    /* 情境模式膠囊 */
+    .mode-switcher {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      padding: 5px;
+      border-radius: 16px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--surface-border);
+      transition: var(--theme-transition);
+    }
+
+    .mode-tab {
+      padding: 9px 6px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      color: var(--text-secondary);
+      min-width: 0;
+    }
+
+    .mode-tab-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .mode-tab-sub {
+      font-size: 0.72rem;
+      opacity: 0.84;
+      white-space: nowrap;
+    }
+
+    .mode-tab.active {
+      background: var(--accent-grad);
+      color: var(--accent-text);
+      box-shadow: 0 5px 14px -3px var(--accent-soft), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+
+    /* 自訂時長微調區 */
+    .custom-panel {
+      width: 100%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--surface-border);
+    }
+
+    .custom-panel.is-open {
+      display: flex;
+    }
+
+    .custom-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .custom-field input {
+      width: 72px;
+      padding: 6px 8px;
+      text-align: center;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .custom-apply-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: var(--accent-grad);
+      color: var(--accent-text);
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: var(--accent-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    /* 專注 / 小憩 階段切換 */
+    .phase-pills {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .phase-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border: 1px solid var(--surface-border);
+      background: var(--surface-subtle);
+    }
+
+    .phase-pill.active-focus {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .phase-pill.active-break {
+      background: var(--break-soft);
+      color: var(--break-accent);
+      border-color: var(--break-accent);
+    }
+
+    /* 全站共用二次確認彈窗（同時支援主畫面與抽屜內操作攔截） */
+    .inline-confirm {
+      position: fixed;
+      inset: 0;
+      min-height: 100dvh;
+      min-height: 100svh;
+      overscroll-behavior: contain;
+      z-index: 220;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(15, 23, 38, 0.42);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+    }
+
+    .inline-confirm.is-open {
+      display: flex;
+    }
+
+    .confirm-dialog {
+      width: 100%;
+      max-width: 360px;
+      padding: 22px 20px 18px;
+      border-radius: 22px;
+      background-color: var(--card-bg-fallback);
+      background-image: var(--card-bg);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      color: var(--text-primary);
+      animation: modalPop 0.24s var(--ease-smooth);
+    }
+
+    @keyframes modalPop {
+      from {
+        opacity: 0;
+        transform: scale(0.94) translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .confirm-dialog-text {
+      font-size: 0.94rem;
+      line-height: 1.6;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .inline-confirm-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-mini {
+      padding: 9px 16px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .btn-mini-cancel {
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--surface-border);
+    }
+
+    .btn-mini-danger {
+      background: linear-gradient(135deg, #d16b6b 0%, #b44d4d 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 18px -6px rgba(180, 77, 77, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    /* SVG 圓環與計時核心 */
+    .timer-ring-wrap {
+      position: relative;
+      width: min(270px, 72vw);
+      height: min(270px, 72vw);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 2px 0;
+    }
+
+    .timer-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .ring-track {
+      fill: none;
+      stroke: var(--ring-track);
+      stroke-width: 7;
+      transition: stroke 0.5s ease;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 7.5;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.35s var(--ease-smooth), stroke 0.5s ease;
+    }
+
+    .ring-progress.is-break {
+      stroke: var(--break-accent);
+    }
+
+    .ring-progress.is-flow {
+      stroke: var(--flow-accent);
+      animation: flowPulse 2.6s ease-in-out infinite;
+    }
+
+    @keyframes flowPulse {
+      0%, 100% { opacity: 0.92; }
+      50% { opacity: 0.45; }
+    }
+
+    .timer-center {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 12px;
+      max-width: 88%;
+      min-width: 0;
+    }
+
+    .timer-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 4px;
+      white-space: nowrap;
+      transition: color 0.5s ease;
+    }
+
+    .timer-badge.is-break {
+      color: var(--break-accent);
+    }
+
+    .timer-badge.is-flow {
+      color: var(--flow-accent);
+    }
+
+    .timer-display {
+      font-size: clamp(2.8rem, 11vw, 4.15rem);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      line-height: 1.08;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    .status-text {
+      margin-top: 8px;
+      font-size: clamp(0.75rem, 3.2vw, 0.88rem);
+      color: var(--text-secondary);
+      line-height: 1.35;
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 科學休息引導卡片 */
+    .break-guide-box {
+      width: 100%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 14px;
+      border-radius: 16px;
+      background-color: var(--break-soft);
+      border: 1px solid var(--break-border);
+      color: var(--text-primary);
+      font-size: clamp(0.8rem, 3.3vw, 0.88rem);
+      line-height: 1.4;
+      white-space: nowrap;
+      transition: var(--theme-transition);
+    }
+
+    .break-guide-box.is-open {
+      display: flex;
+    }
+
+    .break-guide-icon {
+      flex-shrink: 0;
+      color: var(--break-accent);
+      display: inline-flex;
+    }
+
+    /* 專注完成：保留舊選擇區結構（自動進入心流模式時不顯示） */
+    .flow-choice-box {
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      border-radius: 18px;
+      background-color: var(--flow-soft);
+      border: 1px solid var(--flow-border);
+      text-align: center;
+    }
+
+    .flow-choice-box.is-open {
+      display: flex;
+    }
+
+    .flow-choice-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .flow-choice-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    /* 極簡心流延展狀態框（比照暫停面板，純淨無小憩標籤方框） */
+    .flow-panel {
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--flow-border);
+    }
+
+    .flow-panel.is-open {
+      display: flex;
+    }
+
+    .flow-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+
+    .flow-elapsed {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--flow-accent);
+    }
+
+    /* 暫停防失聯：小憩回神輕喚（零幾何抖動離席標籤方框） */
+    .pause-panel {
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--surface-border);
+    }
+
+    .pause-panel.is-open {
+      display: flex;
+    }
+
+    .pause-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+
+    .pause-elapsed {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+
+    .pause-reasons {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .reason-chip {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background-color: var(--pill-bg);
+      border: 1px solid var(--surface-border);
+      color: var(--text-secondary);
+      transform: none;
+      transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .reason-chip:active:not(:disabled) {
+      transform: scale(0.965);
+      transition: transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1);
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.12);
+    }
+
+    .reason-chip.active {
+      background: var(--accent-grad);
+      color: var(--accent-text);
+      border-color: transparent;
+      box-shadow: 0 4px 12px -3px var(--accent-soft), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    /* 主控制按鍵列（精簡雙鍵動態切換） */
+    .controls {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 10px;
+    }
+
+    .ctrl-btn {
+      padding: 13px 16px;
+      min-height: 48px;
+      border-radius: 16px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-width: 0;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--accent-grad);
+      color: var(--accent-text);
+      box-shadow: var(--accent-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-primary.is-flow-btn {
+      background: var(--flow-grad);
+      color: #ffffff;
+      box-shadow: var(--flow-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-primary.is-break-btn {
+      background: var(--break-grad);
+      color: var(--break-text);
+      box-shadow: var(--break-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-secondary {
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--surface-border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    /* 思緒寄存處（零擠壓 60 字計數、微震防呆、快速切換主題零色階殘留） */
+    .thought-box {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--surface-border);
+      min-width: 0;
+    }
+
+    .thought-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .thought-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      letter-spacing: 0.03em;
+    }
+
+    .thought-char-count {
+      font-size: 0.72rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 0.18s ease;
+    }
+
+    .thought-char-count.is-warn {
+      color: var(--warn-amber);
+    }
+
+    .thought-char-count.is-limit {
+      color: var(--limit-coral);
+    }
+
+    .thought-form {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      min-width: 0;
+      isolation: isolate;
+    }
+
+    .thought-form input,
+    .thought-input {
+      flex: 1;
+      padding: 10px 13px;
+      min-height: 44px;
+      transition: transform 0.2s ease;
+      transform: translateZ(0);
+      isolation: isolate;
+    }
+
+    .thought-form input.is-limit-shake,
+    .thought-input.is-limit-shake {
+      border-color: var(--limit-coral);
+      animation: thoughtShake 0.24s ease;
+    }
+
+    @keyframes thoughtShake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      25% { transform: translate3d(-3px, 0, 0); }
+      50% { transform: translate3d(3px, 0, 0); }
+      75% { transform: translate3d(-2px, 0, 0); }
+    }
+
+    .thought-submit,
+    #addThoughtBtn {
+      padding: 0 14px;
+      min-height: 44px;
+      border-radius: 12px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.88rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.34s var(--ease-spring);
+      transform: translateZ(0);
+      isolation: isolate;
+    }
+
+    .thought-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .thought-toggle-btn {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .thought-list {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 180px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-right: 2px;
+    }
+
+    .thought-list.is-open {
+      display: flex;
+    }
+
+    .thought-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--surface-border);
+      font-size: 0.84rem;
+      min-width: 0;
+    }
+
+    .thought-item-text {
+      flex: 1;
+      min-width: 0;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+
+    .icon-del-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* =========================================================
+6. 強制常駐頁尾身分標記與底部安全區適配
+       ========================================================= */
+    .app-footer {
+      margin-top: auto;
+      padding: 10px 0 calc(20px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+    }
+
+    .identity-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background-color: var(--footer-bg);
+      border: 1px solid var(--surface-border);
+      color: var(--footer-color);
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      transition: var(--theme-transition);
+      white-space: nowrap;
+    }
+
+    /* =========================================================
+7. 層級 B：側滑漢堡抽屜層（通透毛玻璃霧化背景遮罩 ＋ 零畫面水平晃動）
+       ========================================================= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: var(--drawer-backdrop-fallback);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s ease, visibility 0.35s ease, background-color 0.45s ease;
+      z-index: 90;
+    }
+
+    @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .drawer-backdrop {
+        background-color: var(--drawer-backdrop-bg);
+        -webkit-backdrop-filter: blur(10px) saturate(115%);
+        backdrop-filter: blur(10px) saturate(115%);
+      }
+    }
+
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .drawer-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(440px, 92vw);
+      background-color: var(--drawer-bg-fallback);
+      border-left: 1px solid var(--card-border);
+      box-shadow: -14px 0 42px rgba(0, 0, 0, 0.18);
+      transform: translateX(100%);
+      transition: transform 0.42s var(--ease-smooth), background-color 0.5s ease, border-color 0.5s ease;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overscroll-behavior: contain;
+    }
+
+    .drawer-panel.is-open {
+      transform: translateX(0);
+    }
+
+    @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .drawer-panel.is-open {
+        background-color: transparent;
+        background-image: var(--drawer-bg);
+        -webkit-backdrop-filter: var(--backdrop-blur);
+        backdrop-filter: var(--backdrop-blur);
+      }
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding:
+        calc(18px + env(safe-area-inset-top, 0px))
+        calc(20px + env(safe-area-inset-right, 0px))
+        14px
+        20px;
+      border-bottom: 1px solid var(--surface-border);
+      flex-shrink: 0;
+    }
+
+    .drawer-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .drawer-close-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-subtle);
+      border: 1px solid var(--surface-border);
+      color: var(--text-primary);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding:
+        18px
+        calc(18px + env(safe-area-inset-right, 0px))
+        calc(28px + env(safe-area-inset-bottom, 0px))
+        18px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .drawer-section {
+      padding: 16px;
+      border-radius: 20px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--surface-border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+      transition: var(--theme-transition);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .section-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .field-row {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .field-row input {
+      flex: 1;
+      padding: 9px 12px;
+      min-height: 44px;
+    }
+
+    .field-row-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-drawer {
+      padding: 9px 14px;
+      min-height: 44px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-drawer-primary {
+      background: var(--accent-grad);
+      color: var(--accent-text);
+      box-shadow: var(--accent-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-drawer-soft {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .btn-drawer-outline {
+      background-color: var(--pill-bg);
+      color: var(--text-primary);
+      border: 1px solid var(--surface-border);
+    }
+
+    .btn-drawer-danger {
+      background-color: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid rgba(196, 92, 92, 0.35);
+      width: 100%;
+      padding: 12px 14px;
+    }
+
+    .btn-drawer-danger.is-confirming {
+      background: linear-gradient(135deg, #d16b6b 0%, #b44d4d 100%);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+
+    /* 模組 1：靜室共讀 */
+    .peer-status-banner {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background-color: var(--pill-bg);
+      border: 1px solid var(--surface-border);
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .peer-code-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .peer-room-code {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex: 1;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+
+    .peer-partner-card {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 12px;
+      border-radius: 14px;
+      background-color: var(--pill-bg);
+      border: 1px solid var(--accent);
+    }
+
+    .peer-partner-card.is-open {
+      display: flex;
+    }
+
+    .partner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .partner-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 模組 2：同行時光錄與時光印記 */
+    .leaderboard-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .lb-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .lb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+
+    .lb-name {
+      font-weight: 700;
+      color: var(--text-primary);
+      overflow-wrap: anywhere;
+      min-width: 0;
+    }
+
+    .lb-row-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .lb-stat {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lb-del-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      line-height: 1;
+      color: var(--text-muted);
+      background-color: transparent;
+      border: 1px solid transparent;
+      flex-shrink: 0;
+    }
+
+    .lb-del-btn:active:not(:disabled) {
+      background-color: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .mark-toggle-btn {
+      width: 100%;
+      padding: 8px 12px;
+      min-height: 38px;
+      border-radius: 11px;
+      background-color: var(--pill-bg);
+      border: 1px solid var(--surface-border);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .mark-exchange-panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 2px;
+    }
+
+    .mark-exchange-panel.is-open {
+      display: flex;
+    }
+
+    #importMarkInput {
+      text-transform: none;
+    }
+
+    .lb-bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background-color: var(--ring-track);
+      overflow: hidden;
+    }
+
+    .lb-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent-grad);
+      transition: width 0.5s var(--ease-smooth);
+    }
+
+    .lb-bar-fill.is-partner {
+      background: var(--break-grad);
+    }
+
+    .feedback-msg {
+      font-size: 0.8rem;
+      min-height: 1.2em;
+      color: var(--accent);
+      line-height: 1.4;
+    }
+
+    .feedback-msg.is-error {
+      color: var(--danger);
+    }
+
+    /* 模組 3：光陰足跡階層帳本 */
+    .ledger-tree {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tree-node {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tree-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      min-height: 44px;
+      border-radius: 11px;
+      background-color: var(--pill-bg);
+      border: 1px solid var(--surface-border);
+      text-align: left;
+      font-size: 0.85rem;
+    }
+
+    .tree-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .tree-caret {
+      display: inline-flex;
+      transition: transform 0.25s ease;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .tree-toggle.is-expanded .tree-caret {
+      transform: rotate(90deg);
+    }
+
+    .tree-right {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tree-children {
+      padding-left: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border-left: 1px dashed var(--surface-border);
+      margin-left: 10px;
+    }
+
+    .tree-day-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      background-color: rgba(128, 128, 128, 0.05);
+    }
+
+    /* 模組 4：環境聲景 */
+    .sound-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .sound-btn {
+      padding: 10px 6px;
+      min-height: 44px;
+      border-radius: 12px;
+      background-color: var(--pill-bg);
+      border: 1px solid var(--surface-border);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .sound-btn.active {
+      background: var(--accent-grad);
+      color: var(--accent-text);
+      border-color: transparent;
+      box-shadow: 0 5px 14px -4px var(--accent-soft), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+
+    .sound-status-text {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.25;
+      min-height: 1.25em;
+      margin-top: -4px;
+      margin-bottom: -4px;
+      padding: 0 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .volume-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .volume-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      height: 28px;
+    }
+
+    /* 模組 5：心緒手札清單 */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      min-height: 44px;
+      border-radius: 12px;
+      background-color: var(--pill-bg);
+      border: 1px solid var(--surface-border);
+      min-width: 0;
+    }
+
+    .task-item.is-selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .task-check {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--accent-text);
+    }
+
+    .task-check.is-done {
+      background: var(--accent-grad);
+      border-color: transparent;
+    }
+
+    .task-text-btn {
+      flex: 1;
+      text-align: left;
+      font-size: 0.86rem;
+      color: var(--text-primary);
+      overflow-wrap: anywhere;
+      min-width: 0;
+      padding: 4px 0;
+    }
+
+    .task-text-btn.is-done {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    /* 僅在支援精準游標裝置上啟用 Hover，杜絕觸控卡死與幾何位移 */
+    @media (hover: hover) and (pointer: fine) {
+      .theme-pill:hover:not(.active),
+      .mode-tab:hover:not(.active),
+      .phase-pill:hover,
+      .sound-btn:hover:not(.active),
+      .tree-toggle:hover,
+      .hamburger-btn:hover,
+      .drawer-close-btn:hover,
+      .btn-secondary:hover:not(:disabled),
+      .btn-drawer-outline:hover:not(:disabled),
+      .btn-mini-cancel:hover:not(:disabled) {
+        background: var(--accent-soft);
+        color: var(--text-primary);
+      }
+
+      /* 離席暫停小方框專屬無位移 Hover：純邊框高亮 + 背景透明度微調 + 柔和內發光 */
+      .reason-chip:hover:not(.active) {
+        background-color: var(--accent-soft);
+        border-color: var(--accent);
+        color: var(--text-primary);
+        box-shadow: inset 0 0 10px var(--accent-soft);
+        transform: none;
+      }
+
+      .reason-chip.active:hover {
+        transform: none;
+        box-shadow: 0 4px 12px -3px var(--accent-soft), inset 0 0 10px rgba(255, 255, 255, 0.28);
+      }
+
+      .btn-primary:hover:not(:disabled),
+      .btn-drawer-primary:hover:not(:disabled),
+      .custom-apply-btn:hover:not(:disabled) {
+        background: var(--accent-grad-hover);
+      }
+
+      .btn-primary.is-break-btn:hover:not(:disabled) {
+        background: var(--break-grad-hover);
+      }
+
+      .btn-drawer-soft:hover:not(:disabled),
+      .thought-submit:hover:not(:disabled),
+      #addThoughtBtn:hover:not(:disabled) {
+        background: var(--accent-grad);
+        color: var(--accent-text);
+      }
+
+      .icon-del-btn:hover,
+      .lb-del-btn:hover {
+        background-color: var(--danger-soft);
+        color: var(--danger);
+      }
+
+      .mark-toggle-btn:hover {
+        background-color: var(--accent-soft);
+        color: var(--text-primary);
+      }
+    }
+
+    /* =========================================================
+8. 三端專屬響應式版面設計（手機小 / 平板中雙欄寬景 / 電腦全螢幕）
+       ========================================================= */
+    /* 觸控平板微調模糊減壓，電腦版維持原有高模糊質感 */
+    @media (pointer: coarse) and (min-width: 768px) {
+      :root,
+      [data-theme="glass"],
+      [data-theme="paper"],
+      [data-theme="midnight"],
+      [data-theme="matcha"] {
+        --backdrop-blur: blur(12px);
+      }
+
+      .ambient-stage,
+      .glass-wave-wrap {
+        will-change: auto;
+      }
+    }
+
+    /* 電腦版（>= 1025px）：聚焦中央卡片，兩側大面積展開全螢幕立體景深構圖 */
+    @media (min-width: 1025px) {
+      .app-shell {
+        max-width: 1120px;
+      }
+
+      .main-card {
+        max-width: 500px;
+      }
+
+      .paper-botanical-tl { left: clamp(22px, 4vw, 68px); }
+      .paper-botanical-tr { right: clamp(22px, 4vw, 68px); }
+      .paper-botanical-bl { left: clamp(24px, 4.5vw, 76px); }
+      .paper-botanical-br { right: clamp(24px, 4.5vw, 76px); }
+    }
+
+    /* 平板版基礎斷點（768px ~ 1024px） */
+    @media (min-width: 768px) and (max-width: 1024px) {
+      .app-shell {
+        max-width: 100%;
+        padding:
+          calc(12px + env(safe-area-inset-top, 0px))
+          calc(24px + env(safe-area-inset-right, 0px))
+          0
+          calc(24px + env(safe-area-inset-left, 0px));
+        gap: 12px;
+      }
+
+      .main-card {
+        max-width: 560px;
+        padding: 24px 26px 22px;
+        gap: 15px;
+      }
+
+      .timer-ring-wrap {
+        width: clamp(252px, 34vmin, 292px);
+        height: clamp(252px, 34vmin, 292px);
+      }
+
+      .drawer-panel {
+        width: min(460px, 60vw);
+      }
+
+      .theme-pill,
+      .mode-tab,
+      .phase-pill,
+      .reason-chip,
+      .btn-mini,
+      .custom-apply-btn,
+      .thought-toggle-btn,
+      .drawer-close-btn,
+      .hamburger-btn {
+        min-height: 44px;
+        min-width: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .mode-tab {
+        display: flex;
+      }
+
+      .icon-del-btn {
+        width: 44px;
+        height: 44px;
+      }
+    }
+
+    /* 平板橫向寬視窗（768px~1024px 橫向，或寬度 >= 820px）：左計時圓環 ＋ 右情境控制與思緒寄存 雙欄平衡寬景 */
+    @media (min-width: 768px) and (max-width: 1024px) and (orientation: landscape),
+           (min-width: 820px) and (max-width: 1024px) {
+      .app-shell {
+        gap: 10px;
+        padding-top: calc(10px + env(safe-area-inset-top, 0px));
+      }
+
+      .main-card {
+        max-width: 840px;
+        padding: 20px 26px;
+        display: grid;
+        grid-template-columns: minmax(244px, 0.92fr) minmax(320px, 1.16fr);
+        column-gap: 24px;
+        row-gap: 0;
+        align-items: center;
+      }
+
+      .card-col-left {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        min-width: 0;
+        width: 100%;
+      }
+
+      .card-col-right {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: center;
+        gap: 11px;
+        min-width: 0;
+        width: 100%;
+      }
+
+      .card-col-left > *,
+      .card-col-right > * {
+        order: initial;
+      }
+
+      .timer-ring-wrap {
+        width: clamp(216px, 30vmin, 258px);
+        height: clamp(216px, 30vmin, 258px);
+        margin: 0;
+      }
+
+      .timer-display {
+        font-size: clamp(2.45rem, 6vmin, 3.45rem);
+      }
+
+      .break-guide-box {
+        white-space: normal;
+        text-align: center;
+        padding: 9px 12px;
+        font-size: 0.82rem;
+      }
+
+      .ctrl-btn {
+        padding: 11px 14px;
+        min-height: 46px;
+      }
+
+      .thought-box {
+        padding-top: 8px;
+        gap: 6px;
+      }
+
+      .thought-list {
+        max-height: 116px;
+      }
+
+      .app-footer {
+        padding: 6px 0 calc(12px + env(safe-area-inset-bottom, 0px));
+      }
+    }
+
+    /* 省電與減少動態模式：所有背景動態微光與脈動自動靜止 */
+    @media (prefers-reduced-motion: reduce) {
+      .ambient-stage *,
+      .ring-progress.is-flow,
+      .main-card.gentle-nudge,
+      .thought-form input.is-limit-shake,
+      .confirm-dialog {
+        animation: none !important;
+      }
+    }
+
+    /* =========================================================
+       手機版（< 768px）：無模糊極速合成 ＋ 首屏一屏收束 ＋ 四款主題 Edge-Peek 專屬構圖
+       ========================================================= */
+    @media (max-width: 767px) {
+      /* 修正 3：主題色彩過渡收斂為同步 0.12s linear，杜絕快速連點閃爍與殘影 */
+      :root,
+      [data-theme="glass"],
+      [data-theme="paper"],
+      [data-theme="midnight"],
+      [data-theme="matcha"] {
+        --theme-transition: background-color 0.12s linear, color 0.12s linear, border-color 0.12s linear, box-shadow 0.12s linear, stroke 0.12s linear;
+      }
+
+      /* 修正 2：鎖定 html, body 寬度與實心主題底色，徹底消除手機右側白色垂直邊帶 */
+      html,
+      body {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+        scrollbar-gutter: auto;
+        background-color: var(--page-base-color);
+      }
+
+      html {
+        transition: background-color 0.12s linear;
+      }
+
+      body {
+        transition: background-color 0.12s linear, color 0.12s linear;
+      }
+
+      /* 固定背景與動態畫布改用 inset: 0; width: 100%; height: 100% 取代 100vw，杜絕右側露白 */
+      .page-bg-layer,
+      .ambient-stage {
+        inset: 0;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      .page-bg-layer {
+        transition: background-color 0.12s linear;
+      }
+
+      .ambient-stage,
+      .glass-wave-wrap {
+        will-change: auto;
+      }
+
+      .ambient-scene {
+        inset: 0;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        transition: opacity 0.12s linear, visibility 0.12s linear;
+      }
+
+      button, .spring-btn {
+        transition:
+          transform 0.34s var(--ease-spring),
+          background-color 0.12s linear,
+          background 0.12s linear,
+          color 0.12s linear,
+          border-color 0.12s linear,
+          box-shadow 0.12s linear,
+          opacity 0.12s linear;
+      }
+
+      .date-dot {
+        transition: background 0.12s linear;
+      }
+
+      .ring-track {
+        transition: stroke 0.12s linear;
+      }
+
+      .ring-progress {
+        transition: stroke-dashoffset 0.35s var(--ease-smooth), stroke 0.12s linear;
+      }
+
+      .timer-badge {
+        transition: color 0.12s linear;
+      }
+
+      .drawer-backdrop {
+        background-color: var(--drawer-backdrop-fallback);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        transition: opacity 0.35s ease, visibility 0.35s ease, background-color 0.12s linear;
+      }
+
+      .drawer-panel,
+      .drawer-panel.is-open {
+        background-color: var(--drawer-bg-fallback);
+        background-image: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        transition: transform 0.42s var(--ease-smooth), background-color 0.12s linear, border-color 0.12s linear;
+      }
+
+      .app-shell {
+        padding:
+          calc(8px + env(safe-area-inset-top, 0px))
+          calc(12px + env(safe-area-inset-right, 0px))
+          0
+          calc(12px + env(safe-area-inset-left, 0px));
+        gap: 0;
+      }
+
+      .top-bar {
+        gap: 6px;
+      }
+
+      .date-badge {
+        font-size: 0.8rem;
+        padding: 6px 11px;
+      }
+
+      .top-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .theme-pill {
+        padding: 5px 9px;
+        font-size: 0.78rem;
+      }
+
+      .hamburger-btn {
+        width: 40px;
+        height: 40px;
+      }
+
+      /* 首屏一屏收束：緊湊留白讓主卡片與 蔡 · 077 完整落於首屏 */
+      .stage {
+        padding-top: 10px;
+        padding-bottom: 8px;
+      }
+
+      /* 卸除手機端即時毛玻璃重繪負擔，並以 GPU 持久合成圖層防止切換主題瞬間閃沒一幀 */
+      .main-card {
+        padding: 14px 14px 13px;
+        border-radius: 24px;
+        gap: 10px;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background-color: var(--mobile-card-bg-color);
+        background-image: var(--mobile-card-bg);
+        -webkit-backface-visibility: hidden;
+        backface-visibility: hidden;
+        transform: translateZ(0);
+        transition: background-color 0.12s linear, color 0.12s linear, border-color 0.12s linear, box-shadow 0.12s linear;
+      }
+
+      .custom-panel,
+      .flow-panel,
+      .pause-panel,
+      .flow-choice-box,
+      .thought-box,
+      .drawer-section,
+      .inline-confirm,
+      .confirm-dialog {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+
+      .current-focus-bar {
+        padding: 6px 12px;
+        font-size: 0.84rem;
+      }
+
+      .mode-tab {
+        padding: 7px 4px;
+      }
+
+      .phase-pill {
+        padding: 5px 12px;
+        font-size: 0.8rem;
+      }
+
+      .timer-ring-wrap {
+        width: min(232px, 60vw);
+        height: min(232px, 60vw);
+        margin: 0;
+      }
+
+      .timer-display {
+        font-size: clamp(2.45rem, 10vw, 3.25rem);
+      }
+
+      .status-text {
+        margin-top: 5px;
+      }
+
+      .ctrl-btn {
+        padding: 11px 14px;
+        min-height: 44px;
+        font-size: 0.92rem;
+      }
+
+      .thought-box {
+        padding-top: 8px;
+        gap: 6px;
+      }
+
+      .thought-form input,
+      .thought-input {
+        padding: 8px 12px;
+        min-height: 42px;
+      }
+
+      .thought-submit,
+      #addThoughtBtn {
+        min-height: 42px;
+      }
+
+      .app-footer {
+        padding: 6px 0 calc(12px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .identity-tag {
+        padding: 5px 14px;
+        font-size: 0.84rem;
+      }
+
+      /* --- 手機專屬 1：晨霧（glass）可視區強化 --- */
+      .glass-wave-top {
+        top: -4px;
+        height: 152px;
+      }
+
+      .glass-wave-bottom {
+        bottom: 2px;
+        height: 156px;
+      }
+
+      .gdew-1 { top: 10%; right: 6%; width: 22px; height: 22px; }
+      .gdew-2 { top: 9%; left: 3%; width: 20px; height: 20px; }
+      .gdew-4 { top: 40%; left: -2px; width: 22px; height: 22px; }
+      .gdew-5 { top: 56%; right: -2px; width: 24px; height: 24px; }
+      .gdew-6 { bottom: 8%; left: 4%; width: 20px; height: 20px; }
+      .gdew-7 { bottom: 6%; right: 5%; width: 24px; height: 24px; }
+
+      /* --- 手機專屬 2：手帳紙（paper）Edge-Peek 植物線稿 ＋ 飽滿無邊界水彩墨暈 ＋ 清晰花瓣 --- */
+      .paper-wash-tl {
+        top: -72px;
+        left: -76px;
+        width: 310px;
+        height: 310px;
+        background: radial-gradient(
+          circle at 50% 50%,
+          rgba(222, 148, 90, 0.52) 0%,
+          rgba(232, 174, 124, 0.28) 42%,
+          rgba(242, 202, 164, 0.08) 64%,
+          transparent 76%
+        );
+      }
+
+      .paper-wash-tr {
+        top: -54px;
+        right: -72px;
+        width: 260px;
+        height: 260px;
+        background: radial-gradient(
+          circle at 50% 50%,
+          rgba(198, 120, 110, 0.44) 0%,
+          rgba(222, 162, 146, 0.22) 44%,
+          transparent 74%
+        );
+      }
+
+      .paper-wash-bl {
+        bottom: -64px;
+        left: -62px;
+        width: 290px;
+        height: 290px;
+        background: radial-gradient(
+          circle at 50% 50%,
+          rgba(216, 144, 92, 0.46) 0%,
+          rgba(228, 174, 130, 0.22) 45%,
+          transparent 74%
+        );
+      }
+
+      .paper-wash-br {
+        bottom: -74px;
+        right: -68px;
+        width: 320px;
+        height: 320px;
+        background: radial-gradient(
+          circle at 50% 50%,
+          rgba(198, 118, 108, 0.5) 0%,
+          rgba(220, 156, 138, 0.26) 44%,
+          rgba(238, 194, 176, 0.08) 64%,
+          transparent 76%
+        );
+      }
+
+      .paper-botanical-tl {
+        top: 52px;
+        left: -4px;
+        width: 178px;
+        height: 178px;
+      }
+
+      .paper-botanical-tr {
+        top: 112px;
+        right: -4px;
+        width: 162px;
+        height: 162px;
+      }
+
+      .paper-botanical-bl {
+        bottom: 6px;
+        left: -4px;
+        width: 174px;
+        height: 158px;
+      }
+
+      .paper-botanical-br {
+        bottom: 6px;
+        right: -4px;
+        width: 192px;
+        height: 168px;
+      }
+
+      [data-ambient="paper"] .paper-botanical svg use:nth-of-type(1) {
+        stroke: rgba(102, 58, 30, 0.28);
+        stroke-width: 2.7;
+      }
+
+      [data-ambient="paper"] .paper-botanical svg use:nth-of-type(2) {
+        stroke: rgba(255, 252, 244, 0.9);
+        stroke-width: 1.65;
+      }
+
+      [data-ambient="paper"] .paper-botanical svg use:nth-of-type(3) {
+        stroke: rgba(132, 74, 42, 0.72);
+        stroke-width: 2.15;
+      }
+
+      .paper-petal {
+        filter: drop-shadow(0 2px 4px rgba(108, 62, 34, 0.34));
+      }
+
+      .pp-1 { left: 1.5%;  width: 19px; height: 15px; }
+      .pp-2 { left: 6%;    width: 16px; height: 13px; }
+      .pp-3 { right: 1.5%; width: 19px; height: 15px; }
+      .pp-4 { right: 6.5%; width: 16px; height: 13px; }
+      .pp-5 { left: 12%;   width: 17px; height: 13px; }
+      .pp-6 { right: 12%;  width: 17px; height: 13px; }
+      .pp-7 { left: 3%;    width: 15px; height: 12px; }
+      .pp-8 { right: 3%;   width: 16px; height: 13px; }
+
+      /* --- 手機專屬 3：月夜（midnight）右上無遮擋天際弦月 ＋ 上下開放夜空帶三道錯落十字流星 --- */
+      .moon-anchor {
+        top: 10px;
+        right: 20px;
+        left: auto;
+        width: 26px;
+        height: 26px;
+      }
+
+      .moon-halo-outer {
+        inset: -72%;
+        background: radial-gradient(circle, rgba(176, 212, 255, 0.46) 0%, rgba(132, 174, 242, 0.22) 48%, rgba(126, 166, 234, 0) 74%);
+      }
+
+      .moon-halo-inner {
+        inset: -34%;
+        background: radial-gradient(circle, rgba(236, 246, 255, 0.64) 0%, rgba(182, 214, 255, 0.32) 52%, rgba(176, 208, 252, 0) 76%);
+      }
+
+      .moon-crescent-svg {
+        filter: drop-shadow(0 0 10px rgba(206, 230, 255, 0.86));
+      }
+
+      /* 第 1 道流星：10° 平緩斜角橫越頂部開放天際帶（全程位於 .main-card 上緣之上） */
+      .shooting-star-1 {
+        top: 14px;
+        right: -136px;
+        bottom: auto;
+        width: 132px;
+        height: 24px;
+        animation: meteorMobileTop1 14s cubic-bezier(0.22, 0.85, 0.45, 1) 1.0s infinite;
+      }
+
+      /* 第 2 道流星：12° 平緩斜角接續橫越頂部開放天際帶（top: 14px ～ 72px 安全可視範圍） */
+      .shooting-star-2 {
+        top: 22px;
+        right: -124px;
+        bottom: auto;
+        width: 120px;
+        height: 22px;
+        animation: meteorMobileTop2 14s cubic-bezier(0.22, 0.85, 0.45, 1) 5.5s infinite;
+      }
+
+      /* 第 3 道流星：劃過 .main-card 下方、頁尾 蔡 · 077 兩側開放夜空帶 */
+      .shooting-star-3 {
+        top: auto;
+        bottom: 52px;
+        right: -122px;
+        width: 118px;
+        height: 22px;
+        animation: meteorMobileBottom3 14s cubic-bezier(0.22, 0.85, 0.45, 1) 9.8s infinite;
+      }
+
+      @keyframes meteorMobileTop1 {
+        0% {
+          transform: rotate(-10deg) translate3d(0, 0, 0);
+          opacity: 0;
+          animation-timing-function: cubic-bezier(0.22, 0.85, 0.45, 1);
+        }
+        2.4% {
+          opacity: 1;
+        }
+        16.8% {
+          opacity: 0.9;
+        }
+        22.85%, 100% {
+          transform: rotate(-10deg) translate3d(-128vw, 0, 0);
+          opacity: 0;
+        }
+      }
+
+      @keyframes meteorMobileTop2 {
+        0% {
+          transform: rotate(-12deg) translate3d(0, 0, 0);
+          opacity: 0;
+          animation-timing-function: cubic-bezier(0.22, 0.85, 0.45, 1);
+        }
+        2.2% {
+          opacity: 0.95;
+        }
+        14.5% {
+          opacity: 0.86;
+        }
+        19.65%, 100% {
+          transform: rotate(-12deg) translate3d(-124vw, 0, 0);
+          opacity: 0;
+        }
+      }
+
+      @keyframes meteorMobileBottom3 {
+        0% {
+          transform: rotate(-10deg) translate3d(0, 0, 0);
+          opacity: 0;
+          animation-timing-function: cubic-bezier(0.22, 0.85, 0.45, 1);
+        }
+        2.0% {
+          opacity: 0.92;
+        }
+        12.6% {
+          opacity: 0.84;
+        }
+        17.15%, 100% {
+          transform: rotate(-10deg) translate3d(-124vw, 0, 0);
+          opacity: 0;
+        }
+      }
+
+      .night-star {
+        box-shadow: 0 0 11px rgba(214, 234, 255, 0.85);
+      }
+
+      .night-sparkle {
+        filter: drop-shadow(0 0 9px rgba(226, 240, 255, 0.94));
+      }
+
+      .st-1  { width: 5.5px; height: 5.5px; top: 8%;    left: 34%; }
+      .st-2  { width: 4.5px; height: 4.5px; top: 12%;   right: 26%; }
+      .st-3  { width: 5px;   height: 5px;   top: 10%;   right: 16%; }
+      .st-4  { width: 4.5px; height: 4.5px; top: 24%;   right: 2px; }
+      .st-5  { width: 5px;   height: 5px;   top: 32%;   left: 2px; }
+      .st-6  { width: 4.5px; height: 4.5px; top: 44%;   right: 3px; }
+      .st-7  { width: 5px;   height: 5px;   top: 56%;   left: 3px; }
+      .st-8  { width: 4.5px; height: 4.5px; top: 68%;   right: 2px; }
+      .st-9  { width: 5px;   height: 5px;   bottom: 14%; left: 10%; }
+      .st-10 { width: 5.5px; height: 5.5px; bottom: 13%; right: 10%; }
+      .st-11 { width: 4.5px; height: 4.5px; bottom: 6%;  left: 24%; }
+      .st-12 { width: 5px;   height: 5px;   bottom: 6%;  right: 24%; }
+      .st-15 { width: 20px;  height: 20px;  top: 11%;   left: 8%; }
+      .st-16 { width: 20px;  height: 20px;  bottom: 7%; left: 4%; }
+      .st-17 { width: 22px;  height: 22px;  bottom: 6%; right: 4%; }
+      .st-18 { width: 18px;  height: 18px;  top: 38%;   left: -2px; }
+      .st-19 { width: 18px;  height: 18px;  top: 52%;   right: -2px; }
+      .st-20 { width: 17px;  height: 17px;  top: 13%;   left: 52%; }
+
+      /* --- 手機專屬 4：京都薄霧綠（matcha）雙層立體竹葉 Edge-Peek ＋ 翻轉落葉 ＋ 明亮微螢 --- */
+      .bamboo-layer-back {
+        opacity: 0.94;
+        filter: blur(0.6px);
+      }
+
+      .bamboo-layer-front {
+        filter: drop-shadow(0 6px 12px rgba(28, 62, 40, 0.3)) contrast(1.16) saturate(1.14);
+      }
+
+      .bamboo-branch-tl {
+        top: 50px;
+        left: -4px;
+        width: 178px;
+        height: 198px;
+        opacity: 0.96;
+      }
+
+      .bamboo-branch-tr {
+        top: 106px;
+        right: -4px;
+        width: 194px;
+        height: 238px;
+      }
+
+      .bamboo-branch-tr-back {
+        top: 118px;
+        right: -4px;
+        width: 180px;
+        height: 218px;
+      }
+
+      .bamboo-branch-bl {
+        bottom: 4px;
+        left: -4px;
+        width: 204px;
+        height: 228px;
+      }
+
+      [data-ambient="matcha"] .bamboo-branch svg path {
+        opacity: 0.64;
+      }
+
+      .falling-leaf {
+        width: 38px;
+        height: 19px;
+        filter: drop-shadow(0 3px 6px rgba(30, 66, 44, 0.32));
+      }
+
+      .fleaf-1 { right: 3%; }
+      .fleaf-2 { right: 12%; }
+      .fleaf-3 { left: 3%; right: auto; }
+
+      .matcha-firefly {
+        box-shadow: 0 0 13px rgba(132, 218, 164, 0.88);
+      }
+
+      .ff-1 { width: 15px; height: 15px; left: 4%;    bottom: 14%; }
+      .ff-2 { width: 14px; height: 14px; right: 4%;   bottom: 16%; }
+      .ff-3 { width: 14px; height: 14px; left: 16%;   bottom: 6%; }
+      .ff-4 { width: 16px; height: 16px; right: 15%;  bottom: 6%; }
+      .ff-5 { width: 13px; height: 13px; left: 1%;    top: 42%; }
+      .ff-6 { width: 14px; height: 14px; right: 1%;   top: 48%; }
+      .ff-7 { width: 13px; height: 13px; left: 34%;   top: 12%; }
+      .ff-8 { width: 13px; height: 13px; right: 24%;  top: 13%; }
+    }
+
+    /* 平板分割畫面（1/3 或 1/2 Split View < 480px）與窄手機（< 420px）緊湊佈局 */
+    @media (max-width: 479px) {
+      .app-shell {
+        padding:
+          calc(6px + env(safe-area-inset-top, 0px))
+          calc(10px + env(safe-area-inset-right, 0px))
+          0
+          calc(10px + env(safe-area-inset-left, 0px));
+        gap: 0;
+      }
+
+      .stage {
+        padding-top: 8px;
+        padding-bottom: 6px;
+      }
+
+      .main-card {
+        padding: 13px 12px 12px;
+        border-radius: 22px;
+        gap: 9px;
+      }
+
+      .timer-ring-wrap {
+        width: min(232px, 60vw);
+        height: min(232px, 60vw);
+      }
+
+      .flow-choice-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .controls {
+        grid-template-columns: 1.45fr 1fr;
+        gap: 8px;
+      }
+
+      .field-row-stackable {
+        flex-direction: column;
+      }
+
+      .field-row-stackable > input,
+      .field-row-stackable > button {
+        width: 100%;
+      }
+
+      .field-row-stackable > .field-row-actions {
+        width: 100%;
+      }
+
+      .field-row-stackable > .field-row-actions > button {
+        flex: 1;
+      }
+    }
