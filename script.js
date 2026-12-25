@@ -11,6 +11,11 @@
       const WEEKDAYS_ZH = ["日", "一", "二", "三", "四", "五", "六"];
       const SWITCH_GUARD_MSG = "目前尚有進行中的計時，確定要放棄本次進度並切換嗎？";
       const THOUGHT_MAX_LEN = 60;
+      const MAX_FLOW_RECORD_SEC = 4 * 3600;
+      const MAX_DAILY_LEDGER_SEC = 86400;
+      const TIMEMARK_MAX_LEN = 1024;
+      const MAX_FUTURE_TS_SKEW_MS = 5 * 60 * 1000;
+      const RESERVED_OBJECT_KEYS = new Set(["__proto__", "constructor", "prototype", "toString", "valueOf", "hasOwnProperty"]);
 
       const THEME_BASE_COLORS = {
         glass: "#e8eff7",
@@ -131,6 +136,25 @@
       function getDateStr(dateObj) {
         const d = dateObj || new Date();
         return `${d.getFullYear()}/${pad2(d.getMonth() + 1)}/${pad2(d.getDate())}`;
+      }
+
+      function isValidDateStr(dateStr) {
+        if (typeof dateStr !== "string" || !/^\d{4}\/\d{2}\/\d{2}$/.test(dateStr)) return false;
+        const parts = dateStr.split("/").map(Number);
+        const [y, m, day] = parts;
+        const d = new Date(y, m - 1, day);
+        return d.getFullYear() === y && d.getMonth() === m - 1 && d.getDate() === day;
+      }
+
+      function sanitizeDisplayText(rawStr, maxLen) {
+        const cleaned = String(rawStr == null ? "" : rawStr)
+          .replace(/[\u0000-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]/g, "")
+          .trim();
+        return typeof maxLen === "number" && maxLen > 0 ? cleaned.slice(0, maxLen) : cleaned;
+      }
+
+      function isSafeProfileId(idStr) {
+        return typeof idStr === "string" && /^[a-zA-Z0-9_-]{4,32}$/.test(idStr) && !RESERVED_OBJECT_KEYS.has(idStr);
       }
 
       function formatFullDateWithWeekday(dateStr) {
@@ -365,12 +389,14 @@
               parsed.nickname.trim() !== "靜室旅人"
             );
           }
+          const cleanedNickname = typeof merged.nickname === "string" ? sanitizeDisplayText(merged.nickname, 16) : "";
           if (
-            typeof merged.nickname !== "string" ||
-            !merged.nickname.trim() ||
-            (!merged.nicknameCustomized && merged.nickname.trim() === "靜室旅人")
+            !cleanedNickname ||
+            (!merged.nicknameCustomized && cleanedNickname === "靜室旅人")
           ) {
             merged.nickname = generateDefaultNickname();
+          } else {
+            merged.nickname = cleanedNickname;
           }
           if (!["glass", "paper", "midnight", "matcha"].includes(merged.theme)) merged.theme = "glass";
           if (!["light", "deep", "custom"].includes(merged.mode)) merged.mode = "light";
@@ -383,24 +409,114 @@
           if (!["silent", "hearth", "rain"].includes(merged.soundMode)) merged.soundMode = "silent";
           merged.customFocus = parsed.customFocus != null ? sanitizeMinutes(parsed.customFocus) : 25;
           merged.customBreak = parsed.customBreak != null ? sanitizeMinutes(parsed.customBreak) : 5;
-          merged.volume = Math.max(0, Math.min(100, Number(merged.volume) || 45));
+          const parsedVol = (parsed.volume === "" || parsed.volume === null || parsed.volume === undefined)
+            ? NaN
+            : Number(parsed.volume);
+          merged.volume = Number.isFinite(parsedVol) ? Math.max(0, Math.min(100, Math.round(parsedVol))) : 45;
+          const defaultDurationSec = (merged.mode === "custom"
+            ? (merged.phase === "focus" ? merged.customFocus : merged.customBreak)
+            : ((MODE_CONFIGS[merged.mode] || MODE_CONFIGS.light)[merged.phase])) * 60;
+          const parsedTotalSec = Number(merged.totalDurationSec);
+          merged.totalDurationSec = Number.isFinite(parsedTotalSec) && parsedTotalSec >= 60 && parsedTotalSec <= 180 * 60
+            ? Math.floor(parsedTotalSec)
+            : defaultDurationSec;
+          const parsedRemSec = (typeof merged.remainingSec === "number")
+            ? merged.remainingSec
+            : NaN;
+          merged.remainingSec = Number.isFinite(parsedRemSec) && parsedRemSec >= 0 && parsedRemSec <= merged.totalDurationSec
+            ? Math.floor(parsedRemSec)
+            : merged.totalDurationSec;
+          merged.endTimestamp = (typeof merged.endTimestamp === "number" && Number.isFinite(merged.endTimestamp) && merged.endTimestamp > 0)
+            ? merged.endTimestamp
+            : null;
+          merged.flowStartTimestamp = (typeof merged.flowStartTimestamp === "number" && Number.isFinite(merged.flowStartTimestamp) && merged.flowStartTimestamp > 0)
+            ? merged.flowStartTimestamp
+            : null;
+          merged.pauseStartTimestamp = (typeof merged.pauseStartTimestamp === "number" && Number.isFinite(merged.pauseStartTimestamp) && merged.pauseStartTimestamp > 0)
+            ? merged.pauseStartTimestamp
+            : null;
+          if (merged.status === "running") {
+            if (!merged.endTimestamp) {
+              merged.status = "idle";
+              merged.remainingSec = merged.totalDurationSec;
+            } else if (merged.endTimestamp - Date.now() > merged.totalDurationSec * 1000) {
+              merged.endTimestamp = Date.now() + merged.totalDurationSec * 1000;
+            }
+          } else if (merged.status === "flow" && !merged.flowStartTimestamp) {
+            merged.flowStartTimestamp = Date.now();
+          } else if (merged.status === "paused" && !merged.pauseStartTimestamp) {
+            merged.pauseStartTimestamp = Date.now();
+          }
+          merged.pauseNudgeTriggered = Boolean(merged.pauseNudgeTriggered);
+          if (!isValidDateStr(merged.lastActiveDate)) {
+            merged.lastActiveDate = getDateStr(new Date());
+          }
           const allowedReasons = PAUSE_REASONS[merged.phase] || PAUSE_REASONS.focus;
           if (!allowedReasons.includes(merged.pauseReason)) {
             merged.pauseReason = allowedReasons[0];
           }
-          if (!Array.isArray(merged.tasks)) merged.tasks = [];
-          if (!Array.isArray(merged.thoughts)) merged.thoughts = [];
-          if (!merged.ledger || typeof merged.ledger !== "object") merged.ledger = {};
-          if (!merged.companions || typeof merged.companions !== "object") {
-            merged.companions = {};
+          if (!Array.isArray(merged.tasks)) {
+            merged.tasks = [];
           } else {
-            Object.keys(merged.companions).forEach((k) => {
-              const c = merged.companions[k];
-              if (c && typeof c === "object" && c.source !== "room" && c.source !== "manual") {
-                c.source = "manual";
-              }
+            merged.tasks = merged.tasks
+              .filter((t) => t && typeof t === "object" && typeof t.text === "string")
+              .map((t, idx) => ({
+                id: typeof t.id === "string" && t.id.trim() ? t.id.trim() : `tk_rec_${idx}_${Date.now()}`,
+                text: sanitizeDisplayText(t.text, 50),
+                done: Boolean(t.done)
+              }))
+              .filter((t) => t.text.length > 0);
+          }
+          if (!merged.tasks.some((t) => t.id === merged.activeTaskId)) {
+            merged.activeTaskId = null;
+          }
+          if (!Array.isArray(merged.thoughts)) {
+            merged.thoughts = [];
+          } else {
+            merged.thoughts = merged.thoughts
+              .filter((th) => th && typeof th === "object" && typeof th.text === "string")
+              .map((th, idx) => ({
+                id: typeof th.id === "string" && th.id.trim() ? th.id.trim() : `th_rec_${idx}_${Date.now()}`,
+                text: sanitizeDisplayText(th.text, THOUGHT_MAX_LEN)
+              }))
+              .filter((th) => th.text.length > 0);
+          }
+          const cleanLedger = {};
+          if (merged.ledger && typeof merged.ledger === "object" && !Array.isArray(merged.ledger)) {
+            Object.keys(merged.ledger).forEach((k) => {
+              if (!isValidDateStr(k) || RESERVED_OBJECT_KEYS.has(k)) return;
+              const entry = merged.ledger[k];
+              if (!entry || typeof entry !== "object") return;
+              const sec = (typeof entry.seconds === "number") ? entry.seconds : NaN;
+              const sess = (typeof entry.sessions === "number") ? entry.sessions : NaN;
+              if (!Number.isFinite(sec) || sec < 0 || !Number.isFinite(sess) || sess < 0) return;
+              cleanLedger[k] = {
+                seconds: Math.min(MAX_DAILY_LEDGER_SEC, Math.floor(sec)),
+                sessions: Math.min(1000, Math.floor(sess))
+              };
             });
           }
+          merged.ledger = cleanLedger;
+          const cleanCompanions = {};
+          if (merged.companions && typeof merged.companions === "object" && !Array.isArray(merged.companions)) {
+            Object.keys(merged.companions).forEach((k) => {
+              if (RESERVED_OBJECT_KEYS.has(k)) return;
+              const c = merged.companions[k];
+              if (!c || typeof c !== "object") return;
+              const mins = (typeof c.mins === "number") ? c.mins : NaN;
+              if (!Number.isFinite(mins) || mins < 0 || mins > 5000000) return;
+              const ts = (typeof c.ts === "number") ? c.ts : NaN;
+              cleanCompanions[k] = {
+                profileId: typeof c.profileId === "string" && !RESERVED_OBJECT_KEYS.has(c.profileId) ? c.profileId : "",
+                id: typeof c.id === "string" && !RESERVED_OBJECT_KEYS.has(c.id) ? c.id : k,
+                name: typeof c.name === "string" && sanitizeDisplayText(c.name, 16) ? sanitizeDisplayText(c.name, 16) : "同行夥伴",
+                mins: Math.floor(mins),
+                ts: Number.isFinite(ts) && ts > 0 ? ts : Date.now(),
+                source: c.source === "room" ? "room" : "manual"
+              };
+            });
+          }
+          merged.companions = cleanCompanions;
           return merged;
         } catch (e) {
           return fallback;
@@ -411,7 +527,18 @@
 
       function saveState() {
         try {
-          SafeStorage.set(STORAGE_KEY, JSON.stringify(state));
+          const persistedCompanions = {};
+          if (state.companions && typeof state.companions === "object" && !Array.isArray(state.companions)) {
+            Object.keys(state.companions).forEach((k) => {
+              if (RESERVED_OBJECT_KEYS.has(k)) return;
+              const c = state.companions[k];
+              if (c && typeof c === "object" && c.source !== "room") {
+                persistedCompanions[k] = c;
+              }
+            });
+          }
+          const toPersist = Object.assign({}, state, { companions: persistedCompanions });
+          SafeStorage.set(STORAGE_KEY, JSON.stringify(toPersist));
         } catch (e) {
           // Ignore serialization edge cases
         }
@@ -429,7 +556,7 @@
         let totalSec = 0;
         Object.keys(state.ledger).forEach((k) => {
           const entry = state.ledger[k];
-          if (entry && typeof entry.seconds === "number") {
+          if (entry && typeof entry.seconds === "number" && Number.isFinite(entry.seconds) && entry.seconds > 0) {
             totalSec += entry.seconds;
           }
         });
@@ -1482,29 +1609,36 @@
 8. 全站共用「二次確認視窗」狀態機（openConfirmDialog / closeConfirmDialog）
          ========================================================= */
       let pendingConfirmCallback = null;
+      let pendingCancelCallback = null;
 
-      function closeConfirmDialog() {
+      function closeConfirmDialog(isConfirmed) {
+        const cancelFn = isConfirmed ? null : pendingCancelCallback;
         pendingConfirmCallback = null;
+        pendingCancelCallback = null;
         els.modeConfirmBar.classList.remove("is-open");
+        if (typeof cancelFn === "function") cancelFn();
       }
 
       function openConfirmDialog(options) {
         const opts = options || {};
-        closeConfirmDialog();
+        pendingConfirmCallback = null;
+        pendingCancelCallback = null;
+        els.modeConfirmBar.classList.remove("is-open");
         els.modeConfirmText.textContent = opts.message || SWITCH_GUARD_MSG;
         setButtonLabel(els.cancelSwitchBtn, opts.cancelText || "取消");
         setButtonLabel(els.confirmSwitchBtn, opts.confirmText || "確認");
         pendingConfirmCallback = typeof opts.onConfirm === "function" ? opts.onConfirm : null;
+        pendingCancelCallback = typeof opts.onCancel === "function" ? opts.onCancel : null;
         els.modeConfirmBar.classList.add("is-open");
       }
 
-      els.cancelSwitchBtn.addEventListener("click", closeConfirmDialog);
+      els.cancelSwitchBtn.addEventListener("click", () => closeConfirmDialog(false));
       els.modeConfirmBar.addEventListener("click", (e) => {
-        if (e.target === els.modeConfirmBar) closeConfirmDialog();
+        if (e.target === els.modeConfirmBar) closeConfirmDialog(false);
       });
       els.confirmSwitchBtn.addEventListener("click", () => {
         const fn = pendingConfirmCallback;
-        closeConfirmDialog();
+        closeConfirmDialog(true);
         if (typeof fn === "function") fn();
       });
 
@@ -1520,6 +1654,7 @@
       let lastPausedElapsedSec = -1;
       let lastRenderedRunningSec = -1;
       let lastRenderedFlowSec = -1;
+      let pausedRemainingMs = null;
 
       function stopTitleFlash() {
         if (titleFlashInterval) {
@@ -1570,12 +1705,18 @@
         }, 18000);
       }
 
+      function getClampedFlowSeconds() {
+        if (!state.flowStartTimestamp) return 0;
+        return Math.max(0, Math.min(MAX_FLOW_RECORD_SEC, Math.floor((Date.now() - state.flowStartTimestamp) / 1000)));
+      }
+
       function getCurrentDisplaySeconds() {
         if (state.status === "running" && state.endTimestamp) {
-          return Math.max(0, Math.ceil((state.endTimestamp - Date.now()) / 1000));
+          const maxSec = Math.max(1, state.totalDurationSec);
+          return Math.max(0, Math.min(maxSec, Math.ceil((state.endTimestamp - Date.now()) / 1000)));
         }
         if (state.status === "flow" && state.flowStartTimestamp) {
-          return Math.max(0, Math.floor((Date.now() - state.flowStartTimestamp) / 1000));
+          return getClampedFlowSeconds();
         }
         return Math.max(0, Math.floor(state.remainingSec));
       }
@@ -1828,7 +1969,15 @@
         checkMidnightRollover();
 
         if (state.status === "running" && state.endTimestamp) {
-          const diffMs = state.endTimestamp - Date.now();
+          const nowMs = Date.now();
+          let diffMs = state.endTimestamp - nowMs;
+          const maxMs = Math.max(1, state.totalDurationSec) * 1000;
+          if (diffMs > maxMs) {
+            const safeRemSec = Math.min(state.totalDurationSec, Math.max(1, state.remainingSec));
+            state.endTimestamp = nowMs + safeRemSec * 1000;
+            diffMs = state.endTimestamp - nowMs;
+            saveState();
+          }
           if (diffMs <= 0) {
             handleCountdownFinished();
             return;
@@ -1836,9 +1985,17 @@
           state.remainingSec = Math.ceil(diffMs / 1000);
           updateRunningTimerOnly();
         } else if (state.status === "flow" && state.flowStartTimestamp) {
+          if (state.flowStartTimestamp > Date.now() + 5000) {
+            state.flowStartTimestamp = Date.now();
+            saveState();
+          }
           updateFlowTimerOnly();
         } else if (state.status === "paused" && state.pauseStartTimestamp) {
-          const pausedSec = Math.floor((Date.now() - state.pauseStartTimestamp) / 1000);
+          if (state.pauseStartTimestamp > Date.now() + 5000) {
+            state.pauseStartTimestamp = Date.now();
+            saveState();
+          }
+          const pausedSec = Math.max(0, Math.floor((Date.now() - state.pauseStartTimestamp) / 1000));
           if (pausedSec >= 180 && !state.pauseNudgeTriggered) {
             state.pauseNudgeTriggered = true;
             saveState();
@@ -1860,8 +2017,9 @@
 
       function startTimer() {
         stopTitleFlash();
-        closeConfirmDialog();
+        closeConfirmDialog(true);
         AudioEngine.unlockAudio();
+        els.mainCard.classList.remove("gentle-nudge");
 
         if (state.status === "flow") {
           finishFlowAndEnterBreak();
@@ -1876,10 +2034,16 @@
           const sec = getModeMinutes(state.mode, state.phase) * 60;
           state.totalDurationSec = sec;
           state.remainingSec = sec;
+          pausedRemainingMs = null;
         }
 
+        const resumeMs = (state.status === "paused" && pausedRemainingMs !== null && pausedRemainingMs > 0)
+          ? pausedRemainingMs
+          : state.remainingSec * 1000;
+        pausedRemainingMs = null;
+
         state.status = "running";
-        state.endTimestamp = Date.now() + state.remainingSec * 1000;
+        state.endTimestamp = Date.now() + resumeMs;
         state.pauseStartTimestamp = null;
         state.pauseNudgeTriggered = false;
         saveState();
@@ -1890,7 +2054,15 @@
       function pauseTimer() {
         stopTitleFlash();
         if (state.status !== "running") return;
-        state.remainingSec = Math.max(0, Math.ceil((state.endTimestamp - Date.now()) / 1000));
+        const diffMs = state.endTimestamp ? (state.endTimestamp - Date.now()) : 0;
+        if (diffMs <= 0) {
+          handleCountdownFinished();
+          return;
+        }
+        const maxMs = Math.max(1, state.totalDurationSec) * 1000;
+        const clampedMs = Math.min(maxMs, diffMs);
+        pausedRemainingMs = clampedMs;
+        state.remainingSec = Math.ceil(clampedMs / 1000);
         state.endTimestamp = null;
         state.status = "paused";
         state.pauseStartTimestamp = Date.now();
@@ -1907,9 +2079,11 @@
 
       function resetTimer() {
         stopTitleFlash();
-        closeConfirmDialog();
+        closeConfirmDialog(true);
+        pausedRemainingMs = null;
+        els.mainCard.classList.remove("gentle-nudge");
         if (state.status === "flow" && state.flowStartTimestamp) {
-          const extraSec = Math.floor((Date.now() - state.flowStartTimestamp) / 1000);
+          const extraSec = getClampedFlowSeconds();
           if (extraSec >= 10) {
             addFocusRecord(extraSec, false);
           }
@@ -1930,6 +2104,8 @@
       function enterFlowMode() {
         stopTitleFlash();
         AudioEngine.unlockAudio();
+        pausedRemainingMs = null;
+        els.mainCard.classList.remove("gentle-nudge");
         state.status = "flow";
         state.flowStartTimestamp = Date.now();
         state.endTimestamp = null;
@@ -1941,8 +2117,10 @@
       function finishFlowAndEnterBreak() {
         stopTitleFlash();
         AudioEngine.unlockAudio();
+        pausedRemainingMs = null;
+        els.mainCard.classList.remove("gentle-nudge");
         if (state.status === "flow" && state.flowStartTimestamp) {
-          const extraSec = Math.floor((Date.now() - state.flowStartTimestamp) / 1000);
+          const extraSec = getClampedFlowSeconds();
           if (extraSec > 0) {
             addFocusRecord(extraSec, false);
           }
@@ -1963,6 +2141,8 @@
       function enterBreakFromChoice() {
         stopTitleFlash();
         AudioEngine.unlockAudio();
+        pausedRemainingMs = null;
+        els.mainCard.classList.remove("gentle-nudge");
         state.phase = "break";
         state.pauseReason = PAUSE_REASONS.break[0];
         const breakSec = getModeMinutes(state.mode, "break") * 60;
@@ -1976,13 +2156,14 @@
       }
 
       /* 進行中切換防呆確認鎖 */
-      function requestGuardedSwitch(actionFn) {
+      function requestGuardedSwitch(actionFn, onCancelFn) {
         if (isSwitchGuardActive()) {
           openConfirmDialog({
             message: SWITCH_GUARD_MSG,
             cancelText: "繼續目前",
             confirmText: "確認切換",
-            onConfirm: actionFn
+            onConfirm: actionFn,
+            onCancel: onCancelFn
           });
         } else {
           actionFn();
@@ -1991,8 +2172,10 @@
 
       function applyMode(newMode) {
         stopTitleFlash();
+        pausedRemainingMs = null;
+        els.mainCard.classList.remove("gentle-nudge");
         if (state.status === "flow" && state.flowStartTimestamp) {
-          const extraSec = Math.floor((Date.now() - state.flowStartTimestamp) / 1000);
+          const extraSec = getClampedFlowSeconds();
           if (extraSec > 0) addFocusRecord(extraSec, false);
         }
         state.mode = newMode;
@@ -2013,8 +2196,10 @@
 
       function applyPhase(newPhase) {
         stopTitleFlash();
+        pausedRemainingMs = null;
+        els.mainCard.classList.remove("gentle-nudge");
         if (state.status === "flow" && state.flowStartTimestamp) {
-          const extraSec = Math.floor((Date.now() - state.flowStartTimestamp) / 1000);
+          const extraSec = getClampedFlowSeconds();
           if (extraSec > 0) addFocusRecord(extraSec, false);
         }
         state.phase = newPhase;
@@ -2065,11 +2250,17 @@
         const b = sanitizeMinutes(els.customBreakInput.value);
         els.customFocusInput.value = String(f);
         els.customBreakInput.value = String(b);
-        requestGuardedSwitch(() => {
-          state.customFocus = f;
-          state.customBreak = b;
-          applyMode("custom");
-        });
+        requestGuardedSwitch(
+          () => {
+            state.customFocus = f;
+            state.customBreak = b;
+            applyMode("custom");
+          },
+          () => {
+            els.customFocusInput.value = String(state.customFocus);
+            els.customBreakInput.value = String(state.customBreak);
+          }
+        );
       });
 
       els.startBtn.addEventListener("click", startTimer);
@@ -2081,6 +2272,18 @@
         if (!document.hidden) {
           stopTitleFlash();
           runTick();
+          if (peerConn && peerConn.open) {
+            heartbeatGraceUntil = Date.now() + HEARTBEAT_WAKE_GRACE_MS;
+            try {
+              peerConn.send({ type: "ping", ts: Date.now() });
+            } catch (e) {}
+            sendPeerSync(false);
+          }
+          if (peerRoomState === "hosting" && peerInstance && peerInstance.disconnected && !peerInstance.destroyed) {
+            try {
+              peerInstance.reconnect();
+            } catch (e) {}
+          }
         }
       });
 
@@ -2187,7 +2390,7 @@
 
       els.thoughtForm.addEventListener("submit", (e) => {
         e.preventDefault();
-        const text = els.thoughtInput.value.trim().slice(0, THOUGHT_MAX_LEN);
+        const text = sanitizeDisplayText(els.thoughtInput.value, THOUGHT_MAX_LEN);
         if (!text) return;
         state.thoughts.unshift({ id: `th_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, text });
         els.thoughtInput.value = "";
@@ -2228,7 +2431,7 @@
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
           if (els.modeConfirmBar.classList.contains("is-open")) {
-            closeConfirmDialog();
+            closeConfirmDialog(false);
           } else if (els.sideDrawer.classList.contains("is-open")) {
             closeDrawer();
           }
@@ -2331,7 +2534,7 @@
 
       els.taskForm.addEventListener("submit", (e) => {
         e.preventDefault();
-        const text = els.taskInput.value.trim().slice(0, 50);
+        const text = sanitizeDisplayText(els.taskInput.value, 50);
         if (!text) return;
         const newTask = { id: `tk_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, text, done: false };
         state.tasks.unshift(newTask);
@@ -2383,8 +2586,10 @@
         let grandSessions = 0;
 
         Object.keys(state.ledger).forEach((dateStr) => {
+          if (!isValidDateStr(dateStr)) return;
           const rec = state.ledger[dateStr];
-          if (!rec || (rec.seconds <= 0 && rec.sessions <= 0)) return;
+          if (!rec || typeof rec.seconds !== "number" || !Number.isFinite(rec.seconds) || typeof rec.sessions !== "number" || !Number.isFinite(rec.sessions)) return;
+          if (rec.seconds <= 0 && rec.sessions <= 0) return;
           const parts = dateStr.split("/");
           if (parts.length !== 3) return;
           const [year, month] = parts;
@@ -2541,12 +2746,12 @@
       function normalizeTimeMarkInput(rawStr) {
         const raw = String(rawStr || "").replace(/[\r\n\u200B-\u200D\uFEFF]/g, "").trim();
         const prefixFixed = raw.replace(/^[\s\u3000]*tmk1/i, "TMK1");
-        return prefixFixed.replace(/^TMK1\s*([:\-.])\s*/, "TMK1$1");
+        return prefixFixed.replace(/^TMK1\s*([:\-.：])\s*/, (_, sep) => `TMK1${sep === "：" ? ":" : sep}`);
       }
 
       function encodeTimeMark() {
         const pid = state.profileId || getOrCreatePermanentProfileId();
-        const name = (state.nickname || generateDefaultNickname()).trim().slice(0, 16) || generateDefaultNickname();
+        const name = sanitizeDisplayText(state.nickname, 16) || generateDefaultNickname();
         const mins = getTotalSelfMinutes();
         const ts = Date.now();
         const payload = {
@@ -2566,7 +2771,14 @@
       }
 
       function decodeTimeMark(rawStr) {
-        const normalized = normalizeTimeMarkInput(rawStr);
+        const rawInput = String(rawStr || "");
+        if (rawInput.length > TIMEMARK_MAX_LEN * 2) {
+          return { ok: false, error: "時光印記長度異常，已攔截匯入。" };
+        }
+        const normalized = normalizeTimeMarkInput(rawInput);
+        if (normalized.length > TIMEMARK_MAX_LEN) {
+          return { ok: false, error: "時光印記長度異常，已攔截匯入。" };
+        }
         const match = normalized.match(/^TMK1[:\-.](.+)$/);
         if (!normalized || !match) {
           return { ok: false, error: "時光印記格式錯誤，請確認是否完整複製（應以 TMK1:、TMK1- 或 TMK1. 開頭）。" };
@@ -2585,16 +2797,18 @@
           if (!obj || obj.v !== 1) {
             return { ok: false, error: "印記版本或格式無效，無法匯入。" };
           }
-          const validProfileId = typeof obj.profileId === "string" && /^[a-zA-Z0-9_-]{4,32}$/.test(obj.profileId)
-            ? obj.profileId
-            : "";
-          const validLegacyId = typeof obj.id === "string" && /^[a-zA-Z0-9_-]{4,32}$/.test(obj.id)
-            ? obj.id
-            : "";
-          if (!validProfileId && !validLegacyId && (typeof obj.name !== "string" || !obj.name.trim())) {
+          const hasProfileId = obj.profileId !== undefined && obj.profileId !== "";
+          const hasLegacyId = obj.id !== undefined && obj.id !== "";
+          const validProfileId = isSafeProfileId(obj.profileId) ? obj.profileId : "";
+          const validLegacyId = isSafeProfileId(obj.id) ? obj.id : "";
+          if ((hasProfileId && !validProfileId) || (hasLegacyId && !validLegacyId)) {
             return { ok: false, error: "印記格式錯誤或唯一識別碼無效，無法匯入。" };
           }
-          if (typeof obj.name !== "string" || !obj.name.trim()) {
+          const cleanName = typeof obj.name === "string" ? sanitizeDisplayText(obj.name, 16) : "";
+          if (!validProfileId && !validLegacyId && !cleanName) {
+            return { ok: false, error: "印記格式錯誤或唯一識別碼無效，無法匯入。" };
+          }
+          if (!cleanName) {
             return { ok: false, error: "印記缺少夥伴暱稱資訊，格式無效。" };
           }
           if (typeof obj.mins !== "number" || !Number.isFinite(obj.mins) || obj.mins < 0 || obj.mins > 5000000) {
@@ -2603,14 +2817,17 @@
           if (typeof obj.ts !== "number" || !Number.isFinite(obj.ts) || obj.ts <= 0) {
             return { ok: false, error: "印記缺少有效時間戳，已攔截匯入。" };
           }
-          const cleanName = obj.name.trim().slice(0, 16);
+          if (obj.ts > Date.now() + MAX_FUTURE_TS_SKEW_MS) {
+            return { ok: false, error: "印記時間戳異常（超前過多），已攔截匯入。" };
+          }
           const cleanMins = Math.floor(obj.mins);
-          if (obj.c !== undefined) {
-            const checksumId = validLegacyId || validProfileId;
-            const expected = computeMarkChecksum(checksumId, cleanName, cleanMins, obj.ts);
-            if (obj.c !== expected) {
-              return { ok: false, error: "時光印記校驗失敗，內容可能已遭截斷或竄改。" };
-            }
+          if (typeof obj.c !== "string" || !obj.c) {
+            return { ok: false, error: "時光印記缺少校驗碼，已攔截匯入。" };
+          }
+          const checksumId = validLegacyId || validProfileId;
+          const expected = computeMarkChecksum(checksumId, cleanName, cleanMins, obj.ts);
+          if (obj.c !== expected) {
+            return { ok: false, error: "時光印記校驗失敗，內容可能已遭截斷或竄改。" };
           }
           return {
             ok: true,
@@ -2647,19 +2864,18 @@
       /* 以 profileId 為主鍵（無 profileId 之舊版資料退回暱稱比對）覆蓋更新夥伴，並依來源分流保留／升級 source */
       function upsertCompanion(incoming, allowOlder) {
         const incomingSource = incoming.source === "room" ? "room" : "manual";
-        const cleanPid = typeof incoming.profileId === "string" && /^[a-zA-Z0-9_-]{4,32}$/.test(incoming.profileId)
-          ? incoming.profileId
-          : "";
-        const cleanLegacyId = typeof incoming.id === "string" && /^[a-zA-Z0-9_-]{4,32}$/.test(incoming.id)
-          ? incoming.id
-          : "";
-        const cleanName = typeof incoming.name === "string" && incoming.name.trim()
-          ? incoming.name.trim().slice(0, 16)
+        const cleanPid = isSafeProfileId(incoming.profileId) ? incoming.profileId : "";
+        const cleanLegacyId = isSafeProfileId(incoming.id) ? incoming.id : "";
+        const cleanName = typeof incoming.name === "string" && sanitizeDisplayText(incoming.name, 16)
+          ? sanitizeDisplayText(incoming.name, 16)
           : "同行夥伴";
         const cleanMins = typeof incoming.mins === "number" && Number.isFinite(incoming.mins)
-          ? Math.max(0, Math.floor(incoming.mins))
+          ? Math.min(5000000, Math.max(0, Math.floor(incoming.mins)))
           : 0;
-        const incomingTs = Number(incoming.ts) || Date.now();
+        const rawTs = (typeof incoming.ts === "number" && Number.isFinite(incoming.ts) && incoming.ts > 0)
+          ? incoming.ts
+          : Date.now();
+        const incomingTs = Math.min(rawTs, Date.now() + MAX_FUTURE_TS_SKEW_MS);
 
         if ((cleanPid && cleanPid === state.profileId) || (!cleanPid && cleanLegacyId && cleanLegacyId === state.profileId)) {
           return { status: "self" };
@@ -2677,7 +2893,7 @@
             if (!c) return;
             const samePid = k === cleanPid || c.profileId === cleanPid;
             const legacySameId = !c.profileId && cleanLegacyId && (k === cleanLegacyId || c.id === cleanLegacyId);
-            const legacySameName = !c.profileId && c.name === cleanName;
+            const legacySameName = (incomingSource === "manual" || c.source === "room") && !c.profileId && c.name === cleanName;
             if (samePid || legacySameId || legacySameName) {
               if (c.source !== "room") hasManualSource = true;
               if (!existing || (Number(c.ts) || 0) >= (Number(existing.ts) || 0)) {
@@ -2692,6 +2908,7 @@
           Object.keys(state.companions).forEach((k) => {
             const c = state.companions[k];
             if (!c) return;
+            if (incomingSource === "room" && c.source !== "room") return;
             if (c.name === cleanName) {
               if (c.source !== "room") hasManualSource = true;
               if (!targetKey) {
@@ -2714,18 +2931,38 @@
           ? "manual"
           : (hasManualSource ? "manual" : "room");
 
-        if (!allowOlder && existing && incomingTs < (Number(existing.ts) || 0)) {
-          if (incomingSource === "manual" && existing.source !== "manual") {
-            duplicateKeys.forEach((dupKey) => {
-              delete state.companions[dupKey];
-            });
-            existing.source = "manual";
-            state.companions[targetKey] = existing;
-            saveState();
-            renderLeaderboard();
-            return { status: "upgraded", existing };
+        if (incomingSource === "room" && hasManualSource) {
+          return { status: "protected_manual", key: targetKey, existing };
+        }
+
+        if (!allowOlder && existing) {
+          const existingTs = Number(existing.ts) || 0;
+          if (incomingTs < existingTs) {
+            if (incomingSource === "manual" && existing.source !== "manual") {
+              duplicateKeys.forEach((dupKey) => {
+                delete state.companions[dupKey];
+              });
+              existing.source = "manual";
+              state.companions[targetKey] = existing;
+              saveState();
+              renderLeaderboard();
+              return { status: "upgraded", existing };
+            }
+            return { status: "stale", existing };
           }
-          return { status: "stale", existing };
+          if (incomingTs === existingTs && existing.mins === cleanMins && existing.name === cleanName) {
+            if (incomingSource === "manual" && existing.source !== "manual") {
+              duplicateKeys.forEach((dupKey) => {
+                delete state.companions[dupKey];
+              });
+              existing.source = "manual";
+              state.companions[targetKey] = existing;
+              saveState();
+              renderLeaderboard();
+              return { status: "upgraded", existing };
+            }
+            return { status: "unchanged", existing };
+          }
         }
 
         duplicateKeys.forEach((dupKey) => {
@@ -2752,22 +2989,42 @@
 
       function isCompanionLiveConnected(entry) {
         if (!entry || entry.isSelf || !partnerLive) return false;
-        return Boolean(
-          (entry.profileId && partnerLive.profileId && entry.profileId === partnerLive.profileId) ||
-          (!entry.profileId && partnerLive.name === entry.name) ||
-          (entry.key === partnerLive.profileId)
-        );
+        if (entry.profileId && partnerLive.profileId) {
+          return entry.profileId === partnerLive.profileId;
+        }
+        if (!entry.profileId && !partnerLive.profileId) {
+          return entry.name === partnerLive.name;
+        }
+        return entry.key === partnerLive.profileId;
       }
 
       function removeCompanionByEntry(entry) {
         if (!entry || entry.isSelf) return;
         const isConnectedPartner = isCompanionLiveConnected(entry);
         delete state.companions[entry.key];
+        if (entry.profileId) {
+          Object.keys(state.companions).forEach((k) => {
+            const c = state.companions[k];
+            if (k === entry.profileId || (c && c.profileId === entry.profileId)) {
+              delete state.companions[k];
+            }
+          });
+        }
         saveState();
 
         if (isConnectedPartner) {
           if (peerRoomState === "hosting") {
-            clearActiveConnectionOnly(peerConn);
+            const closingConn = peerConn;
+            if (closingConn && closingConn.peer) {
+              kickedPeerIds.add(closingConn.peer);
+            }
+            if (partnerLive && partnerLive.profileId) {
+              kickedProfileIds.add(partnerLive.profileId);
+            }
+            try {
+              if (closingConn && closingConn.open) closingConn.send({ type: "kicked" });
+            } catch (e) {}
+            clearActiveConnectionOnly(closingConn);
             syncPeerControlsUI();
             setPeerBanner("已移除該夥伴並中斷連線，靜室仍維持開啟，可等待其他夥伴加入：", hostedRoomCode);
           } else if (peerRoomState === "joined") {
@@ -2799,7 +3056,7 @@
 
         Object.keys(state.companions).forEach((cid) => {
           const c = state.companions[cid];
-          if (!c || typeof c.mins !== "number") return;
+          if (!c || typeof c.mins !== "number" || !Number.isFinite(c.mins) || c.mins < 0) return;
           if (cid === state.profileId || c.profileId === state.profileId) return;
           list.push({
             key: cid,
@@ -2929,6 +3186,11 @@
           setMarkFeedback(`已保留「${outcome.existing.name}」較新的時光紀錄，未覆蓋舊印記。`, false);
           return;
         }
+        if (outcome.status === "unchanged") {
+          els.importMarkInput.value = "";
+          setMarkFeedback(`已收錄過「${outcome.existing.name}」的這份時光印記，目前已是最新紀錄，無需重複更新。`, false);
+          return;
+        }
 
         els.importMarkInput.value = "";
         setMarkFeedback(
@@ -2946,6 +3208,10 @@
       const PEER_TIMEOUT_MS = 8000;
       const HEARTBEAT_INTERVAL_MS = 10000;
       const HEARTBEAT_TIMEOUT_MS = 25000;
+      const HEARTBEAT_WAKE_GRACE_MS = 8000;
+      const PEER_SYNC_MIN_INTERVAL_MS = 800;
+      const PEER_PING_MIN_INTERVAL_MS = 2000;
+      const MAX_PEER_REMAINING_SEC = 24 * 3600;
       let peerRoomState = "idle"; // "idle" | "hosting" | "joined"
       let peerBusy = false;
       let hostedRoomCode = null;
@@ -2954,10 +3220,19 @@
       let peerTimeoutTimer = null;
       let connOpenTimer = null;
       let hostRestoreRetryTimer = null;
+      let hostReconnectTimer = null;
+      let hostReconnectAttempts = 0;
+      let pendingConnStartedAt = 0;
       let peerSyncInterval = null;
       let heartbeatSendInterval = null;
       let heartbeatWatchInterval = null;
+      let heartbeatGraceUntil = 0;
       let lastPeerActivityAt = 0;
+      let activeConnBoundProfileId = null;
+      let lastInboundSyncAt = 0;
+      let lastInboundPingAt = 0;
+      const kickedPeerIds = new Set();
+      const kickedProfileIds = new Set();
       let partnerLive = null;
 
       function saveHostedRoomSession(code) {
@@ -3060,6 +3335,7 @@
           clearInterval(heartbeatWatchInterval);
           heartbeatWatchInterval = null;
         }
+        heartbeatGraceUntil = 0;
         lastPeerActivityAt = 0;
       }
 
@@ -3089,6 +3365,7 @@
 
         heartbeatWatchInterval = setInterval(() => {
           if (peerConn !== conn || !lastPeerActivityAt) return;
+          if (Date.now() < heartbeatGraceUntil) return;
           if (Date.now() - lastPeerActivityAt > HEARTBEAT_TIMEOUT_MS) {
             handleHeartbeatTimeout(conn);
           }
@@ -3102,6 +3379,10 @@
           clearTimeout(connOpenTimer);
           connOpenTimer = null;
         }
+        pendingConnStartedAt = 0;
+        activeConnBoundProfileId = null;
+        lastInboundSyncAt = 0;
+        lastInboundPingAt = 0;
         if (peerSyncInterval) {
           clearInterval(peerSyncInterval);
           peerSyncInterval = null;
@@ -3127,6 +3408,14 @@
           clearTimeout(hostRestoreRetryTimer);
           hostRestoreRetryTimer = null;
         }
+        if (hostReconnectTimer) {
+          clearTimeout(hostReconnectTimer);
+          hostReconnectTimer = null;
+        }
+        hostReconnectAttempts = 0;
+        pendingConnStartedAt = 0;
+        kickedPeerIds.clear();
+        kickedProfileIds.clear();
         clearActiveConnectionOnly(null);
         if (peerInstance) {
           const oldPeer = peerInstance;
@@ -3157,7 +3446,7 @@
           snapshot: Boolean(isSnapshot),
           profileId: state.profileId,
           userId: state.profileId,
-          nickname: state.nickname || generateDefaultNickname(),
+          nickname: sanitizeDisplayText(state.nickname, 16) || generateDefaultNickname(),
           status: state.status,
           phase: state.phase,
           remainingSeconds: getCurrentDisplaySeconds(),
@@ -3177,7 +3466,7 @@
 
       function tickPartnerDisplay() {
         if (!partnerLive) return;
-        const elapsedSinceSync = Math.floor((Date.now() - partnerLive.syncedAt) / 1000);
+        const elapsedSinceSync = Math.max(0, Math.floor((Date.now() - partnerLive.syncedAt) / 1000));
         let displaySec = partnerLive.remainingSeconds;
         if (partnerLive.status === "running") {
           displaySec = Math.max(0, partnerLive.remainingSeconds - elapsedSinceSync);
@@ -3193,8 +3482,42 @@
         els.partnerTotalText.textContent = `累積 ${formatDurationZh(partnerLive.totalMinutes)}`;
       }
 
+      function rejectIncomingConnWithReason(conn, reasonType) {
+        if (!conn) return;
+        let finished = false;
+        let fallbackTimer = null;
+        const closeNow = () => {
+          if (finished) return;
+          finished = true;
+          if (fallbackTimer) {
+            clearTimeout(fallbackTimer);
+            fallbackTimer = null;
+          }
+          try { conn.close(); } catch (e) {}
+        };
+        const sendAndClose = () => {
+          if (finished) return;
+          try {
+            if (conn.open) conn.send({ type: reasonType });
+          } catch (e) {}
+          setTimeout(closeNow, 150);
+        };
+        fallbackTimer = setTimeout(closeNow, 2000);
+        if (conn.open) {
+          sendAndClose();
+        } else if (typeof conn.on === "function") {
+          let sent = false;
+          conn.on("open", () => {
+            if (sent) return;
+            sent = true;
+            sendAndClose();
+          });
+        }
+      }
+
       function bindConnection(conn, role) {
         peerConn = conn;
+        pendingConnStartedAt = Date.now();
         if (connOpenTimer) {
           clearTimeout(connOpenTimer);
           connOpenTimer = null;
@@ -3215,6 +3538,7 @@
 
         conn.on("open", () => {
           if (peerConn !== conn) return;
+          pendingConnStartedAt = 0;
           if (connOpenTimer) {
             clearTimeout(connOpenTimer);
             connOpenTimer = null;
@@ -3245,46 +3569,91 @@
 
         conn.on("data", (data) => {
           if (peerConn !== conn || !data || typeof data !== "object") return;
-          lastPeerActivityAt = Date.now();
+          const now = Date.now();
+          lastPeerActivityAt = now;
 
           if (data.type === "ping") {
+            if (lastInboundPingAt && (now - lastInboundPingAt < PEER_PING_MIN_INTERVAL_MS)) return;
+            lastInboundPingAt = now;
             try {
-              if (conn.open) conn.send({ type: "pong", ts: Date.now() });
+              if (conn.open) conn.send({ type: "pong", ts: now });
             } catch (e) {}
             return;
           }
           if (data.type === "pong") {
             return;
           }
+          if (data.type === "room_full") {
+            clearPeerResources(true);
+            setPeerBanner("該靜室目前已有夥伴共讀中（已滿員），請稍後再試或另開靜室。", null);
+            return;
+          }
+          if (data.type === "kicked") {
+            clearPeerResources(true);
+            setPeerBanner("房主已結束本次共讀連線。", null);
+            return;
+          }
           if (data.type !== "sync") return;
 
-          const name = typeof data.nickname === "string" ? data.nickname.trim().slice(0, 16) : "同行夥伴";
-          const mins = typeof data.totalMinutes === "number" && Number.isFinite(data.totalMinutes)
-            ? Math.max(0, Math.floor(data.totalMinutes))
-            : 0;
-          const partnerPid = typeof data.profileId === "string" && data.profileId
+          if (lastInboundSyncAt && (now - lastInboundSyncAt < PEER_SYNC_MIN_INTERVAL_MS)) return;
+          lastInboundSyncAt = now;
+
+          const partnerPid = isSafeProfileId(data.profileId)
             ? data.profileId
-            : (typeof data.userId === "string" && data.userId ? data.userId : "");
+            : (isSafeProfileId(data.userId) ? data.userId : "");
+
+          if (peerRoomState === "hosting" && partnerPid && kickedProfileIds.has(partnerPid)) {
+            try {
+              if (conn.open) conn.send({ type: "kicked" });
+            } catch (e) {}
+            clearActiveConnectionOnly(conn);
+            syncPeerControlsUI();
+            setPeerBanner("已阻擋先前移除的夥伴重新連線，靜室仍維持開啟：", hostedRoomCode);
+            return;
+          }
+
+          if (activeConnBoundProfileId === null) {
+            activeConnBoundProfileId = partnerPid;
+          } else if (partnerPid !== activeConnBoundProfileId) {
+            return;
+          }
+
+          const name = typeof data.nickname === "string" && sanitizeDisplayText(data.nickname, 16)
+            ? sanitizeDisplayText(data.nickname, 16)
+            : "同行夥伴";
+          const mins = typeof data.totalMinutes === "number" && Number.isFinite(data.totalMinutes)
+            ? Math.min(5000000, Math.max(0, Math.floor(data.totalMinutes)))
+            : 0;
+          const remSec = typeof data.remainingSeconds === "number" && Number.isFinite(data.remainingSeconds)
+            ? Math.min(MAX_PEER_REMAINING_SEC, Math.max(0, Math.floor(data.remainingSeconds)))
+            : 0;
+          const safeStatus = ["idle", "running", "paused", "awaitingChoice", "flow"].includes(data.status)
+            ? data.status
+            : "idle";
+          const safePhase = ["focus", "break"].includes(data.phase) ? data.phase : "focus";
+          const safeTs = (typeof data.ts === "number" && Number.isFinite(data.ts) && data.ts > 0)
+            ? Math.min(data.ts, now + MAX_FUTURE_TS_SKEW_MS)
+            : now;
 
           partnerLive = {
             profileId: partnerPid,
-            name: name || "同行夥伴",
-            status: data.status || "idle",
-            phase: data.phase || "focus",
-            remainingSeconds: Math.max(0, Math.floor(Number(data.remainingSeconds) || 0)),
+            name,
+            status: safeStatus,
+            phase: safePhase,
+            remainingSeconds: remSec,
             totalMinutes: mins,
-            syncedAt: Date.now()
+            syncedAt: now
           };
           els.peerPartnerCard.classList.add("is-open");
           syncPeerControlsUI();
           tickPartnerDisplay();
 
           upsertCompanion({
-            profileId: typeof data.profileId === "string" ? data.profileId : "",
-            id: typeof data.userId === "string" ? data.userId : "",
-            name: partnerLive.name,
+            profileId: partnerPid,
+            id: partnerPid,
+            name,
             mins,
-            ts: Number(data.ts) || Date.now(),
+            ts: safeTs,
             source: "room"
           }, false);
         });
@@ -3316,6 +3685,7 @@
 
       function startHostingRoom(preferredCode, isAutoRestore, retryAttempt) {
         if (!checkPeerAvailability()) return;
+        if (peerBusy && !isAutoRestore) return;
         clearPeerResources(true);
         const code = preferredCode || generateRoomCode();
         const attempt = retryAttempt || 0;
@@ -3347,6 +3717,11 @@
               clearTimeout(peerTimeoutTimer);
               peerTimeoutTimer = null;
             }
+            if (hostReconnectTimer) {
+              clearTimeout(hostReconnectTimer);
+              hostReconnectTimer = null;
+            }
+            hostReconnectAttempts = 0;
             peerBusy = false;
             peerRoomState = "hosting";
             hostedRoomCode = code;
@@ -3365,28 +3740,64 @@
               try { conn.close(); } catch (e) {}
               return;
             }
+            if (conn.peer && kickedPeerIds.has(conn.peer)) {
+              rejectIncomingConnWithReason(conn, "kicked");
+              return;
+            }
             if (peerConn && peerConn.open) {
-              try { conn.close(); } catch (e) {}
+              rejectIncomingConnWithReason(conn, "room_full");
               return;
             }
             if (peerConn && !peerConn.open) {
+              if (pendingConnStartedAt && (Date.now() - pendingConnStartedAt < 3000)) {
+                rejectIncomingConnWithReason(conn, "room_full");
+                return;
+              }
               clearActiveConnectionOnly(peerConn);
             }
             bindConnection(conn, "host");
           });
 
+          hostPeer.on("disconnected", () => {
+            if (peerInstance !== hostPeer || peerRoomState !== "hosting") return;
+            if (hostReconnectAttempts < 2) {
+              hostReconnectAttempts += 1;
+              setPeerBanner("靜室信令短暫中斷，正在嘗試自動恢復監聽⋯⋯（原密語保留）", hostedRoomCode);
+              if (hostReconnectTimer) clearTimeout(hostReconnectTimer);
+              hostReconnectTimer = setTimeout(() => {
+                hostReconnectTimer = null;
+                if (peerInstance === hostPeer && !hostPeer.destroyed && hostPeer.disconnected) {
+                  try { hostPeer.reconnect(); } catch (e) {}
+                }
+              }, 1500 * hostReconnectAttempts);
+              return;
+            }
+            clearHostedRoomSession();
+            clearPeerResources(true);
+            setPeerBanner("與共讀伺服器連線中斷，原靜室已關閉，請重新點擊「建立靜室」。", null);
+          });
+
+          hostPeer.on("close", () => {
+            if (peerInstance === hostPeer && peerRoomState === "hosting") {
+              clearHostedRoomSession();
+              clearPeerResources(true);
+              setPeerBanner("靜室已中斷關閉，請重新點擊「建立靜室」。", null);
+            }
+          });
+
           hostPeer.on("error", (err) => {
             if (peerInstance !== hostPeer) return;
             const errType = err && err.type ? err.type : "";
-            /* 房主房間尚未建立成功時，若是重整恢復遇到 unavailable-id 則等待 1.5 秒重試一次 */
+            /* 房主房間尚未建立成功時，若是重整恢復遇到 unavailable-id 則漸進退避重試最多 3 次 */
             if (peerRoomState !== "hosting") {
-              if (isAutoRestore && errType === "unavailable-id" && attempt < 1) {
+              if (isAutoRestore && errType === "unavailable-id" && attempt < 3) {
+                const retryDelayMs = 1500 + attempt * 1000;
                 clearPeerResources(true);
                 setPeerBanner(`正在重新釋放並恢復原靜室 ${code}⋯⋯`, null);
                 hostRestoreRetryTimer = setTimeout(() => {
                   hostRestoreRetryTimer = null;
                   startHostingRoom(code, true, attempt + 1);
-                }, 1500);
+                }, retryDelayMs);
                 return;
               }
               clearPeerResources(true);
@@ -3450,6 +3861,7 @@
 
       els.joinRoomBtn.addEventListener("click", () => {
         if (!checkPeerAvailability()) return;
+        if (peerBusy) return;
         const code = els.joinCodeInput.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
         if (code.length < 4) {
           setPeerBanner("請輸入完整的夥伴靜室密語。", null);
@@ -3476,10 +3888,20 @@
             bindConnection(conn, "joiner");
           });
 
-          joinerPeer.on("error", () => {
+          joinerPeer.on("error", (err) => {
             if (peerInstance !== joinerPeer) return;
+            const errType = err && err.type ? err.type : "";
+            const isSignalingFlap = ["network", "server-error", "socket-error", "socket-closed", "disconnected"].includes(errType);
+            if (peerRoomState === "joined" && peerConn && peerConn.open && isSignalingFlap) {
+              return;
+            }
             clearPeerResources(true);
-            setPeerBanner("未能連上該靜室，請確認密語或網路環境後再試一次。", null);
+            setPeerBanner(
+              errType === "peer-unavailable"
+                ? "找不到此靜室，請確認密語是否正確或房主是否已開啟靜室。"
+                : "未能連上該靜室，請確認密語或網路環境後再試一次。",
+              null
+            );
           });
         } catch (e) {
           clearPeerResources(true);
@@ -3504,7 +3926,7 @@
       });
 
       els.saveNicknameBtn.addEventListener("click", () => {
-        const val = els.nicknameInput.value.trim().slice(0, 16);
+        const val = sanitizeDisplayText(els.nicknameInput.value, 16);
         if (val) {
           state.nickname = val;
           state.nicknameCustomized = true;
@@ -3539,7 +3961,20 @@
         stopBreakGuideRotation();
         stopTitleFlash();
         revertResetBtn();
-        closeConfirmDialog();
+        closeConfirmDialog(true);
+        if (themeLockTimer) {
+          clearTimeout(themeLockTimer);
+          themeLockTimer = null;
+        }
+        isThemeLocked = false;
+        if (thoughtShakeTimer) {
+          clearTimeout(thoughtShakeTimer);
+          thoughtShakeTimer = null;
+        }
+        els.thoughtInput.classList.remove("is-limit-shake");
+        breakGuideIndex = 0;
+        pausedRemainingMs = null;
+        els.mainCard.classList.remove("gentle-nudge");
 
         AudioEngine.stopAll();
         clearHostedRoomSession();
@@ -3556,6 +3991,7 @@
         lastRenderedRunningSec = -1;
         lastRenderedFlowSec = -1;
         els.thoughtInput.value = "";
+        els.taskInput.value = "";
         els.joinCodeInput.value = "";
         els.importMarkInput.value = "";
         updateThoughtCharCounter();
@@ -3604,6 +4040,46 @@
         renderLedgerTree();
         checkPeerAvailability();
       }
+
+      window.addEventListener("storage", (e) => {
+        if (e.key !== STORAGE_KEY || !e.newValue) return;
+        const fresh = loadState();
+        const mergedCompanions = Object.assign({}, fresh.companions);
+        Object.keys(state.companions).forEach((k) => {
+          if (RESERVED_OBJECT_KEYS.has(k)) return;
+          const c = state.companions[k];
+          if (c && c.source === "room" && !mergedCompanions[k]) {
+            mergedCompanions[k] = c;
+          }
+        });
+        state.ledger = fresh.ledger;
+        state.tasks = fresh.tasks;
+        state.activeTaskId = fresh.activeTaskId;
+        state.thoughts = fresh.thoughts;
+        state.nickname = fresh.nickname;
+        state.nicknameCustomized = fresh.nicknameCustomized;
+        state.theme = fresh.theme;
+        state.customFocus = fresh.customFocus;
+        state.customBreak = fresh.customBreak;
+        state.companions = mergedCompanions;
+        applyThemeImmediate(state.theme);
+        els.nicknameInput.value = state.nickname;
+        els.customFocusInput.value = String(state.customFocus);
+        els.customBreakInput.value = String(state.customBreak);
+        renderTasks();
+        renderThoughts();
+        renderLeaderboard();
+        renderLedgerTree();
+      });
+
+      window.addEventListener("pagehide", () => {
+        if (peerConn) {
+          try { peerConn.close(); } catch (e) {}
+        }
+        if (peerInstance) {
+          try { peerInstance.destroy(); } catch (e) {}
+        }
+      });
 
       hydrateUI();
       startTickLoop();
